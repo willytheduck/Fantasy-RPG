@@ -4,6 +4,8 @@ import pygame
 from settings import *
 from items import ITEMS, ownd_of_kind, count_kind
 from items import ITEMS, ownd_of_kind, count_kind, use_item
+from audio import audio
+from utils import shake
 
 def wrap_txt(ft, txt, max_w):
     words = txt.split(" ")
@@ -86,8 +88,10 @@ class Battle:
         if self.phase  == "menu":
             if key in (pygame.K_a, pygame.K_LEFT):
                 self.cursor = (self.cursor - 1)%len(self.options)
+                audio.play("select")
             elif key in (pygame.K_d, pygame.K_RIGHT):
                 self.cursor = (self.cursor + 1) %len(self.options)
+                audio.play("select")
             elif confirm:
                 self.choose(self.options[self.cursor])
         elif confirm:
@@ -102,23 +106,30 @@ class Battle:
                 self.message += " CRITICAL HIT!!!"
             color = (255,215,100) if crit else (255,255,255)
             self.popups.append(Popup("-" + str(dmg) +("!" if crit else ""), W//2, 40, color))
+            audio.play("crit" if crit else "hit")
+            if crit:
+                shake.start(3, 0.15)
             self.phase = "player_msg"
         elif option == "Item":
             usable = ownd_of_kind(self.player.inventory, "heal")
             if not usable:
                 self.message = "* You have no usable items."
+                audio.play("deny")
                 self.phase = "notice" #turn no use
             else:
                 used, msg, amount = use_item(self.player, usable[0])
                 self.message = "* " + msg
                 if used:
                     self.popups.append(Popup("+" +str(amount), 88,196,(120,230,140)))
+                    audio.play("heal")
                     self.phase = "player_msg" #turn used
                 else:
+                    audio.play("heal")
                     self.phase = "notice" #turn no use
         elif option == "Run":
             if self.enemy.boss:
                 self.message = "* There's no excaping the " + self.enemy.name + "!"
+                audio.play("deny")
                 self.phase = "notice" #turn no use
             else:
                 self.message = "* You fled."
@@ -139,6 +150,9 @@ class Battle:
                     if gain["def"] >0:
                         txt += ", +" + str(gain["def"]) + " DEF"
                     self.message += " LEVEL UP! You are now LV " + str(self.player.level) + "! (" + txt + ")"
+                    audio.play("levelup")
+                    if self.enemy.boss:
+                        shake.start(6,0.5)
                 self.phase = "win_msg"
             else:
                 self.enemy_turns += 1
@@ -150,9 +164,12 @@ class Battle:
                     self.hero.take_dmg(dmg)
                     self.message = "* " + name + " " + sp["hit"] +"! You take " + str(dmg) + " damage."
                     self.popups.append(Popup("-" +str(dmg) +"!", 88,196,(255,90,90)))
-                elif sp and self.enem6_tyrbs % sp["every"] == 0:
+                    audio.play("hurt")
+                    shake.start(8,0.4)
+                elif sp and self.enemy_turns % sp["every"] == 0:
                     self.charging = True
                     self.message = sp["charge"]
+                    audio.play("charge")
                 else:
                     dmg, crit = self.damage(self.enemy, self.hero)
                     self.hero.take_dmg(dmg)
@@ -160,6 +177,8 @@ class Battle:
                     if crit:
                         self.message += " Ouuu shiii, a critical hit!"
                     self.popups.append(Popup("-" + str(dmg) + ("!" if crit else ""), 88, 196, (255,90,90)))
+                    audio.play("hurt")
+                    shake.start(5 if crit else 3, 0.2)
                 self.phase = "enemy_msg"
         elif self.phase == "enemy_msg":
             if not self.hero.is_alive():
@@ -194,7 +213,7 @@ class Battle:
             size = self.sprite_size
             base_y = 98
             pygame.draw.ellipse(surface, (0,0,0), (W//2-size//2,base_y-8, size, 12))
-            surface.blit(self.sprite, (W//2-24 + ox, base_y - size))
+            surface.blit(self.sprite, (W//2 - size//2 + ox, base_y - size))
             if self.charging:
                 pygame.draw.rect(surface,(255,80,60), (W//2 - size//2 -3, base_y - size - 3, size +6, size +6), 2)
         #message box

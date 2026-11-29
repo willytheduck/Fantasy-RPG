@@ -9,14 +9,18 @@ from chest import Chest
 from door import Door
 from stats import make_enemy_stats
 from battle import Battle
-from utils import draw_shadow
+from utils import draw_shadow, shake
 from ui import DialogueBox, ShopMenu, InventoryMenu
+from ending import EndingScreen
+from audio import audio
+from title import TitleScreen
 import story
 from story import flags
 
 pygame.init()
+audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
-pygame.display.set_caption("Fantasy RPG")
+pygame.display.set_caption(GAME_TITLE)
 canvas = pygame.Surface((W, H))
 clock = pygame.time.Clock()
 ft = pygame.font.Font(None, 16)
@@ -25,9 +29,12 @@ player = Player(3 * TILE_SIZE, 5 * TILE_SIZE)
 dialogue = DialogueBox(ft)
 shop = ShopMenu(ft, story.SHOP_STOCK)
 inv_menu = InventoryMenu(ft)
+ending = EndingScreen(ft)
+title = TitleScreen(ft)
 camera = pygame.Vector2(0, 0)
-state = "town"
+state = "title"
 talking_to = None
+play_time = 0.0
 
 # battle info
 battle = None
@@ -42,6 +49,9 @@ def elder_done():
     if not flags["quest_accepted"]:
         flags["quest_accepted"] = True
         player.coins += 25
+    elif flags["has_ember"] and not flags["finished"]:
+        flags["finished"] = True
+        return "ending"     
     return None
 
 
@@ -137,17 +147,26 @@ def find_nearby():
 running = True
 while running:
     dt = clock.tick(FPS) / 1000
+    if state not in ("ending", "title"):
+        play_time += dt
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
-            if state == "town":
+            if state == "title":
+                result = title.handle_key(event.key)
+                if result == "start":
+                    state = "town"
+                elif result == "quit":
+                    running = False
+            elif state == "town":
                 if event.key == pygame.K_e:
                     thing = find_nearby()
                     if thing:
                         talking_to = thing
                         if isinstance(thing, Chest):
                             dialogue.start("Chest", thing.open(player))
+                            audio.play("chest")
                         else:
                             dialogue.start(thing.name, thing.get_lines())
                         state = "dialogue"
@@ -166,6 +185,8 @@ while running:
                     dialogue.advance()
                     if not dialogue.active:
                         nxt = talking_to.on_done() if talking_to and talking_to.on_done else None
+                        if nxt == "ending":
+                            ending.start(player, play_time)
                         state = nxt or "town"
             elif state == "shop":
                 if event.key in (pygame.K_w, pygame.K_UP):
@@ -187,6 +208,12 @@ while running:
                     state = "town"
             elif state == "combat":
                 battle.handle_key(event.key)
+            elif state == "ending":
+                if ending.ready():
+                    if event.key == pygame.K_e:
+                        state = "town"
+                    elif event.key == pygame.K_q:
+                        running = False
             elif state == "menu":
                 if event.key == pygame.K_1:
                     state = "town"
@@ -231,6 +258,7 @@ while running:
                     dialogue.start(d.label, d.lock_lines)
                     state = "dialogue"
                 else:
+                    audio.play("door")
                     enter_area(d.target, d.spawn)
                 break
     if state == "town":
@@ -241,6 +269,7 @@ while running:
                 battle_enemy = e
                 battle_stats = make_enemy_stats(e.kind)
                 encounter_timer = 0.7
+                audio.play("encounter")
                 state = "encounter"
                 break
     elif state == "dialogue":
@@ -252,6 +281,19 @@ while running:
             state = "combat"
     elif state == "combat":
         battle.update(dt)
+    elif state == "ending":
+        ending.update(dt)
+    elif state == "title":
+        title.update(dt)
+    #music
+    if state == "title":
+        audio.music("title")
+    elif state == "combat":
+        audio.music("boss" if battle_stats.boss else "battle")
+    elif state == "ending":
+        audio.music("ending")
+    elif state != "encounter":
+        audio.music("town" if current_area == "town" else "dungeon")
     # draw
     if state in ("town", "dialogue", "shop", "encounter", "inventory"):
         # camera follow player
@@ -326,12 +368,21 @@ while running:
     elif state == "combat":
         battle.draw(canvas)
 
+    elif state == "ending":
+        ending.draw(canvas)
+
+    elif state == "title":
+        title.draw(canvas)
+
     elif state == "menu":
         txt = ft.render("MENU (placeholder) - press 1", True, (255, 255, 255))
         canvas.blit(txt, (150, 130))
 
+    shake.update(dt)
+    ox,oy = shake.offset()
     scald = pygame.transform.scale(canvas, screen.get_size())
-    screen.blit(scald, (0, 0))
+    screen.fill((0,0,0))
+    screen.blit(scald, (ox * SCALE, oy * SCALE))
     pygame.display.flip()
 
 pygame.quit()

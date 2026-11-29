@@ -1,6 +1,7 @@
 import pygame
 from settings import *
 from items import ITEMS, use_item
+from audio import audio
 
 class DialogueBox:
     def __init__(self, ft):
@@ -31,7 +32,11 @@ class DialogueBox:
                 self.active = False
     def update(self, dt):
         if self.active and not self.done_type():
+            before = int(self.chars)
             self.chars += TXT_SPEED * dt
+            after = int(self.chars)
+            if after > before and after % 3 == 0:
+                audio.play("blip")
     def wrap(self, txt, max_w):
         words = txt.split(" ")
         lines = []
@@ -82,14 +87,17 @@ class ShopMenu:
     def move(self,d):
         self.cursor = (self.cursor + d) % len(self.stock)
         self.message = ""
+        audio.play("Select")
     def buy(self,player):
         name, price, _ = self.stock[self.cursor]
         if player.coins >= price:
             player.coins -= price
             player.inventory[name] = player.inventory.get(name,0) + 1
             self.message = "Bought " + name + "!"
+            audio.play("confirm")
         else:
             self.message = "Not enough coins..."
+            audio.play("deny")
     def draw(self,surface,player):
         box = pygame.Rect(W//2 - 130,40,260,130)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
@@ -131,15 +139,19 @@ class InventoryMenu:
         names = self.names(player)
         if names:
             self.cursor=(self.cursor + d)% len(names)
-        
+            audio.play("select")
         self.message = ""
     def use(self,player):
         names = self.names(player)
         if not names:
             return
         self.cursor = min(self.cursor, len(names) -1)
-        used, msg, _ = use_item(player, names[self.cursor])
+        used, msg, amount = use_item(player, names[self.cursor])
         self.message = msg
+        if used:
+            audio.play("heal" if amount > 0 else "confirm")
+        else:
+            audio.play("deny")
         names = self.names(player)
         self.cursor = min(self.cursor, max(0, len(names)-1))
     def draw(self,surface, player):

@@ -3,14 +3,20 @@ from items import ITEMS
 flags = {
     "quest_accepted": False,
     "has_ember": False,
+    "finished": False,
 }
 
 def elder_lines():
+    if flags["finished"]:
+        return[
+            "* The Keep is walking beautifull. Listen to those iron legs!",
+            "* Thank you, little one. Cinderwick will remember you."
+        ]
     if flags["has_ember"]:
         return [
             "* You found it! And it's still warm...",
             "* The Keep shudders. One iron leg lifts, then another. We're moving again!",
-            "* (more story to come.)",
+            "* Thank you, little one. Come, let's watch it walk.",
         ]
     if flags["quest_accepted"]:
         return ["* The Keep is still silent. Head east to the Hollow Cave.", 
@@ -32,6 +38,8 @@ def shop_lines():
     ]
 
 def quest_txt():
+    if flags["finished"]:
+        return "Quest complete! Explore freely"
     if flags["has_ember"]:
         return "Quest: Return the ember to the Elder"
     if flags["quest_accepted"]:
