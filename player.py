@@ -2,13 +2,14 @@ import pygame
 from settings import *
 from stats import Stats
 
+
 class Player:
-    def __init__(self ,x,y):
+    def __init__(self, x, y):
         self.pos = pygame.Vector2(x, y)
         self.size = PLAYER_SIZE
         self.coins = 0
         self.inventory = {}
-        self.stats = Stats("Hero", 30,6,2)
+        self.stats = Stats("Hero", 30, 6, 2)
         self.xp = 0
         self.level = 1
         self.equipment = {"weapon": None, "armor": None}
@@ -20,14 +21,14 @@ class Player:
         return XP_PER_LVL * self.level
 
     def gain_xp(self, amount):
-        gain = {"levels": 0, "hp":0, "atk":0, "def":0}
+        gain = {"levels": 0, "hp": 0, "atk": 0, "def": 0}
         self.xp += amount
         while self.xp >= self.xp_to_next():
             self.xp -= self.xp_to_next()
             self.level += 1
             s = self.stats
             s.max_hp += LVL_HP
-            s.hp = min(s.max_hp, s.hp +LVL_HP)
+            s.hp = min(s.max_hp, s.hp + LVL_HP)
             s.attack += LVL_ATK
             gain["levels"] += 1
             gain["hp"] += LVL_HP
@@ -36,7 +37,8 @@ class Player:
                 s.defense += 1
                 gain["def"] += 1
         return gain
-    def blocked(self,world,npcs):
+
+    def blocked(self, world, npcs):
         r = self.rect()
         if world.collides(r):
             return True
@@ -45,25 +47,25 @@ class Player:
                 return True
         return False
 
-    def update(self, keys, dt,world, npcs=()):
-        move = pygame.Vector2(0,0)
+    def update(self, keys, dt, world, npcs=()):
+        move = pygame.Vector2(0, 0)
         if keys[pygame.K_w]:
             move.y -= 1
         if keys[pygame.K_s]:
-            move.y +=1
+            move.y += 1
         if keys[pygame.K_a]:
-            move.x -=1
+            move.x -= 1
         if keys[pygame.K_d]:
-            move.x +=1
-        if move.length()>0:
+            move.x += 1
+        if move.length() > 0:
             move = move.normalize()
-        velocity = move *PLAYER_SPEED*dt
+        velocity = move * PLAYER_SPEED * dt
 
-        #mov x, undo if hit wall
+        # mov x, undo if hit wall
         self.pos.x += velocity.x
         if self.blocked(world, npcs):
             self.pos.x -= velocity.x
-        #mov y, undo if hit wall
+        # mov y, undo if hit wall
         self.pos.y += velocity.y
         if self.blocked(world, npcs):
             self.pos.y -= velocity.y
@@ -73,4 +75,3 @@ class Player:
         r.x -= int(camera.x)
         r.y -= int(camera.y)
         pygame.draw.rect(surface, PLAYER_COLOR, r)
-        

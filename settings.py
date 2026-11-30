@@ -1,68 +1,68 @@
-#display
+# display
 W, H = 480, 270
 SCALE = 3
 FPS = 60
 
-#colors
-BG_COLOR = (20,20,30)
-PLAYER_COLOR = (200,80,80)
+# colors
+BG_COLOR = (20, 20, 30)
+PLAYER_COLOR = (200, 80, 80)
 
-#player
+# player
 PLAYER_SIZE = 16
-PLAYER_SPEED = 80 #pixels/s
+PLAYER_SPEED = 80  # pixels/s
 
-#tiles
+# tiles
 TILE_SIZE = 16
-FLOOR_COLOR = (60,90,60)
-WALL_COLOR = (90,80,100)
+FLOOR_COLOR = (60, 90, 60)
+WALL_COLOR = (90, 80, 100)
 
-#walls (2.5D)
+# walls (2.5D)
 WALL_HEIGHT = 10
-WALL_TOP_COLOR = (120,110,135)
-WALL_FRONT_COLOR = (70,60,85)
+WALL_TOP_COLOR = (120, 110, 135)
+WALL_FRONT_COLOR = (70, 60, 85)
 
-#shadows
-SHADOW_COLOR = (0,0,0,90) #last's transparency
+# shadows
+SHADOW_COLOR = (0, 0, 0, 90)  # last's transparency
 
-#npcs
+# npcs
 NPC_SIZE = 16
-NPC_COLOR = (80,140,220)
+NPC_COLOR = (80, 140, 220)
 
-#dialogue
+# dialogue
 TXT_SPEED = 45
-DIALOGUE_BG = (10,10,25,220)
-DIALOGUE_BORDER = (230,230,240)
-DIALOGUE_NC = (255,215,100)
-TXT_COLOR = (255,255,255)
+DIALOGUE_BG = (10, 10, 25, 220)
+DIALOGUE_BORDER = (230, 230, 240)
+DIALOGUE_NC = (255, 215, 100)
+TXT_COLOR = (255, 255, 255)
 
-#enemies
+# enemies
 ENEMY_SIZE = 16
 
-#combat
+# combat
 DMG_VARIANCE = 1
 CRIT_CHANCE = 0.10
 CRIT_MULT = 1.5
 
-#leveling
+# leveling
 XP_PER_LVL = 10
 LVL_HP = 5
 LVL_ATK = 1
 LVL_DEF_EVERY = 2
 
-#chests
+# chests
 CHEST_SIZE = 16
 
-#dungeon colors
-DUNGEON_FLOOR = (45,40,60)
-DUNGEON_WALL_TOP = (85,75,100)
-DUNGEON_WALL_FRONT = (50,42,65)
+# dungeon colors
+DUNGEON_FLOOR = (45, 40, 60)
+DUNGEON_WALL_TOP = (85, 75, 100)
+DUNGEON_WALL_FRONT = (50, 42, 65)
 
-#audio
+# audio
 MUSIC_VOLUME = 0.5
 SFX_VOLUME = 0.6
 
-#title
+# title
 GAME_TITLE = "Embers of Cinderwick"
 
-#set True turn on testing keys
-DEBUG = False #4 = fake ember, 5 = full heal
+# set True turn on testing keys
+DEBUG = False  # 4 = fake ember, 5 = full heal

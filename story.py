@@ -1,16 +1,18 @@
 from items import ITEMS
-#mostly temp
+
+# mostly temp
 flags = {
     "quest_accepted": False,
     "has_ember": False,
     "finished": False,
 }
 
+
 def elder_lines():
     if flags["finished"]:
-        return[
+        return [
             "* The Keep is walking beautifully. Listen to those iron legs!",
-            "* Thank you, little one. Cinderwick will remember you."
+            "* Thank you, little one. Cinderwick will remember you.",
         ]
     if flags["has_ember"]:
         return [
@@ -19,8 +21,9 @@ def elder_lines():
             "* Thank you, little one. Come, let's watch it walk.",
         ]
     if flags["quest_accepted"]:
-        return ["* The Keep is still silent. Head east to the Hollow Cave.", 
-                "* And remember: you can always talk to monsters. Sometimes that's stronger than a sword.",
+        return [
+            "* The Keep is still silent. Head east to the Hollow Cave.",
+            "* And remember: you can always talk to monsters. Sometimes that's stronger than a sword.",
         ]
     return [
         "* Ah, a new face! Welcome to Cinderwick, little one.",
@@ -31,11 +34,13 @@ def elder_lines():
         "* Take these coins for supplies. (You received 25 coins.)",
     ]
 
+
 def shop_lines():
     return [
-        "* Yokoso watashi no Smoldering Spoon! Everything here is slightly warm.", 
-        "* Prices are fair. Mostly (hehe..). Take a look!"
+        "* Yokoso watashi no Smoldering Spoon! Everything here is slightly warm.",
+        "* Prices are fair. Mostly (hehe..). Take a look!",
     ]
+
 
 def quest_txt():
     if flags["finished"]:
@@ -46,7 +51,6 @@ def quest_txt():
         return "Quest: Find the ember in the Hollow Cave"
     return "Quest: Talk to the Elder"
 
-#name, price, desc
-SHOP_STOCK = [
-    (it.name, it.price, it.desc) for it in ITEMS.values()
-]
+
+# name, price, desc
+SHOP_STOCK = [(it.name, it.price, it.desc) for it in ITEMS.values()]

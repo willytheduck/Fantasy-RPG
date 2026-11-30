@@ -45,20 +45,26 @@ encounter_timer = 0.0
 flash = pygame.Surface((W, H), pygame.SRCALPHA)
 flash.fill((255, 255, 255, 150))
 
-#save info
+# save info
 defeated_enemies = []
 toast_txt = ""
 toast_timer = 0.0
+
 
 def toast(txt):
     global toast_txt, toast_timer
     toast_txt = txt
     toast_timer = 2.0
 
+
 def do_save(show=False):
-    ok = save.write_save(player, flags, areas, current_area, defeated_enemies, play_time)
+    ok = save.write_save(
+        player, flags, areas, current_area, defeated_enemies, play_time
+    )
     if show:
         toast("Game saved." if ok else "Couldn't save the game.")
+
+
 def elder_done():
     if not flags["quest_accepted"]:
         flags["quest_accepted"] = True
@@ -68,63 +74,81 @@ def elder_done():
         return "ending"
     return None
 
+
 def shop_done():
     shop.reset()
     return "shop"
 
-#areas
+
+# areas
 areas = {
     "town": {
         "world": World(TOWN_MAP),
         "npcs": [
-    NPC(
-        14 * TILE_SIZE,
-        8 * TILE_SIZE,
-        "Elder",
-        story.elder_lines,
-        on_done=elder_done,
-        marker=lambda: not flags["quest_accepted"],
-    ),
-    NPC(
-        30 * TILE_SIZE,
-        16 * TILE_SIZE,
-        "Shopkeeper",
-        story.shop_lines,
-        (220, 170, 60),
-        on_done=shop_done,
-    ),
+            NPC(
+                14 * TILE_SIZE,
+                8 * TILE_SIZE,
+                "Elder",
+                story.elder_lines,
+                on_done=elder_done,
+                marker=lambda: not flags["quest_accepted"],
+            ),
+            NPC(
+                30 * TILE_SIZE,
+                16 * TILE_SIZE,
+                "Shopkeeper",
+                story.shop_lines,
+                (220, 170, 60),
+                on_done=shop_done,
+            ),
         ],
         "enemies": [],
         "chests": [],
         "doors": [
-            Door(47,14,2,2,"dungeon", (5,16), "Hollow Cave", lock_flag="quest_accepted", lock_lines=["* A dark cave mouth yawns in front of you.", "* Maybe you should talk to the Elder first."], bounce=(-24,0)),
+            Door(
+                47,
+                14,
+                2,
+                2,
+                "dungeon",
+                (5, 16),
+                "Hollow Cave",
+                lock_flag="quest_accepted",
+                lock_lines=[
+                    "* A dark cave mouth yawns in front of you.",
+                    "* Maybe you should talk to the Elder first.",
+                ],
+                bounce=(-24, 0),
+            ),
         ],
-        "spawn": (3,5),
+        "spawn": (3, 5),
     },
     "dungeon": {
-        "world": World(DUNGEON_MAP, DUNGEON_FLOOR, DUNGEON_WALL_TOP, DUNGEON_WALL_FRONT),
+        "world": World(
+            DUNGEON_MAP, DUNGEON_FLOOR, DUNGEON_WALL_TOP, DUNGEON_WALL_FRONT
+        ),
         "npcs": [],
         "enemies": [
-            OverworldEnemy(20*TILE_SIZE, 6*TILE_SIZE,"Glowmoth"),
-            OverworldEnemy(23*TILE_SIZE, 10*TILE_SIZE, "Mossling"),
-            OverworldEnemy(19*TILE_SIZE, 27*TILE_SIZE, "Glowmoth"),
-            OverworldEnemy(23*TILE_SIZE, 24*TILE_SIZE, "Mossling"),
-            OverworldEnemy(36*TILE_SIZE, 14*TILE_SIZE, "Glowmoth"),
-            OverworldEnemy(35*TILE_SIZE, 18*TILE_SIZE, "Mossling"),
-            OverworldEnemy(40*TILE_SIZE,19*TILE_SIZE,"Dusty Knight"),
-            OverworldEnemy(39*TILE_SIZE, 4*TILE_SIZE, "Dusty Knight"),
-            OverworldEnemy(41*TILE_SIZE, 28*TILE_SIZE, "Warden of Ash"),
+            OverworldEnemy(20 * TILE_SIZE, 6 * TILE_SIZE, "Glowmoth"),
+            OverworldEnemy(23 * TILE_SIZE, 10 * TILE_SIZE, "Mossling"),
+            OverworldEnemy(19 * TILE_SIZE, 27 * TILE_SIZE, "Glowmoth"),
+            OverworldEnemy(23 * TILE_SIZE, 24 * TILE_SIZE, "Mossling"),
+            OverworldEnemy(36 * TILE_SIZE, 14 * TILE_SIZE, "Glowmoth"),
+            OverworldEnemy(35 * TILE_SIZE, 18 * TILE_SIZE, "Mossling"),
+            OverworldEnemy(40 * TILE_SIZE, 19 * TILE_SIZE, "Dusty Knight"),
+            OverworldEnemy(39 * TILE_SIZE, 4 * TILE_SIZE, "Dusty Knight"),
+            OverworldEnemy(41 * TILE_SIZE, 28 * TILE_SIZE, "Warden of Ash"),
         ],
         "chests": [
-            Chest(8*TILE_SIZE, 14*TILE_SIZE, item="Star-berry Tea"),
-            Chest(17*TILE_SIZE, 10*TILE_SIZE, coins=15),
-            Chest(25*TILE_SIZE, 23*TILE_SIZE, coins=10, item="Star-berry Tea"),
-            Chest(43*TILE_SIZE, 3*TILE_SIZE, coins=30, item="Patchwork Cloak"),
+            Chest(8 * TILE_SIZE, 14 * TILE_SIZE, item="Star-berry Tea"),
+            Chest(17 * TILE_SIZE, 10 * TILE_SIZE, coins=15),
+            Chest(25 * TILE_SIZE, 23 * TILE_SIZE, coins=10, item="Star-berry Tea"),
+            Chest(43 * TILE_SIZE, 3 * TILE_SIZE, coins=30, item="Patchwork Cloak"),
         ],
         "doors": [
-            Door(2,16,2,2,"town",(45,14), "Cinderwick"),
+            Door(2, 16, 2, 2, "town", (45, 14), "Cinderwick"),
         ],
-        "spawn": (5,16),
+        "spawn": (5, 16),
     },
 }
 
@@ -134,6 +158,7 @@ npcs = areas["town"]["npcs"]
 enemies = areas["town"]["enemies"]
 chests = areas["town"]["chests"]
 doors = areas["town"]["doors"]
+
 
 def enter_area(name, spawn=None):
     global current_area, world, npcs, enemies, chests, doors
@@ -145,20 +170,21 @@ def enter_area(name, spawn=None):
     chests = area["chests"]
     doors = area["doors"]
     sx, sy = spawn if spawn else area["spawn"]
-    player.pos = pygame.Vector2(sx*TILE_SIZE, sy*TILE_SIZE)
+    player.pos = pygame.Vector2(sx * TILE_SIZE, sy * TILE_SIZE)
     if name == "town" and player.stats.hp < player.stats.max_hp:
         player.stats.hp = player.stats.max_hp
         toast("Cinderwick's warmth restores your HP.")
 
 
 def find_nearby():
-    zone = player.rect().inflate(16,16)
+    zone = player.rect().inflate(16, 16)
     for thing in npcs + chests:
         if isinstance(thing, Chest) and thing.opened:
             continue
         if zone.colliderect(thing.rect()):
             return thing
     return None
+
 
 running = True
 while running:
@@ -180,14 +206,20 @@ while running:
                     loaded = False
                     if data:
                         try:
-                            area_name, pos, play_time = save.apply_save(data,player,flags, areas, defeated_enemies)
+                            area_name, pos, play_time = save.apply_save(
+                                data, player, flags, areas, defeated_enemies
+                            )
                             enter_area(area_name)
                             player.pos = pygame.Vector2(pos[0], pos[1])
                             loaded = True
                         except (KeyError, TypeError, ValueError):
                             loaded = False
                     state = "town"
-                    toast("Game loaded." if loaded else "Save file unreadable, starting fresh..")
+                    toast(
+                        "Game loaded."
+                        if loaded
+                        else "Save file unreadable, starting fresh.."
+                    )
                 elif result == "quit":
                     running = False
             elif state == "town":
@@ -214,7 +246,11 @@ while running:
                 if event.key == pygame.K_e:
                     dialogue.advance()
                     if not dialogue.active:
-                        nxt = talking_to.on_done() if talking_to and talking_to.on_done else None
+                        nxt = (
+                            talking_to.on_done()
+                            if talking_to and talking_to.on_done
+                            else None
+                        )
                         if nxt == "ending":
                             ending.start(player, play_time)
                         state = nxt or "town"
@@ -252,7 +288,9 @@ while running:
         story_lines = None
         if res == "win":
             enemies.remove(battle_enemy)
-            defeated_enemies.append([current_area, int(battle_enemy.pos.x), int(battle_enemy.pos.y)])
+            defeated_enemies.append(
+                [current_area, int(battle_enemy.pos.x), int(battle_enemy.pos.y)]
+            )
             if battle_stats.boss:
                 flags["has_ember"] = True
                 story_lines = [
@@ -281,7 +319,7 @@ while running:
     # upd
     if state == "town":
         player.update(keys, dt, world, npcs + chests)
-        #doors
+        # doors
         for d in doors:
             if player.rect().colliderect(d.rect()):
                 if d.locked():
@@ -318,7 +356,7 @@ while running:
         ending.update(dt)
     elif state == "title":
         title.update(dt)
-    #music
+    # music
     if state == "title":
         audio.music("title")
     elif state == "combat":
@@ -376,20 +414,24 @@ while running:
                 canvas.blit(prompt, (int(px), int(py)))
             # HUD
             hud = (
-                "LV " + str(player.level) +
-                "  HP "
+                "LV "
+                + str(player.level)
+                + "  HP "
                 + str(player.stats.hp)
                 + "/"
                 + str(player.stats.max_hp)
-                + "  XP " + str(player.xp) + "/" + str(player.xp_to_next())
+                + "  XP "
+                + str(player.xp)
+                + "/"
+                + str(player.xp_to_next())
                 + "   Coins: "
                 + str(player.coins)
             )
-            canvas.blit(
-                ft.render(hud, False, TXT_COLOR), (6, 5)
-            )
+            canvas.blit(ft.render(hud, False, TXT_COLOR), (6, 5))
             canvas.blit(ft.render(story.quest_txt(), False, DIALOGUE_NC), (6, 16))
-            canvas.blit(ft.render("[I] Bag    [F5] Save", False, (140,140,160)), (6,27))
+            canvas.blit(
+                ft.render("[I] Bag    [F5] Save", False, (140, 140, 160)), (6, 27)
+            )
         dialogue.draw(canvas)
         if state == "shop":
             shop.draw(canvas, player)
@@ -407,15 +449,15 @@ while running:
     elif state == "title":
         title.draw(canvas)
 
-    #smal message
+    # smal message
     if toast_timer > 0 and state != "title":
         img = ft.render(toast_txt, False, DIALOGUE_NC)
-        canvas.blit(img, (W-img.get_width()-6,6))
+        canvas.blit(img, (W - img.get_width() - 6, 6))
 
     shake.update(dt)
-    ox,oy = shake.offset()
+    ox, oy = shake.offset()
     scald = pygame.transform.scale(canvas, screen.get_size())
-    screen.fill((0,0,0))
+    screen.fill((0, 0, 0))
     screen.blit(scald, (ox * SCALE, oy * SCALE))
     pygame.display.flip()
 

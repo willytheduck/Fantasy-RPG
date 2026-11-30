@@ -1,9 +1,12 @@
 import json
 import os
+
 SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "savegame.json")
+
 
 def has_save():
     return os.path.exists(SAVE_PATH)
+
 
 def write_save(player, flags, areas, current_area, defeated, play_time):
     s = player.stats
@@ -20,7 +23,12 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "xp": player.xp,
         "level": player.level,
         "equipment": player.equipment,
-        "stats": {"hp": s.hp, "max_hp":s.max_hp, "attack": s.attack, "defense": s.defense},
+        "stats": {
+            "hp": s.hp,
+            "max_hp": s.max_hp,
+            "attack": s.attack,
+            "defense": s.defense,
+        },
         "flags": flags,
         "defeated": defeated,
         "opened_chests": opened,
@@ -28,17 +36,21 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
     }
     try:
         with open(SAVE_PATH, "w") as f:
-            json.dump(data,f)
+            json.dump(data, f)
         return True
     except OSError:
         return False
+
+
 def read_save():
     try:
         with open(SAVE_PATH) as f:
             return json.load(f)
-    except(OSError, ValueError):
+    except (OSError, ValueError):
         return None
-def apply_save(data,player,flags,areas,defeated):
+
+
+def apply_save(data, player, flags, areas, defeated):
     player.coins = data["coins"]
     player.inventory.clear()
     player.inventory.update(data["inventory"])
