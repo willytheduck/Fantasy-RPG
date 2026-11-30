@@ -32,6 +32,12 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         return True
     except OSError:
         return False
+def read_save():
+    try:
+        with open(SAVE_PATH) as f:
+            return json.load(f)
+    except(OSError, ValueError):
+        return None
 def apply_save(data,player,flags,areas,defeated):
     player.coins = data["coins"]
     player.inventory.clear()
@@ -44,7 +50,9 @@ def apply_save(data,player,flags,areas,defeated):
     player.stats.max_hp = st["max_hp"]
     player.stats.attack = st["attack"]
     player.stats.defense = st["defense"]
-    flags.update(data["defeated"])
+    flags.update(data["flags"])
+    defeated.clear()
+    defeated.extend(data["defeated"])
     for area_name, x, y in data["defeated"]:
         enemies = areas[area_name]["enemies"]
         for e in list(enemies):

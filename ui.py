@@ -168,7 +168,7 @@ class InventoryMenu:
         surface.blit(coins, (box.right - coins.get_width() - 8, box.y + 6))
 
         s = player.stats
-        info = ("LV " + str(player.level) + "   HP" +str(s.hp) + "/" + str(s.max_hp) + "    ATK " + str(s.attack) + "   DEF " + str(s.defense))
+        info = ("LV " + str(player.level) + "   HP " +str(s.hp) + "/" + str(s.max_hp) + "    ATK " + str(s.attack) + "   DEF " + str(s.defense))
         surface.blit(self.ft.render(info, False, TXT_COLOR), (box.x +8, box.y + 22))
         y = box.y + 44
         if not names:

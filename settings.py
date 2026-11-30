@@ -63,3 +63,6 @@ SFX_VOLUME = 0.6
 
 #title
 GAME_TITLE = "Embers of Cinderwick"
+
+#set True turn on testing keys
+DEBUG = False #4 = fake ember, 5 = full heal

@@ -24,7 +24,7 @@ ENEMY_TYPE = {
     "Mossling": {"hp": 20, "attack": 5, "defense": 2, "xp": 8, "coins": 5, "color":(90,150,90), "intro": "* Mossling is very confused. It thinks you are a rock.", "hit": "rolls over you"},
     "Dusty Knight": {"hp": 28, "attack": 7, "defense": 2, "xp": 8, "coins": 9, "color": (150,150,170), "intro": "* Dusty Knight clanks forward. It forgot what it was guarding.", "hit": "swings a rusty sword"},
     "Warden of Ash": {
-        "hp": 60, "attack": 8, "defense": 3, "xp": 30, "coins": 50, "color": (200,90,60), "size": 32, "boss": True, "intro": "* The Warden of Ash looms over the ember. It looks more sad than scary.", "hit": "swings a heavy, ash-covered fist", "special": {"every": 3, "charge": "* The Warden gathers cold ash into its fist...", "hit": "slams down its ash-hammer", "mult": 2,},
+        "hp": 70, "attack": 8, "defense": 3, "xp": 30, "coins": 50, "color": (200,90,60), "size": 32, "boss": True, "intro": "* The Warden of Ash looms over the ember. It looks more sad than scary.", "hit": "swings a heavy, ash-covered fist", "special": {"every": 3, "charge": "* The Warden gathers cold ash into its fist...", "hit": "slams down its ash-hammer", "mult": 2,},
     },
 }
 

@@ -14,6 +14,7 @@ from ui import DialogueBox, ShopMenu, InventoryMenu
 from ending import EndingScreen
 from audio import audio
 from title import TitleScreen
+import save
 import story
 from story import flags
 
@@ -44,16 +45,28 @@ encounter_timer = 0.0
 flash = pygame.Surface((W, H), pygame.SRCALPHA)
 flash.fill((255, 255, 255, 150))
 
+#save info
+defeated_enemies = []
+toast_txt = ""
+toast_timer = 0.0
 
+def toast(txt):
+    global toast_txt, toast_timer
+    toast_txt = txt
+    toast_timer = 2.0
+
+def do_save(show=False):
+    ok = save.write_save(player, flags, areas, current_area, defeated_enemies, play_time)
+    if show:
+        toast("Game saved." if ok else "Couldn't save the game.")
 def elder_done():
     if not flags["quest_accepted"]:
         flags["quest_accepted"] = True
         player.coins += 25
     elif flags["has_ember"] and not flags["finished"]:
         flags["finished"] = True
-        return "ending"     
+        return "ending"
     return None
-
 
 def shop_done():
     shop.reset()
@@ -133,6 +146,9 @@ def enter_area(name, spawn=None):
     doors = area["doors"]
     sx, sy = spawn if spawn else area["spawn"]
     player.pos = pygame.Vector2(sx*TILE_SIZE, sy*TILE_SIZE)
+    if name == "town" and player.stats.hp < player.stats.max_hp:
+        player.stats.hp = player.stats.max_hp
+        toast("Cinderwick's warmth restores your HP.")
 
 
 def find_nearby():
@@ -149,6 +165,8 @@ while running:
     dt = clock.tick(FPS) / 1000
     if state not in ("ending", "title"):
         play_time += dt
+    if toast_timer > 0:
+        toast_timer -= dt
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -157,6 +175,19 @@ while running:
                 result = title.handle_key(event.key)
                 if result == "start":
                     state = "town"
+                elif result == "continue":
+                    data = save.read_save()
+                    loaded = False
+                    if data:
+                        try:
+                            area_name, pos, play_time = save.apply_save(data,player,flags, areas, defeated_enemies)
+                            enter_area(area_name)
+                            player.pos = pygame.Vector2(pos[0], pos[1])
+                            loaded = True
+                        except (KeyError, TypeError, ValueError):
+                            loaded = False
+                    state = "town"
+                    toast("Game loaded." if loaded else "Save file unreadable, starting fresh..")
                 elif result == "quit":
                     running = False
             elif state == "town":
@@ -173,12 +204,11 @@ while running:
                 elif event.key == pygame.K_i:
                     inv_menu.reset()
                     state = "inventory"
-                    # temp keys
-                elif event.key == pygame.K_3:
-                    state = "menu"
-                elif event.key == pygame.K_4:
+                elif event.key == pygame.K_F5:
+                    do_save(True)
+                elif DEBUG and event.key == pygame.K_4:
                     flags["has_ember"] = True  # for testing
-                elif event.key == pygame.K_5:
+                elif DEBUG and event.key == pygame.K_5:
                     player.stats.heal(999)
             elif state == "dialogue":
                 if event.key == pygame.K_e:
@@ -188,6 +218,7 @@ while running:
                         if nxt == "ending":
                             ending.start(player, play_time)
                         state = nxt or "town"
+                        do_save()
             elif state == "shop":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     shop.move(-1)
@@ -197,6 +228,7 @@ while running:
                     shop.buy(player)
                 elif event.key in (pygame.K_q, pygame.K_ESCAPE):
                     state = "town"
+                    do_save()
             elif state == "inventory":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     inv_menu.move(-1, player)
@@ -206,6 +238,7 @@ while running:
                     inv_menu.use(player)
                 elif event.key in (pygame.K_q, pygame.K_i, pygame.K_ESCAPE):
                     state = "town"
+                    do_save()
             elif state == "combat":
                 battle.handle_key(event.key)
             elif state == "ending":
@@ -214,14 +247,12 @@ while running:
                         state = "town"
                     elif event.key == pygame.K_q:
                         running = False
-            elif state == "menu":
-                if event.key == pygame.K_1:
-                    state = "town"
     if state == "combat" and battle.result:
         res = battle.result
         story_lines = None
         if res == "win":
             enemies.remove(battle_enemy)
+            defeated_enemies.append([current_area, int(battle_enemy.pos.x), int(battle_enemy.pos.y)])
             if battle_stats.boss:
                 flags["has_ember"] = True
                 story_lines = [
@@ -230,6 +261,7 @@ while running:
                     "* In the middle of the ash, a tiny ember glows. It hums like a kettle.",
                     "* You carefully pick it up. (Quest updated.)",
                 ]
+            do_save()
         elif res == "flee":
             battle_enemy.cooldown = 2.5
         elif res == "lose":
@@ -260,6 +292,7 @@ while running:
                 else:
                     audio.play("door")
                     enter_area(d.target, d.spawn)
+                    do_save()
                 break
     if state == "town":
         for e in enemies:
@@ -356,7 +389,7 @@ while running:
                 ft.render(hud, False, TXT_COLOR), (6, 5)
             )
             canvas.blit(ft.render(story.quest_txt(), False, DIALOGUE_NC), (6, 16))
-            canvas.blit(ft.render("[I] Bag", False, (140,140,160)), (6,27))
+            canvas.blit(ft.render("[I] Bag    [F5] Save", False, (140,140,160)), (6,27))
         dialogue.draw(canvas)
         if state == "shop":
             shop.draw(canvas, player)
@@ -374,9 +407,10 @@ while running:
     elif state == "title":
         title.draw(canvas)
 
-    elif state == "menu":
-        txt = ft.render("MENU (placeholder) - press 1", True, (255, 255, 255))
-        canvas.blit(txt, (150, 130))
+    #smal message
+    if toast_timer > 0 and state != "title":
+        img = ft.render(toast_txt, False, DIALOGUE_NC)
+        canvas.blit(img, (W-img.get_width()-6,6))
 
     shake.update(dt)
     ox,oy = shake.offset()
