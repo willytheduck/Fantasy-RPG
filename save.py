@@ -1,0 +1,57 @@
+import json
+import os
+SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "savegame.json")
+
+def has_save():
+    return os.path.exists(SAVE_PATH)
+
+def write_save(player, flags, areas, current_area, defeated, play_time):
+    s = player.stats
+    opened = []
+    for name, area in areas.items():
+        for ch in area["chests"]:
+            if ch.opened:
+                opened.append([name, int(ch.pos.x), int(ch.pos.y)])
+    data = {
+        "area": current_area,
+        "pos": [player.pos.x, player.pos.y],
+        "coins": player.coins,
+        "inventory": player.inventory,
+        "xp": player.xp,
+        "level": player.level,
+        "equipment": player.equipment,
+        "stats": {"hp": s.hp, "max_hp":s.max_hp, "attack": s.attack, "defense": s.defense},
+        "flags": flags,
+        "defeated": defeated,
+        "opened_chests": opened,
+        "play_time": play_time,
+    }
+    try:
+        with open(SAVE_PATH, "w") as f:
+            json.dump(data,f)
+        return True
+    except OSError:
+        return False
+def apply_save(data,player,flags,areas,defeated):
+    player.coins = data["coins"]
+    player.inventory.clear()
+    player.inventory.update(data["inventory"])
+    player.xp = data["xp"]
+    player.level = data["level"]
+    player.equipment.update(data["equipment"])
+    st = data["stats"]
+    player.stats.hp = st["hp"]
+    player.stats.max_hp = st["max_hp"]
+    player.stats.attack = st["attack"]
+    player.stats.defense = st["defense"]
+    flags.update(data["defeated"])
+    for area_name, x, y in data["defeated"]:
+        enemies = areas[area_name]["enemies"]
+        for e in list(enemies):
+            if int(e.pos.x) == x and int(e.pos.y) == y:
+                enemies.remove(e)
+    for area_name, x, y in data["opened_chests"]:
+        for ch in areas[area_name]["chests"]:
+            if int(ch.pos.x) == x and int(ch.pos.y) == y:
+                ch.opened = True
+    return data["area"], data["pos"], data["play_time"]

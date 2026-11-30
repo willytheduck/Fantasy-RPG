@@ -5,7 +5,7 @@ EPILOGUE = [
     "* The ember warms the Keep's old furnace.",
     "* One iron leg lifts. Then another.",
     "* Cinderwick walks again, over the mountain and into the morning.",
-    "* Somewhere behing you, something hums like a kettle.",
+    "* Somewhere behind you, something hums like a kettle.",
 ]
 LINE_GAP = 2.2 #sec between epi lines
 

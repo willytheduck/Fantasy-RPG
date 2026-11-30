@@ -58,10 +58,10 @@ class Audio:
                     v = 0
                 else:
                     v = 1 if math.sin(2*math.pi*hz*i/freq)>= 0 else -1
-                    fade = 1-i / n
-                    val = int(32767 * volume * v * fade)
-                    for _ in range(channels):
-                        samples.append(val)
+                fade = 1-i / n
+                val = int(32767 * volume * v * fade)
+                for _ in range(channels):
+                    samples.append(val)
         return pygame.mixer.Sound(buffer=samples.tobytes())
     def play(self,name):
         s = self.sounds.get(name)

@@ -87,7 +87,7 @@ class ShopMenu:
     def move(self,d):
         self.cursor = (self.cursor + d) % len(self.stock)
         self.message = ""
-        audio.play("Select")
+        audio.play("select")
     def buy(self,player):
         name, price, _ = self.stock[self.cursor]
         if player.coins >= price:

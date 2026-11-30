@@ -3,12 +3,13 @@ import random
 import pygame
 from settings import *
 from audio import audio
+from save import has_save
 
 class TitleScreen:
     def __init__(self, ft):
         self.ft = ft
         self.big = pygame.font.Font(None, 44)
-        self.options = ["Start", "Controls", "Quit"]
+        self.options = ["Continue", "New Game", "Controls", "Quit"] if has_save() else ["New Game", "Controls", "Quit"]
         self.cursor = 0
         self.show_controls = False
         self.t = 0.0
@@ -40,7 +41,9 @@ class TitleScreen:
         elif key in (pygame.K_e, pygame.K_RETURN):
             audio.play("confirm")
             choice = self.options[self.cursor]
-            if choice == "Start":
+            if choice == "Continue":
+                return "continue"
+            if choice == "New Game":
                 return "start"
             if choice == "Controls":
                 self.show_controls = True
@@ -66,6 +69,7 @@ class TitleScreen:
                 "E    talk / open / confirm",
                 "I    open your bag",
                 "Q    close menus / leave the shop",
+                "F5    save your game (also autosaves)",
                 "In battle:  A / D choose,  E confirm",
                 "",
                 "Press any key",
@@ -83,5 +87,5 @@ class TitleScreen:
                 img = self.ft.render(("> " if sel else " ") +opt, False, color)
                 surface.blit(img, img.get_rect(center=(W//2,y)))
                 y += 22
-            hint = self.ft.render("W/s move    E select", False, (140,140,160))
+            hint = self.ft.render("W/S move    E select", False, (140,140,160))
             surface.blit(hint, hint.get_rect(center=(W//2, H- 16)))

@@ -124,11 +124,11 @@ class Battle:
                     audio.play("heal")
                     self.phase = "player_msg" #turn used
                 else:
-                    audio.play("heal")
+                    audio.play("deny")
                     self.phase = "notice" #turn no use
         elif option == "Run":
             if self.enemy.boss:
-                self.message = "* There's no excaping the " + self.enemy.name + "!"
+                self.message = "* There's no escaping the " + self.enemy.name + "!"
                 audio.play("deny")
                 self.phase = "notice" #turn no use
             else:
@@ -151,8 +151,8 @@ class Battle:
                         txt += ", +" + str(gain["def"]) + " DEF"
                     self.message += " LEVEL UP! You are now LV " + str(self.player.level) + "! (" + txt + ")"
                     audio.play("levelup")
-                    if self.enemy.boss:
-                        shake.start(6,0.5)
+                if self.enemy.boss:
+                    shake.start(6,0.5)
                 self.phase = "win_msg"
             else:
                 self.enemy_turns += 1

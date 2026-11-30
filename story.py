@@ -9,7 +9,7 @@ flags = {
 def elder_lines():
     if flags["finished"]:
         return[
-            "* The Keep is walking beautifull. Listen to those iron legs!",
+            "* The Keep is walking beautiful. Listen to those iron legs!",
             "* Thank you, little one. Cinderwick will remember you."
         ]
     if flags["has_ember"]:
