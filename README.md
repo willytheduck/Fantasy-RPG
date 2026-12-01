@@ -17,7 +17,7 @@ Turn-based combat (like deltarune)
 Progression
 
 How to run:
-Itch io: 
+Itch io: https://willylim.itch.io/fantasy-rpg
 
 Credit:
 Story: Howl's Moving Castle (Diana Wynne Jones), n Undertale (Toby Fox)
