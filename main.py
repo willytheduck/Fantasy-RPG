@@ -236,6 +236,10 @@ while running:
                 elif event.key == pygame.K_i:
                     inv_menu.reset()
                     state = "inventory"
+                elif event.key in (pygame.K_a,pygame.K_LEFT):
+                    inv_menu.switch_tab(-1)
+                elif event.key in (pygame.K_d, pygame.K_RIGHT):
+                    inv_menu.switch_tab(1)
                 elif event.key == pygame.K_F5:
                     do_save(True)
                 elif DEBUG and event.key == pygame.K_4:

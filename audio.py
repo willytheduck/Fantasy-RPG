@@ -3,8 +3,14 @@ import math
 import array
 import pygame
 from settings import *
+import sys
 
-SOUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "sounds")
+def get_resource_dir():
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return sys._MEIPASS
+    return os.path.dirname(os.path.abspath(__file__))
+
+SOUND_DIR = os.path.join(get_resource_dir(), "assets", "sounds")
 
 
 class Audio:

@@ -15,7 +15,26 @@ ITEMS = {
     "Patchwork Cloak": Item(
         "Patchwork Cloak", "armor", 1, 30, "+1 defense. Slightly warm."
     ),
+    "Wood": Item("Wood", "material", 0, 2, "Sturdy. Smells like a forest."),
+    "Stone": Item("Stone", "material", 0,2, "A rock. It's a good rock."),
+    "Wooden Axe": Item("Wooden Axe", "tool", 1,0, "Chops trees faster."),
+    "Wooden Hoe": Item("Wooden Hoe", "tool", 1,0,"Tills soil for planting"),
+    "Wooden Pickaxe": Item("Wooden Pickaxe", "tool", 1,0, "Breaks rocks and ore."),
 }
+
+TOOL_TYPE = {
+    "Wooden Axe": "axe",
+    "Wooden Hoe": "hoe",
+    "Wooden Pickaxe": "pickaxe",
+}
+
+def tool_power(inventory, tool):
+    best = 0
+    for n, t in TOOL_TYPE.items():
+        if t == tool and inventory.get(n,0)>0:
+            best = max(best, ITEMS[n].value)
+    return best
+
 
 
 def ownd_of_kind(inventory, kind):
@@ -59,5 +78,6 @@ def use_item(player, name):
             stat = "DEF"
         player.equipment[slot] = name
         return True, "You equipped the " + name + "! +" + str(it.value) + " " + stat, 0
-
+    if it.kind == "tool":
+        return False, "Tools work when you press E near their target.", 0
     return False, "You can't use that.", 0

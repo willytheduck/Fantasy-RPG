@@ -147,31 +147,50 @@ class ShopMenu:
         hint = self.ft.render("W/S move    E buy    Q leave", False, DIALOGUE_BORDER)
         surface.blit(hint, (box.x + 8, box.bottom - 14))
 
+TABS = [
+    ("All", None),
+    ("Food", ("heal",)),
+    ("Gear", ("weapon", "armor")),
+    ("Mats", ("material", "ingredient", "crop", "seed")),
+    ("Tools", ("tool",)),
+]
+VISIBLE = 7
 
 class InventoryMenu:
     def __init__(self, ft):
         self.ft = ft
         self.cursor = 0
+        self.top = 0
+        self.tab = 0
         self.message = ""
-
-    def names(self, player):
-        return [n for n in ITEMS if player.inventory.get(n, 0) > 0]
-
+    def names(self,player):
+        kinds = TABS[self.tab][1]
+        return [
+            n
+            for n, it in ITEMS.items()
+            if player.inventory.get(n, 0) > 0 and (kinds is None or it.kind in kinds)
+        ]
     def reset(self):
         self.cursor = 0
+        self.top = 0
+        self.tab = 0
         self.message = ""
-
-    def move(self, d, player):
+    def switch_tab(self, d):
+        self.tab = (self.tab + d) % len(TABS)
+        self.cursor = 0
+        self.top = 0
+        self.message = ""
+        audio.play("select")
+    def move(self,d,player):
         names = self.names(player)
         if names:
-            self.cursor = (self.cursor + d) % len(names)
+            self.cursor = (self.cursor + d) %len(names)
             audio.play("select")
         self.message = ""
-
-    def use(self, player):
+    def use (self, player):
         names = self.names(player)
         if not names:
-            return
+            return 
         self.cursor = min(self.cursor, len(names) - 1)
         used, msg, amount = use_item(player, names[self.cursor])
         self.message = msg
@@ -180,66 +199,62 @@ class InventoryMenu:
         else:
             audio.play("deny")
         names = self.names(player)
-        self.cursor = min(self.cursor, max(0, len(names) - 1))
-
+        self.cursor = min(self.cursor, max(0, len(names)-1))
     def draw(self, surface, player):
         names = self.names(player)
-        self.cursor = min(self.cursor, max(0, len(names) - 1))
-        box = pygame.Rect(W // 2 - 150, 24, 300, 210)
+        self.cursor = min(self.cursor, max(0,len(names)-1))
+        if self.cursor <self.top:
+            self.top = self.cursor
+        if self.cursor >= self.top + VISIBLE:
+            self.top = self.cursor - VISIBLE +1
+        box = pygame.Rect(W//2-150,24,300,210)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
         pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
 
-        surface.blit(
-            self.ft.render("Inventory", False, DIALOGUE_NC), (box.x + 8, box.y + 6)
-        )
+        surface.blit(self.ft.render("Inventory", False, DIALOGUE_NC), (box.x + 8, box.y +6))
         coins = self.ft.render("Coins: " + str(player.coins), False, TXT_COLOR)
         surface.blit(coins, (box.right - coins.get_width() - 8, box.y + 6))
 
         s = player.stats
         info = (
-            "LV "
-            + str(player.level)
-            + "   HP "
-            + str(s.hp)
-            + "/"
-            + str(s.max_hp)
-            + "    ATK "
-            + str(s.attack)
-            + "   DEF "
-            + str(s.defense)
+            "LV " + str(player.level) + "   HP " + str(s.hp) +"/" + str(s.max_hp) + "   ATK " + str(s.attack) + "   DEF " + str(s.defense)
         )
-        surface.blit(self.ft.render(info, False, TXT_COLOR), (box.x + 8, box.y + 22))
-        y = box.y + 44
+        surface.blit(self.ft.render(info, False, TXT_COLOR), (box.x +8, box.y +22))
+
+        tx = box.x +8
+        for i, (label, _) in enumerate(TABS):
+            color = DIALOGUE_NC if i == self.tab else (140,140,160)
+            img = self.ft.render(label, False, color)
+            surface.blit(img, (tx, box.y + 36))
+            tx += img.get_width() + 14
+        y = box.y + 54
         if not names:
-            surface.blit(
-                self.ft.render("Your bag is empty.", False, TXT_COLOR), (box.x + 8, y)
-            )
-        for i, name in enumerate(names[:7]):
-            sel = i == self.cursor
+            surface.blit(self.ft.render("Nothing here.", False, TXT_COLOR), (box.x + 8, y))
+        shown = names[self.top : self.top + VISIBLE]
+        for j, name in enumerate(shown):
+            sel = (self.top + j) == self.cursor
             color = DIALOGUE_NC if sel else TXT_COLOR
-            prefix = "> " if sel else "  "
+            prefix = "> " if sel else " "
             tag = (
-                "    [equipped]"
+                "   [equipped]"
                 if player.equipment.get(ITEMS[name].kind) == name
                 else ""
             )
-            surface.blit(
-                self.ft.render(prefix + name + tag, False, color), (box.x + 8, y)
-            )
+            surface.blit(self.ft.render(prefix + name + tag, False, color), (box.x + 8, y))
             cnt = self.ft.render("x" + str(player.inventory[name]), False, color)
             surface.blit(cnt, (box.right - cnt.get_width() - 8, y))
             y += 14
+        #scroll hint
+        if self.top > 0:
+            surface.blit(self.ft.render("^", False, DIALOGUE_NC), (box.right - 14, box.y + 54))
+        if self.top + VISIBLE < len(names):
+            surface.blit(self.ft.render("v", False, DIALOGUE_NC), (box.right - 14, box.y + 54 + 14 * (VISIBLE - 1)))
         if names:
             desc = ITEMS[names[self.cursor]].desc
-            surface.blit(
-                self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52)
-            )
+            surface.blit(self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52))
         if self.message:
-            surface.blit(
-                self.ft.render(self.message, False, DIALOGUE_NC),
-                (box.x + 8, box.bottom - 38),
-            )
-        hint = self.ft.render("W/S move    E use    I/Q close", False, DIALOGUE_BORDER)
+            surface.blit(self.ft.render(self.message, False, DIALOGUE_NC), (box.x + 8, box.bottom - 38),)
+        hint = self.ft.render("W/S move  A/D tab  E use  I/Q close", False, DIALOGUE_BORDER)
         surface.blit(hint, (box.x + 8, box.bottom - 14))

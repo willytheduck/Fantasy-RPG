@@ -53,4 +53,7 @@ def quest_txt():
 
 
 # name, price, desc
-SHOP_STOCK = [(it.name, it.price, it.desc) for it in ITEMS.values()]
+SHOP_STOCK = [
+    (ITEMS[n].name, ITEMS[n].price, ITEMS[n].desc)
+    for n in ("Star-berry Tea", "Iron Spoon", "Patchwork Cloak")
+]

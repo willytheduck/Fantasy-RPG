@@ -1,7 +1,13 @@
 import json
 import os
+import sys
 
-SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "savegame.json")
+def get_base_dir():
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+SAVE_PATH = os.path.join(get_base_dir(), "savegame.json")
 
 
 def has_save():

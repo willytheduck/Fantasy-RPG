@@ -2,7 +2,6 @@ import math
 import random
 import pygame
 from settings import *
-from items import ITEMS, ownd_of_kind, count_kind
 from items import ITEMS, ownd_of_kind, count_kind, use_item
 from audio import audio
 from utils import shake
