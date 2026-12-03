@@ -1,5 +1,7 @@
 import math
 import pygame
+import save
+import story
 from settings import *
 from player import Player
 from world import World, TOWN_MAP, DUNGEON_MAP
@@ -14,9 +16,8 @@ from ui import DialogueBox, ShopMenu, InventoryMenu
 from ending import EndingScreen
 from audio import audio
 from title import TitleScreen
-import save
-import story
 from story import flags
+from nodes import ResourceNode
 
 pygame.init()
 audio.init()
@@ -121,7 +122,12 @@ areas = {
                 bounce=(-24, 0),
             ),
         ],
-        "spawn": (3, 5),
+        "spawn": (3, 5),  
+        "resources": [
+            ResourceNode(5*TILE_SIZE, 10*TILE_SIZE, "Tree"),
+            ResourceNode(6*TILE_SIZE, 12*TILE_SIZE, "Tree"),
+            ResourceNode(12*TILE_SIZE, 15*TILE_SIZE, "Rock"),
+        ],
     },
     "dungeon": {
         "world": World(
@@ -149,6 +155,11 @@ areas = {
             Door(2, 16, 2, 2, "town", (45, 14), "Cinderwick"),
         ],
         "spawn": (5, 16),
+        "resources": [
+            ResourceNode(5*TILE_SIZE, 10*TILE_SIZE, "Tree"),
+            ResourceNode(6*TILE_SIZE, 12*TILE_SIZE, "Tree"),
+            ResourceNode(12*TILE_SIZE, 15*TILE_SIZE, "Rock"),
+        ],
     },
 }
 
@@ -158,10 +169,12 @@ npcs = areas["town"]["npcs"]
 enemies = areas["town"]["enemies"]
 chests = areas["town"]["chests"]
 doors = areas["town"]["doors"]
+resources = areas["town"]["resources"]
 
 
 def enter_area(name, spawn=None):
-    global current_area, world, npcs, enemies, chests, doors
+    global current_area, world, npcs, enemies, chests, doors, resources
+    res = area["resources"]
     area = areas[name]
     current_area = name
     world = area["world"]
@@ -180,6 +193,8 @@ def find_nearby():
     zone = player.rect().inflate(16, 16)
     for thing in npcs + chests:
         if isinstance(thing, Chest) and thing.opened:
+            continue
+        if isinstance(thing, ResourceNode) and thing.depleted:
             continue
         if zone.colliderect(thing.rect()):
             return thing
@@ -225,7 +240,12 @@ while running:
             elif state == "town":
                 if event.key == pygame.K_e:
                     thing = find_nearby()
-                    if thing:
+                    if thing and isinstance(thing,ResourceNode):
+                        ok, msg = thing.hit(player)
+                        audio.play("hit" if ok else "deny")
+                        if msg:
+                            toast(msg)
+                    elif thing:
                         talking_to = thing
                         if isinstance(thing, Chest):
                             dialogue.start("Chest", thing.open(player))
@@ -246,6 +266,9 @@ while running:
                     flags["has_ember"] = True  # for testing
                 elif DEBUG and event.key == pygame.K_5:
                     player.stats.heal(999)
+                elif DEBUG and event.key == pygame.K_6:
+                    for t in ("Wooden Axe", "Wooden Hoe", "Wooden Pickaxe"):
+                        player.inventory[t] = 1
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -322,7 +345,8 @@ while running:
     canvas.fill(BG_COLOR)
     # upd
     if state == "town":
-        player.update(keys, dt, world, npcs + chests)
+        solids = [r for r in resources if not r.depleted]
+        player.update(keys, dt, world, npcs + chests + solids)
         # doors
         for d in doors:
             if player.rect().colliderect(d.rect()):
@@ -387,6 +411,9 @@ while running:
             draw_shadow(canvas, camera, e.rect())
         for ch in chests:
             draw_shadow(canvas, camera, ch.rect())
+        for r in resources:
+            if not r.depleted:
+                draw_shadow(canvas, camera, r.rect())
         # depth sort
         items = world.wall_items(canvas, camera)
         items.append((player.rect().bottom, lambda: player.draw(canvas, camera)))
@@ -399,6 +426,9 @@ while running:
         items.sort(key=lambda item: item[0])
         for _, draw in items:
             draw()
+        for r in resources:
+            if not r.depleted:
+                items.append((r.rect().bottom, lambda n=r: n.draw(canvas,camera)))
         if state == "town":
             near = find_nearby()
             # bobbing "!"
@@ -411,7 +441,12 @@ while running:
                     canvas.blit(mk, (mx, my))
             # [E] talk
             if near:
-                label = "[E] Open" if isinstance(near, Chest) else "[E] Talk"
+                if isinstance(near, Chest):
+                    label = "[E] Open"
+                elif isinstance(near, ResourceNode):
+                    label = near.action_label()
+                else:
+                    label = "[E] Talk"
                 prompt = ft.render(label, False, TXT_COLOR)
                 px = near.pos.x - camera.x + near.size / 2 - prompt.get_width() / 2
                 py = near.pos.y - camera.y - 12
