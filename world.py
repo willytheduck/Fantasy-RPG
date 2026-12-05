@@ -51,10 +51,18 @@ def build_dungeon(cols=50, rows=36):
     for pc, pr in [(18, 5), (24, 5), (18, 24), (24, 28), (34, 15), (34, 20)]:
         grid[pr][pc] = "#"
     return ["".join(row) for row in grid]
-
+def build_farm(cols=30, rows=20):
+    grid = [["." for _ in range(cols)] for _ in range(rows)]
+    for c in range(cols):
+        grid[0][c] = "#"
+    for r in range(rows):
+        grid[r][0] = "#"
+        grid[r][cols-1] = "#"
+    return ["".join(row) for row in grid]
 
 TOWN_MAP = build_town()
 DUNGEON_MAP = build_dungeon()
+FARM_MAP = build_farm()
 
 
 class World:

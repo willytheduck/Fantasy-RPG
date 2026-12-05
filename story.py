@@ -5,6 +5,7 @@ flags = {
     "quest_accepted": False,
     "has_ember": False,
     "finished": False,
+    "got_seeds": False,
 }
 
 
@@ -56,4 +57,20 @@ def quest_txt():
 SHOP_STOCK = [
     (ITEMS[n].name, ITEMS[n].price, ITEMS[n].desc)
     for n in ("Star-berry Tea", "Iron Spoon", "Patchwork Cloak")
+]
+
+def gardener_lines():
+    if not flags["got_seeds"]:
+        return["* Oh, a new face on the farm! The soil is gooood, it just needs a hoe...",
+               "* Here, take these radish seeds. (You received 3 Radish Seeds Wooo!)",
+               "* Plant then in tilled soil. A day here is 24 real life minutes, so be patient!",
+               ]
+    return[
+        "* Crops need time, not talent. Sell me what you grow!", 
+        "* Or buy seeds. Everything starts as a seed..",
+    ]
+
+SEED_STOCK = [
+    (ITEMS[n].name, ITEMS[n].price, ITEMS[n].desc)
+    for n in ("Radish Seed", "Carrot Seed", "Pumpkin Seed")
 ]

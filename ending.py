@@ -50,7 +50,7 @@ class EndingScreen:
             secs = int(self.play_time % 60)
             info = (
                 "Level "
-                + str(self.player.level)
+                + str(self.player.lvl)
                 + "    Coins "
                 + str(self.player.coins)
                 + "    Time "

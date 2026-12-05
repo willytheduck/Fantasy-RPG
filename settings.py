@@ -66,3 +66,10 @@ GAME_TITLE = "Embers of Cinderwick"
 
 # set True turn on testing keys
 DEBUG = False  # 4 = fake ember, 5 = full heal
+
+# farming/day clock
+DAY_LEN = 24*60 # 1 in game day = 24 mins
+DAY_SHOUR = 6 #clock shows 06:00 
+FARM_XPPLVL = 8
+DUP_PLVL = 0.05 #+5% dup chance per farmin lvl
+DUP_MAX = 0.5

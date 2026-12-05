@@ -11,21 +11,35 @@ class Player:
         self.inventory = {}
         self.stats = Stats("Hero", 30, 6, 2)
         self.xp = 0
-        self.level = 1
+        self.lvl = 1
         self.equipment = {"weapon": None, "armor": None}
+        self.farm_xp = 0
+        self.farm_lvl = 1
 
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 
     def xp_to_next(self):
-        return XP_PER_LVL * self.level
+        return XP_PER_LVL * self.lvl
+    def farm_xp_tonext(self):
+        return FARM_XPPLVL*self.farm_lvl
+    def gain_farmxp(self,amount):
+        self.farm_xp += amount
+        lvls = 0
+        while self.farm_xp >= self.farm_xp_tonext():
+            self.farm_xp -= self.farm_xp_tonext()
+            self.farm_lvl += 1
+            lvls += 1
+        return lvls
+    def dup_chance(self):
+        return min(DUP_MAX, DUP_PLVL*self.farm_lvl)
 
     def gain_xp(self, amount):
         gain = {"levels": 0, "hp": 0, "atk": 0, "def": 0}
         self.xp += amount
         while self.xp >= self.xp_to_next():
             self.xp -= self.xp_to_next()
-            self.level += 1
+            self.lvl += 1
             s = self.stats
             s.max_hp += LVL_HP
             s.hp = min(s.max_hp, s.hp + LVL_HP)
@@ -33,7 +47,7 @@ class Player:
             gain["levels"] += 1
             gain["hp"] += LVL_HP
             gain["atk"] += LVL_ATK
-            if self.level % LVL_DEF_EVERY == 0:
+            if self.lvl % LVL_DEF_EVERY == 0:
                 s.defense += 1
                 gain["def"] += 1
         return gain

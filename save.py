@@ -27,7 +27,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "coins": player.coins,
         "inventory": player.inventory,
         "xp": player.xp,
-        "level": player.level,
+        "level": player.lvl,
         "equipment": player.equipment,
         "stats": {
             "hp": s.hp,
@@ -61,7 +61,7 @@ def apply_save(data, player, flags, areas, defeated):
     player.inventory.clear()
     player.inventory.update(data["inventory"])
     player.xp = data["xp"]
-    player.level = data["level"]
+    player.lvl = data["level"]
     player.equipment.update(data["equipment"])
     st = data["stats"]
     player.stats.hp = st["hp"]

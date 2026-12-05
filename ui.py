@@ -86,67 +86,114 @@ class DialogueBox:
 
 
 class ShopMenu:
-    def __init__(self, ft, stock):
-        self.ft = ft
-        self.stock = stock
-        self.cursor = 0
-        self.message = ""
-
+    def __init__(
+            self, ft,stock,title="Smoldering Spoon", sell_kinds=("crop", "material")
+    ):
+        self.ft=ft
+        self.stock=stock
+        self.title=title
+        self.sell_kinds=sell_kinds
+        self.mode="buy"
+        self.cursor=0
+        self.message=""
     def reset(self):
+        self.mode = "buy"
+        self.cursor =0
+        self.message=""
+    def sell_names(self,player):
+        return[
+            n for n, it in ITEMS.items()
+            if it.kind in self.sell_kinds
+            and it.price>0
+            and player.inventory.get(n,0)>0
+        ][:8]
+    def count(self,player):
+        return len(self.stock) if self.mode == "buy" else len(self.sell_names(player))
+    def switch_mode(self):
+        self.mode="sell" if self.mode=="buy" else "buy"
         self.cursor = 0
-        self.message = ""
-
-    def move(self, d):
-        self.cursor = (self.cursor + d) % len(self.stock)
         self.message = ""
         audio.play("select")
-
-    def buy(self, player):
-        name, price, _ = self.stock[self.cursor]
-        if player.coins >= price:
-            player.coins -= price
-            player.inventory[name] = player.inventory.get(name, 0) + 1
-            self.message = "Bought " + name + "!"
-            audio.play("confirm")
+    def move(self,d,player):
+        n = self.count(player)
+        if n:
+            self.cursor = (self.cursor+ d) %n
+            audio.play("select")
+        self.message = ""
+    def act(self,player):
+        if self.mode == "buy":
+            name,price,_ = self.stock[self.cursor]
+            if player.coins >= price:
+                player.coins -= price
+                player.inventory[name] = player.inventory.get(name, 0) + 1
+                self.message = "Bought " + name + "!"
+                audio.play("confirm")
+            else:
+                self.message = "Not enough coins... (broke boi)"
+                audio.play("deny")
         else:
-            self.message = "Not enough coins..."
-            audio.play("deny")
-
-    def draw(self, surface, player):
-        box = pygame.Rect(W // 2 - 130, 40, 260, 130)
+            names = self.sell_names(player)
+            if not names:
+                self.message = "Nothing to sell."
+                audio.play("deny")
+                return
+            self.cursor = min(self.cursor, len(names)-1)
+            name = names[self.cursor]
+            price = ITEMS[name],price
+            player.coins += price
+            player.inventory[name] -= 1
+            self.message = "Sold " +name+ " (+" +str(price) + "c)"
+    def draw(self,surface,player):
+        if self.mode == "buy":
+            rows = list(self.stock)
+        else:
+            rows = [(n, ITEMS[n].price, ITEMS[n].desc) for n in self.sell_names(player)]
+        self.cursor = min(self.cursor, max(0,len(rows)-1))
+        h = 82 + 14*max(1,len(rows))
+        box = pygame.Rect(W//2 - 130,30,260,h)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
-        pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
-
-        title = self.ft.render("Smoldering Spoon", False, DIALOGUE_NC)
+        pygame.draw.rect(surface,DIALOGUE_BORDER, box, 1)
+        title = self.ft.render(self.title, False, DIALOGUE_NC)
         surface.blit(title, (box.x + 8, box.y + 6))
         coins = self.ft.render("Coins: " + str(player.coins), False, TXT_COLOR)
-        surface.blit(coins, (box.right - coins.get_width() - 8, box.y + 6))
-
-        y = box.y + 26
-        for i, (name, price, desc) in enumerate(self.stock):
-            color = DIALOGUE_NC if i == self.cursor else TXT_COLOR
-            prefix = "> " if i == self.cursor else "  "
-            owned = player.inventory.get(name, 0)
-            surface.blit(self.ft.render(prefix + name, False, color), (box.x + 8, y))
-            right = self.ft.render(
-                str(price) + "c  (x" + str(owned) + ")", False, color
+        surface.blit(coins, (box.right - coins.get_width() -8,box.y+6))
+        tx =box.x+8
+        for label, m in (("Buy", "buy"), ("Sell", "sell")):
+            color = DIALOGUE_NC if self.mode == m else (140,140,160)
+            img = self.ft.render(label, False, color)
+            surface.blit(img, (tx, box.y + 20))
+            tx += img.get_width() + 14
+        y = box.y + 36
+        if not rows:
+            surface.blit(
+                self.ft.render("Nothing to sell.", False, TXT_COLOR), (box.x + 8,y)
             )
-            surface.blit(right, (box.right - right.get_width() - 8, y))
-            y += 14
-        desc = self.stock[self.cursor][2]
-        surface.blit(
-            self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 38)
-        )
+        for i, (name, price, desc) in enumerate(rows):
+            color = DIALOGUE_NC if i == self.cursor else TXT_COLOR
+            prefix = "> " if i==self.cursor else "  "
+            owned = player.inventory.get(name,0)
+            surface.blit(self.ft.render(prefix+name, False, color), (box.x + 8,y))
+            right = self.ft.render(
+                str(price) + "c  (x" +str(owned) + ")", False, color
+            )
+            surface.blit(right,(box.right - right.get_width()-8,y))
+            y+= 14
+        if rows:
+            surface.blit(
+                self.ft.render(rows[self.cursor][2], False, TXT_COLOR),
+                (box.x+8,box.bottom-38),
+            )
         if self.message:
             surface.blit(
                 self.ft.render(self.message, False, DIALOGUE_NC),
-                (box.x + 8, box.bottom - 26),
+                (box.x + 8, box.bottom -26),
             )
-        hint = self.ft.render("W/S move    E buy    Q leave", False, DIALOGUE_BORDER)
-        surface.blit(hint, (box.x + 8, box.bottom - 14))
-
+        hint = self.ft.render(
+            "W/S move   A/D buy-sell   E ok   Q leave", False, DIALOGUE_BORDER
+        )
+        surface.blit(hint, (box.x+8, box.bottom -14))
 TABS = [
     ("All", None),
     ("Food", ("heal",)),
@@ -219,7 +266,7 @@ class InventoryMenu:
 
         s = player.stats
         info = (
-            "LV " + str(player.level) + "   HP " + str(s.hp) +"/" + str(s.max_hp) + "   ATK " + str(s.attack) + "   DEF " + str(s.defense)
+            "LV " + str(player.lvl) + "   HP " + str(s.hp) +"/" + str(s.max_hp) + "   ATK " + str(s.attack) + "   DEF " + str(s.defense)
         )
         surface.blit(self.ft.render(info, False, TXT_COLOR), (box.x +8, box.y +22))
 

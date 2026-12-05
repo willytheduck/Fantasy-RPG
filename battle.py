@@ -181,7 +181,7 @@ class Battle:
                         txt += ", +" + str(gain["def"]) + " DEF"
                     self.message += (
                         " LEVEL UP! You are now LV "
-                        + str(self.player.level)
+                        + str(self.player.lvl)
                         + "! ("
                         + txt
                         + ")"

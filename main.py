@@ -4,7 +4,7 @@ import save
 import story
 from settings import *
 from player import Player
-from world import World, TOWN_MAP, DUNGEON_MAP
+from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP
 from npc import NPC
 from enemy import OverworldEnemy
 from chest import Chest
@@ -18,6 +18,8 @@ from audio import audio
 from title import TitleScreen
 from story import flags
 from nodes import ResourceNode
+from plot import Plot, make_farm_plots, clock_txt
+from items import ownd_of_kind
 
 pygame.init()
 audio.init()
@@ -30,6 +32,9 @@ ft = pygame.font.Font(None, 16)
 player = Player(3 * TILE_SIZE, 5 * TILE_SIZE)
 dialogue = DialogueBox(ft)
 shop = ShopMenu(ft, story.SHOP_STOCK)
+seed_shop = ShopMenu(ft, story.SEED_STOCK, "Garden Stall", ("crop",))
+active_shop = shop
+seed_sel = None
 inv_menu = InventoryMenu(ft)
 craft_menu = CraftMenu(ft)
 ending = EndingScreen(ft)
@@ -78,8 +83,33 @@ def elder_done():
 
 
 def shop_done():
+    global active_shop
+    active_shop = shop
     shop.reset()
     return "shop"
+def gardener_done():
+    global active_shop
+    if not flags["got_seeds"]:
+        flags["got_seeds"] = True
+        player.inventory["Radish Seed"] = player.inventory.get("Radish Seed", 0) + 3
+    active_shop = seed_shop
+    seed_shop.reset()
+    return "shop"
+def current_seed():
+    owned = ownd_of_kind(player.inventory, "seed")
+    if not owned:
+        return None
+    return seed_sel if seed_sel in owned else owned[0]
+def cycle_seed():
+    global seed_sel
+    owned = ownd_of_kind(player.inventory, "seed")
+    if not owned:
+        toast("You have no seeds. (broke boi)")
+        return
+    cur = current_seed()
+    seed_sel = owned[(owned.index(cur)+1)%len(owned)]
+    audio.play("select")
+    toast("Seed: " +seed_sel)
 
 
 # areas
@@ -113,6 +143,7 @@ areas = {
                 action="Craft"
             )
         ],
+        "plots": [],
         "enemies": [],
         "chests": [],
         "doors": [
@@ -131,6 +162,7 @@ areas = {
                 ],
                 bounce=(-24, 0),
             ),
+            Door(1,14,2,2,"farm",(25,9),"Farm"),
         ],
         "spawn": (3, 5),  
         "resources": [
@@ -165,9 +197,33 @@ areas = {
             Door(2, 16, 2, 2, "town", (45, 14), "Cinderwick"),
         ],
         "spawn": (5, 16),
-        "resources": [
-        ],
+        "resources": [],
+        "plots": [],
     },
+    "farm": {
+        "world": World(FARM_MAP),
+        "npcs":[
+            NPC(
+                22*TILE_SIZE,
+                6*TILE_SIZE,
+                "Gardener", 
+                story.gardener_lines,
+                (120,200,120),
+                on_done=gardener_done,
+            ),
+        ],
+        "enemies": [],
+        "chests": [],
+        "doors": [
+            Door(27,9,2,2,"town", (4,14), "Cinderwick"),
+        ],
+        "spawn": (25,9),
+        "resources": [
+            ResourceNode(3*TILE_SIZE, 14*TILE_SIZE, "Tree"),
+            ResourceNode(4*TILE_SIZE, 16*TILE_SIZE, "Tree"),
+        ],
+        "plots": make_farm_plots(),
+    }
 }
 
 current_area = "town"
@@ -177,10 +233,11 @@ enemies = areas["town"]["enemies"]
 chests = areas["town"]["chests"]
 doors = areas["town"]["doors"]
 resources = areas["town"]["resources"]
+plots = areas["town"]["plots"]
 
 
 def enter_area(name, spawn=None):
-    global current_area, world, npcs, enemies, chests, doors, resources
+    global current_area, world, npcs, enemies, chests, doors, resources, plots
     area = areas[name]
     current_area = name
     world = area["world"]
@@ -189,6 +246,7 @@ def enter_area(name, spawn=None):
     chests = area["chests"]
     doors = area["doors"]
     resources = area["resources"]
+    plots = area["plots"]
     sx, sy = spawn if spawn else area["spawn"]
     player.pos = pygame.Vector2(sx * TILE_SIZE, sy * TILE_SIZE)
     if name == "town" and player.stats.hp < player.stats.max_hp:
@@ -197,16 +255,21 @@ def enter_area(name, spawn=None):
 
 
 def find_nearby():
-    zone = player.rect().inflate(16, 16)
-    for thing in npcs + chests + resources:
+    zone = player.rect().inflate(16,16)
+    pc = pygame.Vector2(player.rect().center)
+    best = None
+    best_d = 9999
+    for thing in npcs + chests + resources + plots:
         if isinstance(thing, Chest) and thing.opened:
             continue
         if isinstance(thing, ResourceNode) and thing.depleted:
             continue
         if zone.colliderect(thing.rect()):
-            return thing
-    return None
-
+            d = pc.distance_to(pygame.Vector2(thing.rect().center))
+            if d < best_d:
+                best = thing
+                best_d = d
+    return best
 
 running = True
 while running:
@@ -251,7 +314,12 @@ while running:
             elif state == "town":
                 if event.key == pygame.K_e:
                     thing = find_nearby()
-                    if thing and isinstance(thing,ResourceNode):
+                    if thing and isinstance(thing, Plot):
+                        ok, msg = thing.interact(player, current_seed(), play_time)
+                        audio.play("hit" if ok else "deny")
+                        if msg:
+                            toast(msg)
+                    elif thing and isinstance(thing,ResourceNode):
                         ok, msg = thing.hit(player)
                         audio.play("hit" if ok else "deny")
                         if msg:
@@ -273,6 +341,8 @@ while running:
                     state = "inventory"
                 elif event.key == pygame.K_F5:
                     do_save(True)
+                elif event.key == pygame.K_r:
+                    cycle_seed()
                 elif DEBUG and event.key == pygame.K_4:
                     flags["has_ember"] = True  # for testing
                 elif DEBUG and event.key == pygame.K_5:
@@ -282,6 +352,11 @@ while running:
                         player.inventory[t] = 1
                 elif DEBUG and event.key == pygame.K_7:
                     player.inventory["Wood"] = player.inventory.get("Wood", 0) + 10
+                elif DEBUG and event.key == pygame.K_8:
+                    play_time += DAY_LEN #skip a day
+                elif DEBUG and event.key == pygame.K_9:
+                    for s in ("Radish Seed", "Carrot Seed", "Pumpkin Seed"):
+                        player.inventory[s] = player.inventory.get(s,0) +5
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -296,15 +371,18 @@ while running:
                         state = nxt or "town"
                         do_save()
             elif state == "shop":
-                if event.key in (pygame.K_w, pygame.K_UP):
-                    shop.move(-1)
-                elif event.key in (pygame.K_s, pygame.K_DOWN):
-                    shop.move(1)
-                elif event.key in (pygame.K_e, pygame.K_RETURN):
-                    shop.buy(player)
-                elif event.key in (pygame.K_q, pygame.K_ESCAPE):
-                    state = "town"
-                    do_save()
+                if event.key == "shop":
+                    if event.key in (pygame.K_w, pygame.K_UP):
+                        active_shop.move(-1,player)
+                    elif event.key in (pygame.K_s, pygame.K_DOWN):
+                        active_shop.move(1,player)
+                    elif event.key in (pygame.K_a, pygame.K_LEFT, pygame.K_d, pygame.K_RIGHT):
+                        active_shop.switch_mode()
+                    elif event.key in (pygame.K_e, pygame.K_RETURN):
+                        active_shop.act(player)
+                    elif event.key in (pygame.K_q, pygame.K_ESCAPE):
+                        state = "town"
+                        do_save()
             elif state == "craft":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     craft_menu.move(-1)
@@ -419,7 +497,7 @@ while running:
     elif state == "ending":
         audio.music("ending")
     elif state != "encounter":
-        audio.music("town" if current_area == "town" else "dungeon")
+        audio.music("town" if current_area == ("town", "farm") else "dungeon")
     # draw
     if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft"):
         # camera follow player
@@ -430,6 +508,8 @@ while running:
         world.draw_floor(canvas, camera)
         for d in doors:
             d.draw(canvas, camera)
+        for p in plots:
+            p.draw(canvas, camera, play_time)
         # shadows
         draw_shadow(canvas, camera, player.rect())
         for npc in npcs:
@@ -450,12 +530,12 @@ while running:
             items.append((e.rect().bottom, lambda en=e: en.draw(canvas, camera)))
         for ch in chests:
             items.append((ch.rect().bottom, lambda c=ch: c.draw(canvas, camera)))
-        items.sort(key=lambda item: item[0])
-        for _, draw in items:
-            draw()
         for r in resources:
             if not r.depleted:
                 items.append((r.rect().bottom, lambda n=r: n.draw(canvas,camera)))
+        items.sort(key=lambda item: item[0])
+        for _, draw in items:
+            draw()
         if state == "town":
             near = find_nearby()
             # bobbing "!"
@@ -468,7 +548,9 @@ while running:
                     canvas.blit(mk, (mx, my))
             # [E] talk
             if near:
-                if isinstance(near, Chest):
+                if isinstance(near,Plot):
+                    label = near.action_label(play_time, current_seed()) 
+                elif isinstance(near, Chest):
                     label = "[E] Open"
                 elif isinstance(near, ResourceNode):
                     label = near.action_label()
@@ -500,9 +582,24 @@ while running:
             canvas.blit(
                 ft.render("[I] Bag    [F5] Save", False, (140, 140, 160)), (6, 27)
             )
+            seed = current_seed()
+            seed_txt = "none"
+            if seed:
+                seed_txt = seed + " x" + str(player.inventory[seed]) + " [R]"
+            farm_txt = (
+                "Farm LV " + str(player.farm_lvl) + " (" + str(player.farm_xp) + "/" + str(player.farm_xp_tonext()) + ")"
+                )
+            canvas.blit(
+                ft.render(
+                    clock_txt(play_time) + "    " + farm_txt + "    Seed: "+ seed_txt,
+                    False,
+                    TXT_COLOR, 
+                    ),
+                    (6,38),
+                )
         dialogue.draw(canvas)
         if state == "shop":
-            shop.draw(canvas, player)
+            active_shop.draw(canvas, player)
         if state == "inventory":
             inv_menu.draw(canvas, player)
         if state == "craft":

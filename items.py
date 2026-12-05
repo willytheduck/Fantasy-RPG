@@ -20,6 +20,12 @@ ITEMS = {
     "Wooden Axe": Item("Wooden Axe", "tool", 1,0, "Chops trees faster."),
     "Wooden Hoe": Item("Wooden Hoe", "tool", 1,0,"Tills soil for planting"),
     "Wooden Pickaxe": Item("Wooden Pickaxe", "tool", 1,0, "Breaks rocks and ore."),
+    "Radish Seed": Item("Radish Seed", "seed", 0,4,"Plant in tilled soil. Ready in 1 day."),
+    "Carrot Seed": Item("Carrot Seed", "seed", 0,8,"Plant in tilled soil. Ready in 2 days."),
+    "Pumpkin Seed": Item("Pumpkin Seed", "seed", 0,15,"Plant in tilled soil. Ready in 3 days"),
+    "Radish": Item("Radish", "crop", 0,8,"Crunchy and a little spicy."),
+    "Carrot": Item("Carrot", "crop", 0,18, "Sweet and very orange. Good for eyesight."),
+    "Pumpkin": Item("Pumpkin", "crop", 0,40,"Big. Heavy. Spooky. Proud of itself")
 }
 
 TOOL_TYPE = {
