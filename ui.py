@@ -2,7 +2,8 @@ import pygame
 from settings import *
 from items import ITEMS, use_item
 from audio import audio
-from recipes import RECIPES, craft, can_craft
+from recipes import RECIPES, RECIPE_LOCK, craft, can_craft
+from story import flags
 
 class DialogueBox:
     def __init__(self, ft):
@@ -314,7 +315,10 @@ class CraftMenu:
         self.message = ""
     def open(self, station):
         self.station = station
-        self.recipes = RECIPES.get(station, [])
+        self.recipes = [
+            r for r in RECIPES.get(station, [])
+            if RECIPE_LOCK.get(r[0]) is None or flags[RECIPE_LOCK[r[0]]]
+        ]
         self.cursor = 0
         self.message = ""
     def move(self,d):
@@ -331,8 +335,8 @@ class CraftMenu:
         self.message = msg
         audio.play("confirm" if ok else "deny")
     def draw(self,surface,player):
-        h = 76 + 14 * max(1, len(self.recipes))
-        box = pygame.Rect(W//2 - 140, 30,280, h)
+        h = 96 + 14 * max(1, len(self.recipes))
+        box = pygame.Rect(W//2 - 150, 24 ,300, h)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
@@ -353,13 +357,19 @@ class CraftMenu:
             surface.blit(owned, (box.right - owned.get_width()-8,y))
             y += 14
         if self.recipes:
-            _, needs = self.recipes[self.cursor]
+            result, needs = self.recipes[self.cursor]
+            surface.blit(
+                self.ft.render(ITEMS[result].desc, False, TXT_COLOR),
+                (box.x + 8, box.bottom - 64),
+            )
             parts = [
                 n+" "+str(player.inventory.get(n,0))+"/"+str(c)
                 for n,c in needs.items()
             ]
-            surface.blit(self.ft.render("Needs: "+", ".join(parts), False, TXT_COLOR), (box.x + 8, box.bottom - 38),)
+            surface.blit(self.ft.render("Needs: "+", ".join(parts), False, TXT_COLOR), (box.x + 8, box.bottom - 52),)
+            if len(parts) > 2:
+                surface.blit(self.ft.render("       " + ", ".join(parts[2:]), False, TXT_COLOR), (box.x+8, box.bottom - 40),)
         if self.message:
-            surface.blit(self.ft.render(self.message, False, DIALOGUE_NC),(box.x+8, box.bottom-26),)
+            surface.blit(self.ft.render(self.message, False, DIALOGUE_NC),(box.x+8, box.bottom-28),)
         hint = self.ft.render("W/S move    E craft    Q leave" , False, DIALOGUE_BORDER)
         surface.blit(hint, (box.x+8, box.bottom-14))

@@ -15,6 +15,7 @@ class Player:
         self.equipment = {"weapon": None, "armor": None}
         self.farm_xp = 0
         self.farm_lvl = 1
+        self.collected = {}
 
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
@@ -89,3 +90,6 @@ class Player:
         r.x -= int(camera.x)
         r.y -= int(camera.y)
         pygame.draw.rect(surface, PLAYER_COLOR, r)
+    def gather(self, name, n=1):
+        self.inventory[name] = self.inventory.get(name, 0) +n
+        self.collected[name] = self.collected.get(name,0) + n

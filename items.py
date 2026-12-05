@@ -29,6 +29,19 @@ ITEMS = {
     "Radish Salad": Item("Radish Salad", "heal", 10,0,"Restores 10 HP. Crunchy."),
     "Carrot Stew": Item("Carrot Stew", "heal", 20,0, "Restores 20 HP. Warm and filling."),
     "Pumpkin Pie": Item("Pumpkin Pie", "heal", 35,0, "Restores 35 HP. Slightly spooky.."),
+    "Ash Heart": Item("Ash Heart", "ingredient", 0,0,"Still warm. Hums faintly."),
+    "Moss Heart": Item("Moss Heart", "ingredient", 0,0, "Soft, green and weirdly calm."),
+    "Frost Core": Item("Frost Core", "ingredient", 0,0, "Cold enough to hurt. Beautiful though."),
+    "Copper Ore": Item("Copper Ore", "material", 0,6,"Reddish and a bit warm."),
+    "Iron Ore": Item("Iron Ore", "material", 0,10, "Heavy and dull. Good for tools."),
+    "Silver Ore": Item("Silver Ore", "material", 0,16, "Shiny. It knows it."),
+    "Copper Sword": Item("Copper Sword", "weapon", 4, 0, "+4 attack. Warm from the forge."),
+    "Copper Armor": Item("Copper Armor", "armor", 2,0,"+2 defense. Clanky."),
+    "Iron Sword": Item("Iron Sword", "weapon", 7,0,"+7 attack. Honest and heavy."),
+    "Iron Armor": Item("Iron Armor", "armor", 4,0, "+4 defense. Very serious."),
+    "Silver Sword": Item("Silver Sword", "weapon", 10,0, "+10 attack. Practically glows."),
+    "Silver Armor": Item("Silver Armor", "armor", 6,0, "+6 defense. Fancy.."),
+    "Gatherer's Plate": Item("Gatherer's Plate", "armor", 9,0,"+9 defense. Made from everything you gathered.")
 }
 
 TOOL_TYPE = {

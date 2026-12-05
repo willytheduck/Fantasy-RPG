@@ -86,8 +86,39 @@ ENEMY_TYPE = {
     "Mosswood Matron": {
         "hp": 110, "attack": 15, "defense": 5, "xp": 40, "coins": 60,
         "color": (70,150,100), "size": 32, "boss": True,
-        "intro": "* The Mosswood Matron has grown here for centuries. She just wants a a nap.",
-    }
+        "intro": "* The Mosswood Matron has grown here for centuries. She just wants a nap.",
+        "hit": "swings a mossy branch", 
+        "special": {
+            "every": 3,
+            "charge": "* The Matron draws water up through her roots...",
+            "hit": "lashes out with a thorned root",
+            "mult": 2,
+        },
+    },
+    "Frost Wisp": {
+        "hp": 40, "attack": 14, "defense": 4, "xp": 12, "coins": 9,
+        "color": (150,200,255),
+        "intro": "* Frost Wisp drifts closer. Your breath fogs up.",
+        "hit": "chills you with a gust",
+    },
+    "Icecle Knight": {
+        "hp": 50, "attack": 15, "defense": 6, "xp": 14, "coins": 12,
+        "color": (120,160,210),
+        "intro": "* Icicle Knight creaks. Is that frost on its armor, or just old rust?",
+        "hit": "stabs with an icicle lance",
+    },
+    "Frostbound Colossus": {
+        "hp": 160, "attack": 19, "defense": 7, "xp": 55, "coins": 90,
+        "color": (110,150,200), "size": 32, "boss": True,
+        "intro": "* The Frostbound Colossus is stuck mid-step, just like the Keep. It looks very tired.",
+        "hit": "brings down a frozen fist",
+        "special": {
+            "every": 3,
+            "charge": "* The Colossus gathers ice around its fist...",
+            "hit": "crashes down with a glacier-fist",
+            "mult": 2,
+        },
+    },
     },
 }
 

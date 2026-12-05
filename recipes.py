@@ -10,7 +10,18 @@ RECIPES = {
         ("Carrot Stew", {"Carrot": 2, "Radish": 1}),
         ("Pumpkin Pie", {"Pumpkin": 1, "Carrot": 1}),
     ],
+    "Forge": [
+        ("Copper Sword", {"Copper Ore": 3, "Wood": 2}),
+        ("Copper Armor", {"Copper Ore": 4, "Wood": 1}),
+        ("Iron Sword", {"Iron Ore": 4, "Copper Ore": 1, "Wood": 2}),
+        ("Iron Armor", {"Iron Ore": 5, "Wood": 2}),
+        ("Silver Sword", {"Silver Ore": 4, "Iron Ore": 2}),
+        ("Silver Armor", {"Silver Ore": 5, "Iron Ore": 2}),
+        ("Gatherer's Plate", {"Silver Ore": 6, "Iron Ore":2}),
+    ]
 }
+
+RECIPE_LOCK = {"Gatherer's Plate": "collector_done"}
 
 def can_craft(inventory, needs):
     return all(inventory.get(n,0)>=c for n, c in needs.items())

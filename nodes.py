@@ -24,6 +24,21 @@ NODE_TYPE = {
         "color": (130,130,140),
         "respawn": 180,
     },
+    "Copper Ore": {
+        "hp": 8, "tool": "pickaxe", "hand_ok": False,
+        "drop": "Copper Ore", "amount": (1,2), "action": "Mine",
+        "color": (170,170,185), "respawn": 240,
+    },
+    "Iron Ore": {
+        "hp": 10, "tool": "pickaxe", "hand_ok": False,
+        "drop": "Iron Ore", "amount": (1,2), "action": "Mine",
+        "color": (170,170,185), "respawn": 300,
+    },
+    "Silver Ore": {
+        "hp": 12, "tool": "pickaxe", "hand_ok": False,
+        "drop": "SilverOre", "amount": (1,2), "action": "Mine",
+        "color": (210,225,245), "respawn": 360,
+    }
 }
 
 class ResourceNode:
@@ -43,6 +58,9 @@ class ResourceNode:
         self.sprite.fill(d["color"])
         if kind == "Tree":
             pygame.draw.rect(self.sprite, (100,70,40), (6,10,4,6))
+        elif kind.endswith("Ore"):
+            pygame.draw.rect(self.sprite, (255,255,255), (3,4,3,3))
+            pygame.draw.rect(self.sprite, (255,255,255), (9,9,3,3))
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
     def action_label(self):
@@ -61,7 +79,7 @@ class ResourceNode:
         self.respawn_left = d["respawn"]
         lo, hi = d["amount"]
         n = random.randint(lo, hi)
-        player.inventory[d["drop"]] = player.inventory.get(d["drop"], 0) + n
+        player.gather(d["drop"], n)
         return True, "+" + str(n) + " " +d["drop"]
     def update(self, dt, player_rect=None):
         if not self.depleted:

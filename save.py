@@ -29,6 +29,9 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "xp": player.xp,
         "level": player.lvl,
         "equipment": player.equipment,
+        "collected": player.collected,
+        "farm_xp": player.farm_xp,
+        "farm_lvl": player.farm_lvl,
         "stats": {
             "hp": s.hp,
             "max_hp": s.max_hp,
@@ -63,6 +66,9 @@ def apply_save(data, player, flags, areas, defeated):
     player.xp = data["xp"]
     player.lvl = data["level"]
     player.equipment.update(data["equipment"])
+    player.collected = data.get("collected", {})
+    player.farm_xp = data.get("farm_xp", 0)
+    player.farm_lvl = data.get("farm_lvl", 1)
     st = data["stats"]
     player.stats.hp = st["hp"]
     player.stats.max_hp = st["max_hp"]

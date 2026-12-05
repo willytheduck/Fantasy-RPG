@@ -81,6 +81,20 @@ def elder_done():
         return "ending"
     return None
 
+def goals_complete():
+    return all(player.collected.get(n,0) >= c for n, c in story.COLLECTOR_GOALS)
+
+def collector_lines():
+    if flags["collector_done"]:
+        return[
+            "* A true gatherer! The Gatherer's Plate is yours to forge.",
+            "* Tell the blacksmith I sent you.",
+        ]
+    if goals_complete():
+        return[
+            "* You've gathered everything on my list. Impressive!",
+            
+        ]
 
 def shop_done():
     global active_shop
@@ -150,6 +164,15 @@ areas = {
                 (200,90,60),
                 station="Kitchen",
                 action="Cook",
+            ),
+            NPC(
+                16*TILE_SIZE, 
+                20*TILE_SIZE,
+                "Forge", 
+                None,
+                (120,120,140), 
+                station="Forge",
+                action="Smith",
             )
         ],
         "plots": [],
@@ -172,8 +195,8 @@ areas = {
                 bounce=(-24, 0),
             ),
             Door(1,14,2,2,"farm",(25,9),"Farm"),
-            Door(24,1,2,2,"grotto", (5,16), "Mossy Grotto",  lock_flag="quest_accepted", lock_lines=["* Damp air drifts out of a mossy crack in the wall.", "* Maybe you should talk to the Elder first.",], bounce=(0,24),),
-            Door(24,27,2,2,"frost", (5,16), "Frost Mine", lock_flag="quest_accepted", lock_lines=["* A cold wind whistles out of an old mine shaft.", "* Maybe you should talk to the Elder first.",], bounce=(0,-24),),
+            Door(24,1,2,2,"grotto", (5,16), "Mossy Grotto",  lock_flag="boss1", lock_lines=["* Damp air drifts out of a mossy crack in the wall.", "* Maybe you should talk to the Elder first.",], bounce=(0,24),),
+            Door(24,27,2,2,"frost", (5,16), "Frost Mine", lock_flag="boss2", lock_lines=["* A cold wind whistles out of an old mine shaft.", "* Maybe you should talk to the Elder first.",], bounce=(0,-24),),
         ],
         "spawn": (3, 5),  
         "resources": [
@@ -208,7 +231,14 @@ areas = {
             Door(2, 16, 2, 2, "town", (45, 14), "Cinderwick"),
         ],
         "spawn": (5, 16),
-        "resources": [],
+        "resources": [
+            ResourceNode(8*TILE_SIZE, 18*TILE_SIZE, "Copper Ore"),
+            ResourceNode(5*TILE_SIZE, 14*TILE_SIZE, "Copper Ore"),
+            ResourceNode(22*TILE_SIZE, 9*TILE_SIZE, "Copper Ore"),
+            ResourceNode(21*TILE_SIZE, 26*TILE_SIZE, "Copper Ore"),
+            ResourceNode(38*TILE_SIZE, 6*TILE_SIZE, "Copper Ore"),
+            ResourceNode(42*TILE_SIZE, 6*TILE_SIZE, "Copper Ore"),
+        ],
         "plots": [],
     },
     "farm": {
@@ -238,21 +268,67 @@ areas = {
     "grotto": {
         "world": World(GROTTO_MAP, GROTTO_FLOOR, GROTTO_WALL_TOP, GROTTO_WALL_FRONT),
         "npcs": [],
-        "enemies": [],
-        "chests": [],
+        "enemies": [
+            OverworldEnemy(16*TILE_SIZE, 6*TILE_SIZE, "Sporeling"),
+            OverworldEnemy(21*TILE_SIZE, 4*TILE_SIZE, "Sporeling"),
+            OverworldEnemy(16*TILE_SIZE, 30*TILE_SIZE, "Vine Snapper"),
+            OverworldEnemy(21*TILE_SIZE, 28*TILE_SIZE, "Sporeling"),
+            OverworldEnemy(29*TILE_SIZE, 15*TILE_SIZE, "Vine Snapper"),
+            OverworldEnemy(32*TILE_SIZE, 20*TILE_SIZE, "Sporeling"),
+            OverworldEnemy(41*TILE_SIZE, 6*TILE_SIZE, "Vine Snapper"),
+            OverworldEnemy(44*TILE_SIZE, 8*TILE_SIZE, "Vine Snapper"),
+            OverworldEnemy(42*TILE_SIZE, 28*TILE_SIZE, "Mosswood Matron"),
+        ],
+        "chests": [
+            Chest(22*TILE_SIZE, 4*TILE_SIZE, coins=29, item="Star-berry Tea"),
+            Chest(22*TILE_SIZE, 30*TILE_SIZE, coins=15, items="Iron Ore"),
+            Chest(44*TILE_SIZE, 9*TILE_SIZE, coins=40,item="Iron Ore"),
+            Chest(32*TILE_SIZE, 15*TILE_SIZE, coins=10, item="Carrot Stew"),
+        ],
         "doors": [Door(2,16,2,2,"town", (24,4), "Cinderwich")],
         "spawn": (5,16),
-        "resources": [],
+        "resources": [
+            ResourceNode(15*TILE_SIZE, 8*TILE_SIZE, "Iron Ore"),
+            ResourceNode(15*TILE_SIZE, 28*TILE_SIZE, "Iron Ore"),
+            ResourceNode(27*TILE_SIZE, 20*TILE_SIZE, "Iron Ore"),
+            ResourceNode(40*TILE_SIZE, 7 *TILE_SIZE, "Iron Ore"),
+            ResourceNode(44*TILE_SIZE, 5*TILE_SIZE, "Iron Ore"),
+        ],
         "plots": [],
     },
     "frost": {
         "world": World(FROST_MAP, FROST_FLOOR, FROST_WALL_TOP, FROST_WALL_FRONT),
         "npcs": [],
-        "enemies": [],
-        "chests": [],
+        "enemies": [
+            OverworldEnemy(15*TILE_SIZE, 14*TILE_SIZE, "Frost Wisp"),
+            OverworldEnemy(19*TILE_SIZE, 15*TILE_SIZE, "Frost Wisp"),
+            OverworldEnemy(28*TILE_SIZE,7*TILE_SIZE, "Icicle Knight"),
+            OverworldEnemy(26*TILE_SIZE, 9*TILE_SIZE, "Frost Wisp"),
+            OverworldEnemy(28*TILE_SIZE, 28*TILE_SIZE, "Icicle Knight"),
+            OverworldEnemy(30*TILE_SIZE, 26*TILE_SIZE, "Frost Wisp"),
+            OverworldEnemy(41*TILE_SIZE, 5*TILE_SIZE, "Icicle Knight"),
+            OverworldEnemy(41*TILE_SIZE, 29*TILE_SIZE, "Icicle Knight"),
+            OverworldEnemy(44*TILE_SIZE, 30*TILE_SIZE, "Frost Wisp"),
+            OverworldEnemy(42*TILE_SIZE, 17*TILE_SIZE, "Frostbound Colossus"),
+        ],
+        "chests": [
+            Chest(31*TILE_SIZE, 5*TILE_SIZE, coins=30, item="Silver Ore"),
+            Chest(31*TILE_SIZE, 30*TILE_SIZE, coins=30, item="Pumpkin Pie"),
+            Chest(44*TILE_SIZE, 3*TILE_SIZE, coins=50, item="Silver Ore"),
+            Chest(44*TILE_SIZE, 31*TILE_SIZE, coins=40, item="Iron Ore"),
+        ],
         "doors": [Door(2,16,2,2, "town", (24,25), "Cinderwich")],
         "spawn": (5,16),
-        "resources": [],
+        "resources": [
+            ResourceNode(20*TILE_SIZE, 19*TILE_SIZE, "Iron Ore"),
+            ResourceNode(14*TILE_SIZE, 13*TILE_SIZE, "Iron Ore"),
+            ResourceNode(26*TILE_SIZE, 6*TILE_SIZE, "Silver Ore"),
+            ResourceNode(26*TILE_SIZE, 27*TILE_SIZE, "Silver Ore"),
+            ResourceNode(39*TILE_SIZE, 4*TILE_SIZE, "Silver Ore"),
+            ResourceNode(43*TILE_SIZE, 7 *TILE_SIZE, "Silver Ore"),
+            ResourceNode(39*TILE_SIZE, 28*TILE_SIZE, "Silver Ore"),
+            ResourceNode(43*TILE_SIZE, 30*TILE_SIZE, "Silver Ore"),
+        ],
         "plots": [],
     }
 }
@@ -457,13 +533,13 @@ while running:
                 [current_area, int(battle_enemy.pos.x), int(battle_enemy.pos.y)]
             )
             if battle_stats.boss:
-                flags["has_ember"] = True
-                story_lines = [
-                    "* The Warden of Ash crumbles into warm, quiet ash.",
-                    "* It was only keeping the ember warm. You can almost hear it say sorry.",
-                    "* In the middle of the ash, a tiny ember glows. It hums like a kettle.",
-                    "* You carefully pick it up. (Quest updated.)",
-                ]
+                info = story.BOSSES.get(battle_stats.name)
+                if info:
+                    flags[info["flag"]] = True
+                    drop = info["drop"]
+                    player.inventory[drop] = player.inventory.get(drop,0)+1
+                    story_lines = info["lines"]
+                do_save()
             do_save()
         elif res == "flee":
             battle_enemy.cooldown = 2.5

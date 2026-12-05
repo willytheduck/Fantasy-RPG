@@ -65,7 +65,7 @@ class Plot:
         if double:
             n = 2
         crop = d["crop"]
-        player.inventory[crop] = player.inventory.get(crop, 0) +n
+        player.gather(crop, n)
         lvls = player.gain_farmxp(d["xp"])
         self.state = "tilled"
         self.seed = None
