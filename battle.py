@@ -74,6 +74,9 @@ class Battle:
         self.charging = False
         self.options = ["Attack", "Item", "Run"]
         self.cursor = 0
+        self.item_names = []
+        self.item_cursor = 0
+        self.item_top =0
         self.phase = "intro"
         self.message = (
             enemy.intro if enemy.intro else "* " + enemy.name + " blocks the way!"
@@ -98,16 +101,25 @@ class Battle:
         self.phase = "menu"
 
     def handle_key(self, key):
-        confirm = key in (pygame.K_e, pygame.K_RETURN)
+        confirm=key in (pygame.K_e, pygame.K_RETURN)
         if self.phase == "menu":
             if key in (pygame.K_a, pygame.K_LEFT):
-                self.cursor = (self.cursor - 1) % len(self.options)
+                self.cursor = (self.cursor -1) % len(self.options)
                 audio.play("select")
             elif key in (pygame.K_d, pygame.K_RIGHT):
                 self.cursor = (self.cursor + 1) % len(self.options)
                 audio.play("select")
             elif confirm:
                 self.choose(self.options[self.cursor])
+        elif self.phase == "items":
+            if key in (pygame.K_w, pygame.K_UP):
+                self.move_item(-1)
+            elif key in(pygame.K_s, pygame.K_DOWN):
+                self.move_item(1)
+            elif confirm:
+                self.use_picked()
+            elif key in (pygame.K_q, pygame.K_ESCAPE):
+                self.to_menu()
         elif confirm:
             self.advance()
 
@@ -130,23 +142,17 @@ class Battle:
                 shake.start(3, 0.15)
             self.phase = "player_msg"
         elif option == "Item":
-            usable = ownd_of_kind(self.player.inventory, "heal")
+            usable=ownd_of_kind(self.player.inventory, "heal")
             if not usable:
-                self.message = "* You have no usable items."
+                self.message="* You have no usable items."
                 audio.play("deny")
-                self.phase = "notice"  # turn no use
+                self.phase = "notice" #turn no use
             else:
-                used, msg, amount = use_item(self.player, usable[0])
-                self.message = "* " + msg
-                if used:
-                    self.popups.append(
-                        Popup("+" + str(amount), 88, 196, (120, 230, 140))
-                    )
-                    audio.play("heal")
-                    self.phase = "player_msg"  # turn used
-                else:
-                    audio.play("deny")
-                    self.phase = "notice"  # turn no use
+                self.item_names = usable
+                self.item_cursor = 0
+                self.item_top = 0
+                audio.play("select")
+                self.phase = "items"
         elif option == "Run":
             if self.enemy.boss:
                 self.message = "* There's no escaping the " + self.enemy.name + "!"
@@ -155,6 +161,49 @@ class Battle:
             else:
                 self.message = "* You fled."
                 self.phase = "flee_msg"
+    def move_item(self,d):
+        self.item_cursor = (self.item_cursor + d) %len(self.item_names)
+        if self.item_cursor < self.item_top:
+            self.item_top = self.item_cursor
+        if self.item_cursor >= self.item_top + 3:
+            self.item_top = self.item_cursor - 2
+        audio.play("select")
+    def use_picked(self):
+        name = self.item_names[self.item_cursor]
+        used, msg,amount = use_item(self.player, name)
+        self.message = "* " + msg
+        if used:
+            self.popups.append(Popup("+" + str(amount), 88,196, (120,230,140)))
+            audio.play("heal")
+            self.phase = "player_msg" #turn used
+        else:
+            audio.play("deny")
+            self.phase = "notice" #turn no use
+    def draw_items(self,surface,box):
+        rows = 3
+        y = box.y + 6
+        for j, name in enumerate(self.item_names[self.item_top:self.item_top+rows]):
+            sel = (self.item_top + j) == self.item_cursor
+            color = DIALOGUE_NC if sel else TXT_COLOR
+            left = (
+                ("> " if sel else "  ")
+                + name
+                + "  (+"
+                + str(ITEMS[name].value)
+                + " HP)"
+            )
+            surface.blit(self.ft.render(left, False, color), (box.x + 6, y))
+            right = self.ft.render(
+                "x" + str(self.player.inventory.get(name, 0)), False, color
+            )
+            surface.blit(right, (box.right - right.get_width() - 22,y))
+            y += 12
+        if self.item_top > 0:
+            surface.blit(self.ft.render("^", False, DIALOGUE_NC), (box.right - 12, box.y + 6))
+        if self.item_top + rows < len(self.item_names):
+            surface.blit(
+                self.ft.render("v", False, DIALOGUE_NC), (box.right - 12, box.y + 30)
+            )
 
     def advance(self):
         name = self.enemy.name
@@ -302,12 +351,16 @@ class Battle:
         surface.blit(bg, box.topleft)
         pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
         y = box.y + 8
-        for line in wrap_txt(self.ft, self.message, box.width - 12)[:3]:
-            surface.blit(self.ft.render(line, False, TXT_COLOR), (box.x + 6, y))
-            y += 12
-        if self.phase != "menu":
+        if self.phase == "items":
+            self.draw_items(surface, box)
+        else:
+            y =box.y + 8
+            for line in wrap_txt(self.ft, self.message, box.width - 12)[:3]:
+                surface.blit(self.ft.render(line, False, TXT_COLOR), (box.x + 6, y))
+                y += 12
+        if self.phase not in ("menu", "items"):
             hint = self.ft.render("[E]", False, DIALOGUE_NC)
-            surface.blit(hint, (box.right - hint.get_width() - 6, box.bottom - 12))
+            surface.blit(hint, (box.right - hint.get_width()-6, box.bottom - 12))
         # hero panel
         panel = pygame.Rect(8, 200, 160, 62)
         pygame.draw.rect(surface, (10, 10, 25), panel)
@@ -317,7 +370,7 @@ class Battle:
         )
         lv = (
             "LV "
-            + str(self.player.level)
+            + str(self.player.lvl)
             + "  XP "
             + str(self.player.xp)
             + "/"
@@ -362,6 +415,9 @@ class Battle:
         if self.phase == "menu":
             hint = self.ft.render("A/D move    E confirm", False, (140, 140, 160))
             surface.blit(hint, (180, 248))
+        elif self.phase == "items":
+            hint = self.ft.render("W/S pick  E use  Q back", False, (140,140,160))
+            surface.blit(hint, (180,248))
         # popups
         for p in self.popups:
             p.draw(surface, self.big)

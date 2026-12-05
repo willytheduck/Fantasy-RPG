@@ -71,6 +71,23 @@ ENEMY_TYPE = {
             "hit": "slams down its ash-hammer",
             "mult": 2,
         },
+    "Sporeling": {
+        "hp": 26, "attack": 9, "defense": 3, "xp": 9, "coins":6,
+        "color": (170,120,190),
+        "intro": "* Sporeling puffs out a little cloud of spores. Achooo.. (bless you)",
+        "hit": "bonks you with its cap",
+    },
+    "Vine Snapper": {
+        "hp": 34, "attack": 11, "defense": 4, "xp": 11, "coins": 8,
+        "color": (60,140,70),
+        "intro": "* Vine Snapper snaps at the air. It misses you by a mile.", 
+        "hit": "snaps at you with thorny jaws",
+    },
+    "Mosswood Matron": {
+        "hp": 110, "attack": 15, "defense": 5, "xp": 40, "coins": 60,
+        "color": (70,150,100), "size": 32, "boss": True,
+        "intro": "* The Mosswood Matron has grown here for centuries. She just wants a a nap.",
+    }
     },
 }
 

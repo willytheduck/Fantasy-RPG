@@ -139,7 +139,7 @@ class ShopMenu:
                 return
             self.cursor = min(self.cursor, len(names)-1)
             name = names[self.cursor]
-            price = ITEMS[name],price
+            price = ITEMS[name].price
             player.coins += price
             player.inventory[name] -= 1
             self.message = "Sold " +name+ " (+" +str(price) + "c)"

@@ -66,7 +66,7 @@ class Plot:
             n = 2
         crop = d["crop"]
         player.inventory[crop] = player.inventory.get(crop, 0) +n
-        lvls = player.gain_farm_xp(d["xp"])
+        lvls = player.gain_farmxp(d["xp"])
         self.state = "tilled"
         self.seed = None
         msg = "+" + str(n) + " " +crop

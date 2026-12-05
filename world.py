@@ -32,29 +32,61 @@ def carve_path(grid, a, b, width=2):
     for r in range(min(y1, y2), max(y1, y2) + 1):
         carve_rect(grid, x2, r, width, 1)
 
-
-def build_dungeon(cols=50, rows=36):
+def build_rooms(rooms, links, pillars, cols=50, rows=36):
     grid = [["#" for _ in range(cols)] for _ in range(rows)]
-    rooms = [
-        (2, 13, 8, 8),  # entrance
-        (16, 4, 10, 8),  # 1 north room
-        (16, 22, 10, 8),  # 2 south room
-        (32, 13, 10, 9),  # 3 middle room
-        (38, 25, 9, 8),  # 4 boss room
-        (36, 2, 10, 6),  # 5 treasure room
-    ]
-    for x, y, w, h in rooms:
-        carve_rect(grid, x, y, w, h)
-    centers = [(x + w // 2, y + h // 2) for x, y, w, h in rooms]
-    for a, b in [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5)]:
+    for x,y,w,h in rooms:
+        carve_rect(grid,x,y,w,h)
+    centers = [(x+w//2, y+h//2) for x,y,w,h in rooms]
+    for a,b in links:
         carve_path(grid, centers[a], centers[b])
-    for pc, pr in [(18, 5), (24, 5), (18, 24), (24, 28), (34, 15), (34, 20)]:
+    for pc, pr in pillars:
         grid[pr][pc] = "#"
-    return ["".join(row) for row in grid]
+    return["".join(row) for row in grid]
+
+def build_dungeon():
+    rooms = [
+        (2,13,8,8), #entrance
+        (16,4,10,8), #1 north room
+        (16,22,10,8), #2 south room
+        (32,13,10,9), #3 middle room
+        (38,25,9,8), #4 boss room
+        (36,2,10,6), #5 treasure room
+    ]
+    links = [(0,1),(0,2),(1,3), (2,3), (3,4), (3,5)]
+    pillars = [(18,5), (24,5), (18,24), (24,28), (34,15), (34,20)]
+    return build_rooms(rooms, links, pillars)
+
+def build_grotto():
+    rooms = [
+        (2,13,8,8), #0 entrance
+        (14,3,9,7), #1 north-west
+        (14,26,9,7), #2 south-west
+        (26,14,8,8), #3 center
+        (38,3,9,8), #4 north-west
+        (38,24,9,9), #5 boss room
+    ]
+    links = [(0,1),(1,4),(0,2),(2,5),(0,3)]
+    pillars = [(28,16),(31,19), (17,5),(20,8),(17,28),(20,31)]
+    return build_rooms(rooms, links, pillars)
+
+def build_frost():
+    rooms = [
+        (2,13,8,8), # 0 entrance
+        (14,13,7,8), # 1 hub
+        (25,4,8,7), # 2 north
+        (25,25,8,7), # 3 south
+        (37,2,9,7), # 4 north-east
+        (37, 26,9,7), # 5 south-east (ore)
+        (38,13,9,9), # 6 boss room
+    ]
+    links = [(0,1), (1,2), (1,3), (2,4), (3,5), (1,6)]
+    pillars = [(16,15), (18,19), (40,15), (44,19), (40,19), (44,15)]
+    return build_rooms(rooms, links, pillars)
 def build_farm(cols=30, rows=20):
     grid = [["." for _ in range(cols)] for _ in range(rows)]
     for c in range(cols):
         grid[0][c] = "#"
+        grid[rows - 1][c] = "#"
     for r in range(rows):
         grid[r][0] = "#"
         grid[r][cols-1] = "#"
@@ -63,6 +95,8 @@ def build_farm(cols=30, rows=20):
 TOWN_MAP = build_town()
 DUNGEON_MAP = build_dungeon()
 FARM_MAP = build_farm()
+GROTTO_MAP = build_grotto()
+FROST_MAP = build_frost()
 
 
 class World:

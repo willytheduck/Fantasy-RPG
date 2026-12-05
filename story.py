@@ -63,7 +63,7 @@ def gardener_lines():
     if not flags["got_seeds"]:
         return["* Oh, a new face on the farm! The soil is gooood, it just needs a hoe...",
                "* Here, take these radish seeds. (You received 3 Radish Seeds Wooo!)",
-               "* Plant then in tilled soil. A day here is 24 real life minutes, so be patient!",
+               "* Plant them in tilled soil. A day here is 24 real life minutes, so be patient!",
                ]
     return[
         "* Crops need time, not talent. Sell me what you grow!", 

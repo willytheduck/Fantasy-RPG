@@ -25,7 +25,10 @@ ITEMS = {
     "Pumpkin Seed": Item("Pumpkin Seed", "seed", 0,15,"Plant in tilled soil. Ready in 3 days"),
     "Radish": Item("Radish", "crop", 0,8,"Crunchy and a little spicy."),
     "Carrot": Item("Carrot", "crop", 0,18, "Sweet and very orange. Good for eyesight."),
-    "Pumpkin": Item("Pumpkin", "crop", 0,40,"Big. Heavy. Spooky. Proud of itself")
+    "Pumpkin": Item("Pumpkin", "crop", 0,40,"Big. Heavy. Spooky. Proud of itself"),
+    "Radish Salad": Item("Radish Salad", "heal", 10,0,"Restores 10 HP. Crunchy."),
+    "Carrot Stew": Item("Carrot Stew", "heal", 20,0, "Restores 20 HP. Warm and filling."),
+    "Pumpkin Pie": Item("Pumpkin Pie", "heal", 35,0, "Restores 35 HP. Slightly spooky.."),
 }
 
 TOOL_TYPE = {
@@ -33,6 +36,7 @@ TOOL_TYPE = {
     "Wooden Hoe": "hoe",
     "Wooden Pickaxe": "pickaxe",
 }
+HEAL_VERB ={"Star-berry Tea": "drink"}
 
 def tool_power(inventory, tool):
     best = 0
@@ -61,9 +65,10 @@ def use_item(player, name):
         restored = min(it.value, s.max_hp - s.hp)
         s.heal(restored)
         player.inventory[name] -= 1
+        verb = HEAL_VERB.get(name, "eat")
         return (
             True,
-            "You drink the " + name + ". Restored " + str(restored) + " HP!",
+            "You "+ verb + " the " + name + ". Restored " + str(restored) + " HP!",
             restored,
         )
 

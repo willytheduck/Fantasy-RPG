@@ -5,6 +5,11 @@ RECIPES = {
         ("Wooden Hoe", {"Wood": 4}),
         ("Wooden Pickaxe", {"Wood": 5}),
     ],
+    "Kitchen": [
+        ("Radish Salad", {"Radish": 2}),
+        ("Carrot Stew", {"Carrot": 2, "Radish": 1}),
+        ("Pumpkin Pie", {"Pumpkin": 1, "Carrot": 1}),
+    ],
 }
 
 def can_craft(inventory, needs):

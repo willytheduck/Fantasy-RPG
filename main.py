@@ -4,7 +4,7 @@ import save
 import story
 from settings import *
 from player import Player
-from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP
+from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP, GROTTO_MAP, FROST_MAP
 from npc import NPC
 from enemy import OverworldEnemy
 from chest import Chest
@@ -141,6 +141,15 @@ areas = {
                 (140,100,60),
                 station="Workbench",
                 action="Craft"
+            ),
+            NPC(
+                10*TILE_SIZE,
+                11*TILE_SIZE,
+                "Kitchen",
+                None,
+                (200,90,60),
+                station="Kitchen",
+                action="Cook",
             )
         ],
         "plots": [],
@@ -163,6 +172,8 @@ areas = {
                 bounce=(-24, 0),
             ),
             Door(1,14,2,2,"farm",(25,9),"Farm"),
+            Door(24,1,2,2,"grotto", (5,16), "Mossy Grotto",  lock_flag="quest_accepted", lock_lines=["* Damp air drifts out of a mossy crack in the wall.", "* Maybe you should talk to the Elder first.",], bounce=(0,24),),
+            Door(24,27,2,2,"frost", (5,16), "Frost Mine", lock_flag="quest_accepted", lock_lines=["* A cold wind whistles out of an old mine shaft.", "* Maybe you should talk to the Elder first.",], bounce=(0,-24),),
         ],
         "spawn": (3, 5),  
         "resources": [
@@ -223,6 +234,26 @@ areas = {
             ResourceNode(4*TILE_SIZE, 16*TILE_SIZE, "Tree"),
         ],
         "plots": make_farm_plots(),
+    },
+    "grotto": {
+        "world": World(GROTTO_MAP, GROTTO_FLOOR, GROTTO_WALL_TOP, GROTTO_WALL_FRONT),
+        "npcs": [],
+        "enemies": [],
+        "chests": [],
+        "doors": [Door(2,16,2,2,"town", (24,4), "Cinderwich")],
+        "spawn": (5,16),
+        "resources": [],
+        "plots": [],
+    },
+    "frost": {
+        "world": World(FROST_MAP, FROST_FLOOR, FROST_WALL_TOP, FROST_WALL_FRONT),
+        "npcs": [],
+        "enemies": [],
+        "chests": [],
+        "doors": [Door(2,16,2,2, "town", (24,25), "Cinderwich")],
+        "spawn": (5,16),
+        "resources": [],
+        "plots": [],
     }
 }
 
@@ -357,6 +388,9 @@ while running:
                 elif DEBUG and event.key == pygame.K_9:
                     for s in ("Radish Seed", "Carrot Seed", "Pumpkin Seed"):
                         player.inventory[s] = player.inventory.get(s,0) +5
+                elif DEBUG and event.key == pygame.K_0:
+                    for c in ("Radish", "Carrot", "Pumpkin"):
+                        player.inventory[c] = player.inventory.get(c, 0)+5
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -371,18 +405,17 @@ while running:
                         state = nxt or "town"
                         do_save()
             elif state == "shop":
-                if event.key == "shop":
-                    if event.key in (pygame.K_w, pygame.K_UP):
-                        active_shop.move(-1,player)
-                    elif event.key in (pygame.K_s, pygame.K_DOWN):
-                        active_shop.move(1,player)
-                    elif event.key in (pygame.K_a, pygame.K_LEFT, pygame.K_d, pygame.K_RIGHT):
-                        active_shop.switch_mode()
-                    elif event.key in (pygame.K_e, pygame.K_RETURN):
-                        active_shop.act(player)
-                    elif event.key in (pygame.K_q, pygame.K_ESCAPE):
-                        state = "town"
-                        do_save()
+                if event.key in (pygame.K_w, pygame.K_UP):
+                    active_shop.move(-1,player)
+                elif event.key in (pygame.K_s, pygame.K_DOWN):
+                    active_shop.move(1,player)
+                elif event.key in (pygame.K_a, pygame.K_LEFT, pygame.K_d, pygame.K_RIGHT):
+                    active_shop.switch_mode()
+                elif event.key in (pygame.K_e, pygame.K_RETURN):
+                    active_shop.act(player)
+                elif event.key in (pygame.K_q, pygame.K_ESCAPE):
+                    state = "town"
+                    do_save()
             elif state == "craft":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     craft_menu.move(-1)
@@ -497,7 +530,7 @@ while running:
     elif state == "ending":
         audio.music("ending")
     elif state != "encounter":
-        audio.music("town" if current_area == ("town", "farm") else "dungeon")
+        audio.music("town" if current_area in ("town", "farm") else "dungeon")
     # draw
     if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft"):
         # camera follow player
@@ -565,7 +598,7 @@ while running:
             # HUD
             hud = (
                 "LV "
-                + str(player.level)
+                + str(player.lvl)
                 + "  HP "
                 + str(player.stats.hp)
                 + "/"

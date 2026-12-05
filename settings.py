@@ -73,3 +73,11 @@ DAY_SHOUR = 6 #clock shows 06:00
 FARM_XPPLVL = 8
 DUP_PLVL = 0.05 #+5% dup chance per farmin lvl
 DUP_MAX = 0.5
+
+#dungeon 2 (grotto) n dungeon 3 (frost mine) colors
+GROTTO_FLOOR = (35, 60, 50)
+GROTTO_WALL_TOP = (70,110,90)
+GROTTO_WALL_FRONT = (40,70,58)
+FROST_FLOOR = (50,60,85)
+FROST_WALL_TOP = (130, 160,200)
+FROST_WALL_FRONT = (80,105,145)
