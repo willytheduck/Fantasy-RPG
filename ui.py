@@ -2,7 +2,7 @@ import pygame
 from settings import *
 from items import ITEMS, use_item
 from audio import audio
-
+from recipes import RECIPES, craft, can_craft
 
 class DialogueBox:
     def __init__(self, ft):
@@ -258,3 +258,61 @@ class InventoryMenu:
             surface.blit(self.ft.render(self.message, False, DIALOGUE_NC), (box.x + 8, box.bottom - 38),)
         hint = self.ft.render("W/S move  A/D tab  E use  I/Q close", False, DIALOGUE_BORDER)
         surface.blit(hint, (box.x + 8, box.bottom - 14))
+class CraftMenu:
+    def __init__(self, ft):
+        self.ft = ft
+        self.station = ""
+        self.recipes = []
+        self.cursor = 0
+        self.message = ""
+    def open(self, station):
+        self.station = station
+        self.recipes = RECIPES.get(station, [])
+        self.cursor = 0
+        self.message = ""
+    def move(self,d):
+        if not self.recipes:
+            return
+        self.cursor = (self.cursor + d) % len(self.recipes)
+        self.message = ""
+        audio.play("select")
+    def make(self,player):
+        if not self.recipes:
+            return
+        result, needs = self.recipes[self.cursor]
+        ok, msg = craft(player, result, needs)
+        self.message = msg
+        audio.play("confirm" if ok else "deny")
+    def draw(self,surface,player):
+        h = 76 + 14 * max(1, len(self.recipes))
+        box = pygame.Rect(W//2 - 140, 30,280, h)
+        bg = pygame.Surface(box.size, pygame.SRCALPHA)
+        bg.fill(DIALOGUE_BG)
+        surface.blit(bg, box.topleft)
+        pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
+        surface.blit(self.ft.render(self.station, False, DIALOGUE_NC), (box.x + 8, box.y + 6))
+        y = box.y + 26
+        for i, (result, needs) in enumerate(self.recipes):
+            sel = i == self.cursor
+            if sel:
+                color = DIALOGUE_NC
+            elif can_craft(player.inventory, needs):
+                color = TXT_COLOR
+            else:
+                color = (150,150,160)
+            prefix = "> " if sel else " "
+            surface.blit(self.ft.render(prefix + result, False, color), (box.x + 8, y))
+            owned = self.ft.render("(x" + str(player.inventory.get(result, 0)) + ")", False, color)
+            surface.blit(owned, (box.right - owned.get_width()-8,y))
+            y += 14
+        if self.recipes:
+            _, needs = self.recipes[self.cursor]
+            parts = [
+                n+" "+str(player.inventory.get(n,0))+"/"+str(c)
+                for n,c in needs.items()
+            ]
+            surface.blit(self.ft.render("Needs: "+", ".join(parts), False, TXT_COLOR), (box.x + 8, box.bottom - 38),)
+        if self.message:
+            surface.blit(self.ft.render(self.message, False, DIALOGUE_NC),(box.x+8, box.bottom-26),)
+        hint = self.ft.render("W/S move    E craft    Q leave" , False, DIALOGUE_BORDER)
+        surface.blit(hint, (box.x+8, box.bottom-14))

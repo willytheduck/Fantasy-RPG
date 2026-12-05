@@ -12,6 +12,7 @@ NODE_TYPE = {
         "amount": (1,3),
         "action": "Chop",
         "color": (50,120,50),
+        "respawn": 120,
     },
     "Rock": {
         "hp": 6,
@@ -21,6 +22,7 @@ NODE_TYPE = {
         "amount": (1,2),
         "action": "Mine",
         "color": (130,130,140),
+        "respawn": 180,
     },
 }
 
@@ -34,6 +36,7 @@ class ResourceNode:
         self.max_hp = d["hp"]
         self.hp = self.max_hp
         self.depleted = False
+        self.respawn_left = 0.0
         self.hit_time = -1000
         #temp
         self.sprite = pygame.Surface((self.size, self.size))
@@ -55,10 +58,21 @@ class ResourceNode:
         if self.hp > 0:
             return True, None
         self.depleted = True
+        self.respawn_left = d["respawn"]
         lo, hi = d["amount"]
         n = random.randint(lo, hi)
         player.inventory[d["drop"]] = player.inventory.get(d["drop"], 0) + n
         return True, "+" + str(n) + " " +d["drop"]
+    def update(self, dt, player_rect=None):
+        if not self.depleted:
+            return
+        self.respawn_left -= dt
+        if self.respawn_left > 0:
+            return
+        if player_rect is not None and player_rect.colliderect(self.rect()):
+            return
+        self.depleted = False
+        self.hp = self.max_hp
     def draw(self, surface, camera):
         if self.depleted:
             return
@@ -66,5 +80,5 @@ class ResourceNode:
         ox = 0
         if now - self.hit_time < 150:
             ox = 1 if (now//40) % 2 == 0 else -1
-        surface.blit(self.sprite, (int(self.pos.x)-int(camera.x)+ox, int(self.power.y)-int(camera.y)),)
+        surface.blit(self.sprite, (int(self.pos.x)-int(camera.x)+ox, int(self.pos.y)-int(camera.y)),)
         

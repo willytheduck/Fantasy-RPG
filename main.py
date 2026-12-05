@@ -12,7 +12,7 @@ from door import Door
 from stats import make_enemy_stats
 from battle import Battle
 from utils import draw_shadow, shake
-from ui import DialogueBox, ShopMenu, InventoryMenu
+from ui import DialogueBox, ShopMenu, InventoryMenu, CraftMenu
 from ending import EndingScreen
 from audio import audio
 from title import TitleScreen
@@ -31,6 +31,7 @@ player = Player(3 * TILE_SIZE, 5 * TILE_SIZE)
 dialogue = DialogueBox(ft)
 shop = ShopMenu(ft, story.SHOP_STOCK)
 inv_menu = InventoryMenu(ft)
+craft_menu = CraftMenu(ft)
 ending = EndingScreen(ft)
 title = TitleScreen(ft)
 camera = pygame.Vector2(0, 0)
@@ -102,6 +103,15 @@ areas = {
                 (220, 170, 60),
                 on_done=shop_done,
             ),
+            NPC(
+                6*TILE_SIZE,
+                8*TILE_SIZE,
+                "Workbench",
+                None,
+                (140,100,60),
+                station="Workbench",
+                action="Craft"
+            )
         ],
         "enemies": [],
         "chests": [],
@@ -156,9 +166,6 @@ areas = {
         ],
         "spawn": (5, 16),
         "resources": [
-            ResourceNode(5*TILE_SIZE, 10*TILE_SIZE, "Tree"),
-            ResourceNode(6*TILE_SIZE, 12*TILE_SIZE, "Tree"),
-            ResourceNode(12*TILE_SIZE, 15*TILE_SIZE, "Rock"),
         ],
     },
 }
@@ -174,7 +181,6 @@ resources = areas["town"]["resources"]
 
 def enter_area(name, spawn=None):
     global current_area, world, npcs, enemies, chests, doors, resources
-    res = area["resources"]
     area = areas[name]
     current_area = name
     world = area["world"]
@@ -182,6 +188,7 @@ def enter_area(name, spawn=None):
     enemies = area["enemies"]
     chests = area["chests"]
     doors = area["doors"]
+    resources = area["resources"]
     sx, sy = spawn if spawn else area["spawn"]
     player.pos = pygame.Vector2(sx * TILE_SIZE, sy * TILE_SIZE)
     if name == "town" and player.stats.hp < player.stats.max_hp:
@@ -191,7 +198,7 @@ def enter_area(name, spawn=None):
 
 def find_nearby():
     zone = player.rect().inflate(16, 16)
-    for thing in npcs + chests:
+    for thing in npcs + chests + resources:
         if isinstance(thing, Chest) and thing.opened:
             continue
         if isinstance(thing, ResourceNode) and thing.depleted:
@@ -206,6 +213,10 @@ while running:
     dt = clock.tick(FPS) / 1000
     if state not in ("ending", "title"):
         play_time += dt
+        for a_name, a in areas.items():
+            pr = player.rect() if a_name == current_area else None
+            for r in a["resources"]:
+                r.update(dt, pr)
     if toast_timer > 0:
         toast_timer -= dt
     for event in pygame.event.get():
@@ -246,20 +257,20 @@ while running:
                         if msg:
                             toast(msg)
                     elif thing:
-                        talking_to = thing
-                        if isinstance(thing, Chest):
-                            dialogue.start("Chest", thing.open(player))
-                            audio.play("chest")
+                        if isinstance(thing, NPC) and thing.station:
+                            craft_menu.open(thing.station)
+                            state="craft"
                         else:
-                            dialogue.start(thing.name, thing.get_lines())
-                        state = "dialogue"
+                            talking_to = thing
+                            if isinstance(thing, Chest):
+                                dialogue.start("Chest", thing.open(player))
+                                audio.play("chest")
+                            else:
+                                dialogue.start(thing.name, thing.get_lines())
+                            state = "dialogue"
                 elif event.key == pygame.K_i:
                     inv_menu.reset()
                     state = "inventory"
-                elif event.key in (pygame.K_a,pygame.K_LEFT):
-                    inv_menu.switch_tab(-1)
-                elif event.key in (pygame.K_d, pygame.K_RIGHT):
-                    inv_menu.switch_tab(1)
                 elif event.key == pygame.K_F5:
                     do_save(True)
                 elif DEBUG and event.key == pygame.K_4:
@@ -269,6 +280,8 @@ while running:
                 elif DEBUG and event.key == pygame.K_6:
                     for t in ("Wooden Axe", "Wooden Hoe", "Wooden Pickaxe"):
                         player.inventory[t] = 1
+                elif DEBUG and event.key == pygame.K_7:
+                    player.inventory["Wood"] = player.inventory.get("Wood", 0) + 10
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -292,6 +305,16 @@ while running:
                 elif event.key in (pygame.K_q, pygame.K_ESCAPE):
                     state = "town"
                     do_save()
+            elif state == "craft":
+                if event.key in (pygame.K_w, pygame.K_UP):
+                    craft_menu.move(-1)
+                elif event.key in (pygame.K_s, pygame.K_DOWN):
+                    craft_menu.move(1)
+                elif event.key in (pygame.K_e, pygame.K_RETURN):
+                    craft_menu.make(player)
+                elif event.key in (pygame.K_q, pygame.K_ESCAPE):
+                    state = "town"
+                    do_save()
             elif state == "inventory":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     inv_menu.move(-1, player)
@@ -299,6 +322,10 @@ while running:
                     inv_menu.move(1, player)
                 elif event.key in (pygame.K_e, pygame.K_RETURN):
                     inv_menu.use(player)
+                elif event.key in (pygame.K_a,pygame.K_LEFT):
+                    inv_menu.switch_tab(-1)
+                elif event.key in (pygame.K_d, pygame.K_RIGHT):
+                    inv_menu.switch_tab(1)
                 elif event.key in (pygame.K_q, pygame.K_i, pygame.K_ESCAPE):
                     state = "town"
                     do_save()
@@ -394,7 +421,7 @@ while running:
     elif state != "encounter":
         audio.music("town" if current_area == "town" else "dungeon")
     # draw
-    if state in ("town", "dialogue", "shop", "encounter", "inventory"):
+    if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft"):
         # camera follow player
         camera.x = player.pos.x + player.size / 2 - W / 2
         camera.y = player.pos.y + player.size / 2 - H / 2
@@ -445,6 +472,8 @@ while running:
                     label = "[E] Open"
                 elif isinstance(near, ResourceNode):
                     label = near.action_label()
+                elif isinstance(near, NPC):
+                    label = "[E] " + near.action
                 else:
                     label = "[E] Talk"
                 prompt = ft.render(label, False, TXT_COLOR)
@@ -476,6 +505,8 @@ while running:
             shop.draw(canvas, player)
         if state == "inventory":
             inv_menu.draw(canvas, player)
+        if state == "craft":
+            craft_menu.draw(canvas, player)
         if state == "encounter" and int(encounter_timer * 10) % 2 == 0:
             canvas.blit(flash, (0, 0))
 
