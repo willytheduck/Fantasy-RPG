@@ -71,6 +71,7 @@ ENEMY_TYPE = {
             "hit": "slams down its ash-hammer",
             "mult": 2,
         },
+    },
     "Sporeling": {
         "hp": 26, "attack": 9, "defense": 3, "xp": 9, "coins":6,
         "color": (170,120,190),
@@ -101,7 +102,7 @@ ENEMY_TYPE = {
         "intro": "* Frost Wisp drifts closer. Your breath fogs up.",
         "hit": "chills you with a gust",
     },
-    "Icecle Knight": {
+    "Icicle Knight": {
         "hp": 50, "attack": 15, "defense": 6, "xp": 14, "coins": 12,
         "color": (120,160,210),
         "intro": "* Icicle Knight creaks. Is that frost on its armor, or just old rust?",
@@ -119,6 +120,17 @@ ENEMY_TYPE = {
             "mult": 2,
         },
     },
+    "The Hush": {
+        "hp": 200, "attack": 24, "defense": 8, "xp": 80, "coins": 150,
+        "color": (90, 70, 120), "size": 32, "boss":True,
+        "intro": "* The hush fills the furnace like a held breath. It doesn't want to fight. It just forgor how to stop being quiet.",
+        "hit": "presses down with a heavy silence",
+        "special": {
+            "every": 3,
+            "charge": "* The Hush gathers every quiet moment into one long breath...",
+            "hit": "exhales a wave of silence",
+            "mult": 2,
+        },
     },
 }
 

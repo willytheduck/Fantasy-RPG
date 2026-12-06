@@ -27,7 +27,7 @@ def can_craft(inventory, needs):
     return all(inventory.get(n,0)>=c for n, c in needs.items())
 
 def craft(player,result,needs):
-    if ITEMS[result].kind == "tool" and player.inventory.get(result, 0)>0:
+    if ITEMS[result].kind in ("tool", "weapon", "armor") and player.inventory.get(result, 0)>0:
         return False, "You already have a " + result + "."
     if not can_craft(player.inventory, needs):
         return False, "Not enough materials."

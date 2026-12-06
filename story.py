@@ -10,6 +10,7 @@ flags = {
     "boss2": False,
     "boss3": False,
     "collector_done": False,
+    "furnace_open": False,
 }
 
 
@@ -25,9 +26,22 @@ def elder_lines():
             "* The Keep shudders. One iron leg lifts, then another. We're moving again!",
             "* Thank you, little one. Come, let's watch it walk.",
         ]
+    if flags["furnace_open"]:
+        return[
+            "* The furnace door is open. The Keep's fire spirit is down there somewhere.",
+            "* Be careful, little one. The silence down there is heavy. But is isn't evil.",
+        ]
+    if flags["boss1"] and flags["boss2"] and flags["boss3"]:
+        return [ 
+            "* Is that... the Ash Heart? The Moss Heart? The Frost Core?!",
+            "* Three warm things from three quiet places. The Keep's furnace has been waiting for exactly this.",
+            "* I'll carry then down to the cellar. The furnace door will open for you.",
+            "* But something has settled in the furnace, little one. Something very quiet.",
+        ]
     if flags["quest_accepted"]:
         return [
-            "* The Keep is still silent. Head east to the Hollow Cave.",
+            "* The Keep is still silent. Three places hold what it lost: the Hollow Cave, the Mossy Grotto and the Frost Mine.",
+            "* Each one guards a heart. Bring all three back to me.",
             "* And remember: you can always talk to monsters. Sometimes that's stronger than a sword.",
         ]
     return [
@@ -49,17 +63,16 @@ def shop_lines():
 
 def quest_txt():
     if flags["finished"]:
-        return "Quest complete! NICE! You now can explore freely"
+        return "Quest complete! Explore freely"
     if flags["has_ember"]:
         return "Quest: Return the ember to the Elder"
+    if flags["furnace_open"]:
+        return "Quest: Face the silence in the furnace"
     if flags["quest_accepted"]:
-        if not flags["boss1"]:
-            return "Quest: Search the Hollow Cave"
-        if not flags["boss2"]:
-            return "Quest: Explore the Mossy Grotto"
-        if not flags["boss3"]:
-            return "Quest: Explore the Frost Mine"
-        return "Quest: Return to the Elder"
+        if flags["boss1"] and flags["boss2"] and flags["boss3"]:
+            return "Quest: Show the three hearts to the Elder"
+        hearts = sum(1 for k in ("boss1", "boss2", "boss3") if flags[k])
+        return "Quest: Find the three hearts (" + str(hearts) + "/3)"
     return "Quest: Talk to the Elder"
 
 BOSSES = {
@@ -89,6 +102,15 @@ BOSSES = {
             "* The frostbound Colossus finally takes its next step, and the ice cracks.",
             "* It melts into a quiet puddle. A cold crystal remains. (You got the Frost Core!)",
             "* Three hearts. The Elder will want to hear about this. ",
+        ]
+    },
+    "The Hush": {
+        "flag": "has_ember",
+        "lines": [
+            "* The Hush lets out its long, held breath.",
+            "* It was never angry. The keep was silent for so long that the silence forgor how to leave.",
+            "* In the furnace, a tiny ember glows. The three hearts warm it, and it hums like a kettle.",
+            "* You carefully pick it up. (Quest updated.)",
         ]
     }
 }

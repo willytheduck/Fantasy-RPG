@@ -65,7 +65,7 @@ SFX_VOLUME = 0.6
 GAME_TITLE = "Embers of Cinderwick"
 
 # set True turn on testing keys
-DEBUG = False  # 4 = fake ember, 5 = full heal
+DEBUG = True  # 4 = fake ember, 5 = full heal
 
 # farming/day clock
 DAY_LEN = 24*60 # 1 in game day = 24 mins
@@ -81,3 +81,8 @@ GROTTO_WALL_FRONT = (40,70,58)
 FROST_FLOOR = (50,60,85)
 FROST_WALL_TOP = (130, 160,200)
 FROST_WALL_FRONT = (80,105,145)
+
+# furnace(final area)
+FURNACE_FLOOR = (60,35,30)
+FURNACE_WALL_TOP = (130,70,50)
+FURNACE_WALL_FRONT = (80,40,32)

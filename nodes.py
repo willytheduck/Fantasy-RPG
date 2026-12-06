@@ -27,7 +27,7 @@ NODE_TYPE = {
     "Copper Ore": {
         "hp": 8, "tool": "pickaxe", "hand_ok": False,
         "drop": "Copper Ore", "amount": (1,2), "action": "Mine",
-        "color": (170,170,185), "respawn": 240,
+        "color": (200,120,70), "respawn": 240,
     },
     "Iron Ore": {
         "hp": 10, "tool": "pickaxe", "hand_ok": False,
@@ -36,7 +36,7 @@ NODE_TYPE = {
     },
     "Silver Ore": {
         "hp": 12, "tool": "pickaxe", "hand_ok": False,
-        "drop": "SilverOre", "amount": (1,2), "action": "Mine",
+        "drop": "Silver Ore", "amount": (1,2), "action": "Mine",
         "color": (210,225,245), "respawn": 360,
     }
 }

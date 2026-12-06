@@ -1,27 +1,28 @@
 import json
 import os
 import sys
-
 def get_base_dir():
-    if getattr(sys, "frozen", False):
+    if getattr(sys,"frozen", False):
         return os.path.dirname(sys.executable)
     return os.path.dirname(os.path.abspath(__file__))
 
 SAVE_PATH = os.path.join(get_base_dir(), "savegame.json")
 
-
 def has_save():
     return os.path.exists(SAVE_PATH)
-
-
 def write_save(player, flags, areas, current_area, defeated, play_time):
     s = player.stats
     opened = []
+    nodes = {}
+    plots = {}
     for name, area in areas.items():
         for ch in area["chests"]:
             if ch.opened:
                 opened.append([name, int(ch.pos.x), int(ch.pos.y)])
+        nodes[name] = [[n.depleted, n.respawn_left, n.hp] for n in area["resources"]]
+        plots[name] = [[p.state, p.seed, p.planted_at] for p in area["plots"]]
     data = {
+        "version": 2,
         "area": current_area,
         "pos": [player.pos.x, player.pos.y],
         "coins": player.coins,
@@ -32,6 +33,8 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "collected": player.collected,
         "farm_xp": player.farm_xp,
         "farm_lvl": player.farm_lvl,
+        "arcade_best": player.arcade_best,
+        "arcade_prizes": player.arcade_prizes,
         "stats": {
             "hp": s.hp,
             "max_hp": s.max_hp,
@@ -41,15 +44,16 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "flags": flags,
         "defeated": defeated,
         "opened_chests": opened,
+        "nodes": nodes,
+        "plots": plots,
         "play_time": play_time,
     }
     try:
         with open(SAVE_PATH, "w") as f:
-            json.dump(data, f)
+            json.dump(data,f)
         return True
     except OSError:
         return False
-
 
 def read_save():
     try:
@@ -57,18 +61,18 @@ def read_save():
             return json.load(f)
     except (OSError, ValueError):
         return None
-
-
 def apply_save(data, player, flags, areas, defeated):
     player.coins = data["coins"]
     player.inventory.clear()
-    player.inventory.update(data["inventory"])
+    player.inventory.update()
     player.xp = data["xp"]
     player.lvl = data["level"]
     player.equipment.update(data["equipment"])
     player.collected = data.get("collected", {})
     player.farm_xp = data.get("farm_xp", 0)
     player.farm_lvl = data.get("farm_lvl", 1)
+    player.arcade_best = data.get("arcade_best", 0)
+    player.arcade_prizes = data.get("arcade_prizes", [])
     st = data["stats"]
     player.stats.hp = st["hp"]
     player.stats.max_hp = st["max_hp"]
@@ -77,13 +81,21 @@ def apply_save(data, player, flags, areas, defeated):
     flags.update(data["flags"])
     defeated.clear()
     defeated.extend(data["defeated"])
-    for area_name, x, y in data["defeated"]:
+    for area_name, x,y in data["defeated"]:
         enemies = areas[area_name]["enemies"]
         for e in list(enemies):
             if int(e.pos.x) == x and int(e.pos.y) == y:
                 enemies.remove(e)
-    for area_name, x, y in data["opened_chests"]:
+    for area_name, x,y in data["opened_chests"]:
         for ch in areas[area_name]["chests"]:
             if int(ch.pos.x) == x and int(ch.pos.y) == y:
                 ch.opened = True
+    for name, rows in data.get("nodes", {}).items():
+        if name in areas:
+            for node, row in zip(areas[name]["resources"], rows):
+                node.depleted, node.respawn_left, node.hp = row
+    for name, rows in data.get("plots", {}).items():
+        if name in areas:
+            for plot, row in zip(areas[name]["plots"],rows):
+                plot.state, plot.seed, plot.planted_at = row
     return data["area"], data["pos"], data["play_time"]

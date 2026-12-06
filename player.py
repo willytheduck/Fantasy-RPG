@@ -16,6 +16,8 @@ class Player:
         self.farm_xp = 0
         self.farm_lvl = 1
         self.collected = {}
+        self.arcade_best = 0
+        self.arcade_prizes = []
 
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)

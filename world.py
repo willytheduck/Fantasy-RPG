@@ -82,6 +82,14 @@ def build_frost():
     links = [(0,1), (1,2), (1,3), (2,4), (3,5), (1,6)]
     pillars = [(16,15), (18,19), (40,15), (44,19), (40,19), (44,15)]
     return build_rooms(rooms, links, pillars)
+def build_furnace():
+    rooms = [
+        (2, 13, 8, 8), #0 etrance
+        (16, 8, 22, 18), #1 furnace hall (boss)
+    ]
+    links = [(0,1)]
+    pillars = [(20,11), (33,11), (20,22), (33,22)]
+    return build_rooms(rooms, links, pillars)
 def build_farm(cols=30, rows=20):
     grid = [["." for _ in range(cols)] for _ in range(rows)]
     for c in range(cols):
@@ -97,6 +105,7 @@ DUNGEON_MAP = build_dungeon()
 FARM_MAP = build_farm()
 GROTTO_MAP = build_grotto()
 FROST_MAP = build_frost()
+FURNACE_MAP = build_furnace()
 
 
 class World:

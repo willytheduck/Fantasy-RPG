@@ -4,7 +4,7 @@ import save
 import story
 from settings import *
 from player import Player
-from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP, GROTTO_MAP, FROST_MAP
+from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP, GROTTO_MAP, FROST_MAP, FURNACE_MAP
 from npc import NPC
 from enemy import OverworldEnemy
 from chest import Chest
@@ -71,11 +71,22 @@ def do_save(show=False):
     if show:
         toast("Game saved." if ok else "Couldn't save the game.")
 
+HEARTS = ("Ash Heart", "Moss Heart", "Frost Core")
 
 def elder_done():
     if not flags["quest_accepted"]:
         flags["quest_accepted"] = True
         player.coins += 25
+    elif (
+        flags["boss1"]
+        and flags["boss2"]
+        and flags["boss3"]
+        and not flags["furnace_open"]
+    ):
+        for h in HEARTS:
+            player.inventory[h] = max(0, player.inventory.get(h,0) -1)
+        flags["furnace_open"] = True
+        toast("The furnace door in town is open!")
     elif flags["has_ember"] and not flags["finished"]:
         flags["finished"] = True
         return "ending"
@@ -93,8 +104,22 @@ def collector_lines():
     if goals_complete():
         return[
             "* You've gathered everything on my list. Impressive!",
-            
+            "* I'll tell the blacksmith the secret of the Gatherer's Plate.", 
         ]
+    lines = [
+        "* I collect collectors. Show me you can really gather, and I'll share a secret armor recipe."
+    ]
+    parts = [
+        n + " " + str(min(player.collected.get(n,0), c)) + "/" + str(c)
+        for n,c in story.COLLECTOR_GOALS
+    ]
+    for i in range(0, len(parts), 3):
+        lines.append("* " + "   ".join(parts[i:i+3]))
+def collector_done():
+    if goals_complete() and not flags["collector_done"]:
+        flags["collector_done"] = True
+        toast("New recipe at the Forge: Gatherer's Plate!")
+    return None
 
 def shop_done():
     global active_shop
@@ -137,7 +162,9 @@ areas = {
                 "Elder",
                 story.elder_lines,
                 on_done=elder_done,
-                marker=lambda: not flags["quest_accepted"],
+                marker=lambda: not flags["quest_accepted"]
+                or (flags["boss1"] and flags["boss2"] and flags["boss3"] and not flags["furnace_open"])
+                or (flags["has_ember"] and not flags["finished"]),
             ),
             NPC(
                 30 * TILE_SIZE,
@@ -173,6 +200,15 @@ areas = {
                 (120,120,140), 
                 station="Forge",
                 action="Smith",
+            ),
+            NPC(
+                30*TILE_SIZE,
+                22*TILE_SIZE,
+                "Collector",
+                collector_lines,
+                (200,120,220),
+                on_done=collector_done,
+                marker=lambda: goals_complete() and not flags["collector_done"],
             )
         ],
         "plots": [],
@@ -197,6 +233,7 @@ areas = {
             Door(1,14,2,2,"farm",(25,9),"Farm"),
             Door(24,1,2,2,"grotto", (5,16), "Mossy Grotto",  lock_flag="boss1", lock_lines=["* Damp air drifts out of a mossy crack in the wall.", "* Maybe you should talk to the Elder first.",], bounce=(0,24),),
             Door(24,27,2,2,"frost", (5,16), "Frost Mine", lock_flag="boss2", lock_lines=["* A cold wind whistles out of an old mine shaft.", "* Maybe you should talk to the Elder first.",], bounce=(0,-24),),
+            Door(40,27,2,2, "furnace", (5,16), "Keep Furnace", lock_flag="furnace_open", lock_lines=["* A heavy iron door. It's cold to the touch", "* Maybe the Elder knows how to open it."], bounce=(0,-24)),
         ],
         "spawn": (3, 5),  
         "resources": [
@@ -281,7 +318,7 @@ areas = {
         ],
         "chests": [
             Chest(22*TILE_SIZE, 4*TILE_SIZE, coins=29, item="Star-berry Tea"),
-            Chest(22*TILE_SIZE, 30*TILE_SIZE, coins=15, items="Iron Ore"),
+            Chest(22*TILE_SIZE, 30*TILE_SIZE, coins=15, item="Iron Ore"),
             Chest(44*TILE_SIZE, 9*TILE_SIZE, coins=40,item="Iron Ore"),
             Chest(32*TILE_SIZE, 15*TILE_SIZE, coins=10, item="Carrot Stew"),
         ],
@@ -329,6 +366,16 @@ areas = {
             ResourceNode(39*TILE_SIZE, 28*TILE_SIZE, "Silver Ore"),
             ResourceNode(43*TILE_SIZE, 30*TILE_SIZE, "Silver Ore"),
         ],
+        "plots": [],
+    },
+    "furnace": {
+        "world": World(FURNACE_MAP, FURNACE_FLOOR, FURNACE_WALL_TOP, FURNACE_WALL_FRONT),
+        "npcs": [],
+        "enemies": [OverworldEnemy(28*TILE_SIZE, 15*TILE_SIZE, "The Hush")],
+        "chests": [Chest(8*TILE_SIZE, 14*TILE_SIZE, coins=40, item="Pumpkin Pie")],
+        "doors": [Door(2,16,2,2, "town", (40,25), "Cinderwich")],
+        "spawn": (5,16),
+        "resources": [],
         "plots": [],
     }
 }
@@ -467,6 +514,20 @@ while running:
                 elif DEBUG and event.key == pygame.K_0:
                     for c in ("Radish", "Carrot", "Pumpkin"):
                         player.inventory[c] = player.inventory.get(c, 0)+5
+                elif DEBUG and event.key == pygame.K_1:
+                    for n in ("Copper Ore", "Iron Ore", "Silver Ore", "Wood"):
+                        player.inventory[n] = player.inventory.get(n, 0) + 10
+                elif DEBUG and event.key == pygame.K_2:
+                    for n, c in story.COLLECTOR_GOALS:
+                        player.collected[n] = c
+                elif DEBUG and event.key == pygame.K_3:
+                    for k in ("boss1", "boss2", "boss3"):
+                        flags[k] = True
+                    for h in HEARTS:
+                        player.inventory[h] = 1
+                elif DEBUG and event.key == pygame.K_F1:
+                    for n, c in (("Silver Sword",1), ("Silver Armor", 1), ("Gatherer's Plate", 1), ("Pumpkin Pie", 6)):
+                        player.inventory[n] = player.inventory.get(n,0) + c
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -537,7 +598,8 @@ while running:
                 if info:
                     flags[info["flag"]] = True
                     drop = info["drop"]
-                    player.inventory[drop] = player.inventory.get(drop,0)+1
+                    if drop:
+                        player.inventory[drop] = player.inventory.get(drop,0)+1
                     story_lines = info["lines"]
                 do_save()
             do_save()

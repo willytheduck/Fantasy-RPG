@@ -366,7 +366,7 @@ class CraftMenu:
                 n+" "+str(player.inventory.get(n,0))+"/"+str(c)
                 for n,c in needs.items()
             ]
-            surface.blit(self.ft.render("Needs: "+", ".join(parts), False, TXT_COLOR), (box.x + 8, box.bottom - 52),)
+            surface.blit(self.ft.render("Needs: "+", ".join(parts[:2]), False, TXT_COLOR), (box.x + 8, box.bottom - 52),)
             if len(parts) > 2:
                 surface.blit(self.ft.render("       " + ", ".join(parts[2:]), False, TXT_COLOR), (box.x+8, box.bottom - 40),)
         if self.message:
