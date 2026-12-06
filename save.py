@@ -64,7 +64,7 @@ def read_save():
 def apply_save(data, player, flags, areas, defeated):
     player.coins = data["coins"]
     player.inventory.clear()
-    player.inventory.update()
+    player.inventory.update(data["inventory"])
     player.xp = data["xp"]
     player.lvl = data["level"]
     player.equipment.update(data["equipment"])

@@ -20,6 +20,7 @@ from story import flags
 from nodes import ResourceNode
 from plot import Plot, make_farm_plots, clock_txt
 from items import ownd_of_kind
+from peak.game import PeakGame
 
 pygame.init()
 audio.init()
@@ -28,6 +29,7 @@ pygame.display.set_caption(GAME_TITLE)
 canvas = pygame.Surface((W, H))
 clock = pygame.time.Clock()
 ft = pygame.font.Font(None, 16)
+arcade = PeakGame()
 
 player = Player(3 * TILE_SIZE, 5 * TILE_SIZE)
 dialogue = DialogueBox(ft)
@@ -91,6 +93,31 @@ def elder_done():
         flags["finished"] = True
         return "ending"
     return None
+def start_arcade():
+    global state
+    if audio.ready:
+        pygame.mixer.music.stop()
+    audio.music_name = None
+    arcade.open(player.arcade_best)
+    state = "arcade"
+def finish_arcade():
+    global state
+    coins = arcade.coins_due
+    arcade.coins_due = 9
+    player.coins += coins
+    player.arcade_best = max(player.arcade_best, arcade.best)
+    won =[]
+    for score, item, n in story.ARCADE_PRIZES:
+        if player.arcade_best >= score and score not in player.arcade_prizes:
+            player.arcade_prizes.append(score)
+            player.inventory[item] = player.inventory.get(item,0) + n
+            won.append(str(n)+" "+item)
+    msg = "Arcade: +" +str(coins) + " coins"
+    if won:
+        msg += "  Prize: " + ", ".join(won)
+    toast(msg)
+    state = "town"
+    do_save()
 
 def goals_complete():
     return all(player.collected.get(n,0) >= c for n, c in story.COLLECTOR_GOALS)
@@ -115,6 +142,7 @@ def collector_lines():
     ]
     for i in range(0, len(parts), 3):
         lines.append("* " + "   ".join(parts[i:i+3]))
+    return lines
 def collector_done():
     if goals_complete() and not flags["collector_done"]:
         flags["collector_done"] = True
@@ -209,6 +237,15 @@ areas = {
                 (200,120,220),
                 on_done=collector_done,
                 marker=lambda: goals_complete() and not flags["collector_done"],
+            ),
+            NPC(
+                22*TILE_SIZE,
+                22*TILE_SIZE,
+                "Arcade",
+                None,
+                (60,200,120),
+                station="Arcade",
+                action="Play",
             )
         ],
         "plots": [],
@@ -479,7 +516,9 @@ while running:
                         if msg:
                             toast(msg)
                     elif thing:
-                        if isinstance(thing, NPC) and thing.station:
+                        if isinstance(thing,NPC) and thing.station == "Arcade":
+                            start_arcade()
+                        elif isinstance(thing, NPC) and thing.station:
                             craft_menu.open(thing.station)
                             state="craft"
                         else:
@@ -579,6 +618,8 @@ while running:
                     do_save()
             elif state == "combat":
                 battle.handle_key(event.key)
+            elif state == "arcade":
+                arcade.handle_key(event.key)
             elif state == "ending":
                 if ending.ready():
                     if event.key == pygame.K_e:
@@ -597,7 +638,7 @@ while running:
                 info = story.BOSSES.get(battle_stats.name)
                 if info:
                     flags[info["flag"]] = True
-                    drop = info["drop"]
+                    drop = info.get("drop")
                     if drop:
                         player.inventory[drop] = player.inventory.get(drop,0)+1
                     story_lines = info["lines"]
@@ -656,6 +697,11 @@ while running:
             state = "combat"
     elif state == "combat":
         battle.update(dt)
+    elif state == "arcade":
+        arcade.update(keys)
+        arcade.draw()
+        if arcade.done:
+            finish_arcade()
     elif state == "ending":
         ending.update(dt)
     elif state == "title":
@@ -667,6 +713,8 @@ while running:
         audio.music("boss" if battle_stats.boss else "battle")
     elif state == "ending":
         audio.music("ending")
+    elif state == "arcade":
+        pass
     elif state != "encounter":
         audio.music("town" if current_area in ("town", "farm") else "dungeon")
     # draw
@@ -793,10 +841,24 @@ while running:
         canvas.blit(img, (W - img.get_width() - 6, 6))
 
     shake.update(dt)
-    ox, oy = shake.offset()
-    scald = pygame.transform.scale(canvas, screen.get_size())
-    screen.fill((0, 0, 0))
-    screen.blit(scald, (ox * SCALE, oy * SCALE))
+    if state == "arcade":
+        cw,ch=arcade.canvas.get_size()
+        k = max(1, screen.get_height()//ch)
+        img = pygame.transform.scale(arcade.canvas, (cw*k, ch*k))
+        sx,sy =arcade.shake_off
+        screen.fill((16,10,28))
+        screen.blit(
+            img,
+            (
+                (screen.get_width() - img.get_width())//2 +int(sx*k),
+                (screen.get_height() - img.get_height())//2 +int(sy*k)
+            ),
+        )
+    else:
+        ox, oy = shake.offset()
+        scald = pygame.transform.scale(canvas, screen.get_size())
+        screen.fill((0, 0, 0))
+        screen.blit(scald, (ox * SCALE, oy * SCALE))
     pygame.display.flip()
 
 pygame.quit()

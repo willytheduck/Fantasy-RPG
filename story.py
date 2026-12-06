@@ -148,3 +148,8 @@ COLLECTOR_GOALS = [
     ("Iron Ore", 10),
     ("Silver Ore", 10),
 ]
+ARCADE_PRIZES = [
+    (1000, "Star-berry Tea", 3),
+    (2500, "Carrot Stew", 2),
+    (5000, "Pumpkin Pie", 2),
+]
