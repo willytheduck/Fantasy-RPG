@@ -1,3 +1,26 @@
+import os
+import sys
+
+def get_resource_dir():
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return sys._MEIPASS
+    return os.path.dirname(os.path.abspath(__file__))
+
+IMAGE_DIR = os.path.join(get_resource_dir(), "assets", "images")
+_image_cache = {}
+
+def load_image(filename, size=None):
+    key = (filename, size)
+    if key in _image_cache:
+        return _image_cache[key]
+    path = os.path.join(IMAGE_DIR, filename)
+    if not os.path.exists(path):
+        return None
+    img = pygame.image.load(path).convert_alpha()
+    if size is not None:
+        img = pygame.transform.scale(img, size)
+    _image_cache[key] = img
+    return img
 import random
 import pygame
 from settings import *

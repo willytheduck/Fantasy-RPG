@@ -2,6 +2,7 @@ import random
 import pygame
 from settings import *
 from items import tool_power
+from utils import load_image
 
 NODE_TYPE = {
     "Tree": {
@@ -53,14 +54,19 @@ class ResourceNode:
         self.depleted = False
         self.respawn_left = 0.0
         self.hit_time = -1000
-        #temp
-        self.sprite = pygame.Surface((self.size, self.size))
-        self.sprite.fill(d["color"])
         if kind == "Tree":
-            pygame.draw.rect(self.sprite, (100,70,40), (6,10,4,6))
-        elif kind.endswith("Ore"):
-            pygame.draw.rect(self.sprite, (255,255,255), (3,4,3,3))
-            pygame.draw.rect(self.sprite, (255,255,255), (9,9,3,3))
+            filename = random.choice(("Tree.png", "Tree1.png"))
+        else:
+            filename = kind.replace(" ", "_") + ".png"
+        self.sprite = load_image(filename, (self.size, self.size))
+        if self.sprite is None:
+            self.sprite = pygame.Surface((self.size, self.size))
+            self.sprite.fill(d["color"])
+            if kind == "Tree":
+                pygame.draw.rect(self.sprite, (100,70,40), (6,10,4,6))
+            elif kind.endswith("Ore"):
+                pygame.draw.rect(self.sprite, (255,255,255), (3,4,3,3))
+                pygame.draw.rect(self.sprite, (255,255,255), (9,9,3,3))
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
     def action_label(self):

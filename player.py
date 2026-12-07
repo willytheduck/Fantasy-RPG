@@ -1,6 +1,7 @@
 import pygame
 from settings import *
 from stats import Stats
+from utils import load_image
 
 
 class Player:
@@ -18,6 +19,7 @@ class Player:
         self.collected = {}
         self.arcade_best = 0
         self.arcade_prizes = []
+        self.sprite = load_image("Hero.png", (self.size, self.size))
 
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
@@ -91,7 +93,10 @@ class Player:
         r = self.rect()
         r.x -= int(camera.x)
         r.y -= int(camera.y)
-        pygame.draw.rect(surface, PLAYER_COLOR, r)
+        if self.sprite:
+            surface.blit(self.sprite, r.topleft)
+        else:
+            pygame.draw.rect(surface, PLAYER_COLOR, r)
     def gather(self, name, n=1):
         self.inventory[name] = self.inventory.get(name, 0) +n
         self.collected[name] = self.collected.get(name,0) + n

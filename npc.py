@@ -1,5 +1,6 @@
 import pygame
 from settings import *
+from utils import load_image
 
 
 class NPC:
@@ -14,6 +15,7 @@ class NPC:
         marker=None,
         station=None,
         action="Talk",
+        sprite=None
     ):
         self.pos = pygame.Vector2(x,y)
         self.name = name
@@ -23,8 +25,11 @@ class NPC:
         self.station = station #crafting station
         self.action = action # text [E]
         self.size = NPC_SIZE
-        self.sprite = pygame.Surface((self.size, self.size))
-        self.sprite.fill(color)
+        self.sprite = load_image(name + ".png", (self.size, self.size))
+        if self.sprite is None:
+            self.sprite = pygame.Surface((self.size, self.size))
+            self.sprite.fill(color)
+
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 

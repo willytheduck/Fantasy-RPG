@@ -1,6 +1,7 @@
 import pygame
 from settings import *
 from stats import ENEMY_TYPE
+from utils import load_image
 
 
 class OverworldEnemy:
@@ -9,9 +10,10 @@ class OverworldEnemy:
         self.kind = kind
         self.size = ENEMY_TYPE[kind].get("size", ENEMY_SIZE)
         self.cooldown = 0.0  # cd for enemy
-        # placeholder
-        self.sprite = pygame.Surface((self.size, self.size))
-        self.sprite.fill(ENEMY_TYPE[kind]["color"])
+        self.sprite = load_image(kind + ".png", (self.size, self.size))
+        if self.sprite is None:
+            self.sprite = pygame.Surface((self.size, self.size))
+            self.sprite.fill(ENEMY_TYPE[kind]["color"])
 
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)

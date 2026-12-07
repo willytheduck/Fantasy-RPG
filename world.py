@@ -1,5 +1,6 @@
 import pygame
 from settings import *
+from utils import load_image
 
 
 def build_town(cols=50, rows=30):
@@ -115,6 +116,10 @@ class World:
         floor_color=FLOOR_COLOR,
         wall_top=WALL_TOP_COLOR,
         wall_front=WALL_FRONT_COLOR,
+        floor_tiles=(),
+        wall_tile=None,
+        edge_floors=None,
+        wall_tiles=None,
     ):
         self.tile_map = tile_map
         self.cols = len(tile_map[0])
@@ -124,6 +129,17 @@ class World:
         self.floor_color = floor_color
         self.wall_top = wall_top
         self.wall_front = wall_front
+        self.floor_imgs = [
+            img for n in floor_tiles
+            if (img := load_image(n, (TILE_SIZE, TILE_SIZE))) is not None
+        ]
+        self.wall_img = load_image(wall_tile, (TILE_SIZE, TILE_SIZE)) if wall_tile else None
+        self.edge_left = load_image(edge_floors[0], (TILE_SIZE, TILE_SIZE)) if edge_floors else None
+        self.edge_right = load_image(edge_floors[1], (TILE_SIZE, TILE_SIZE)) if edge_floors else None
+        self.wall_imgs = {
+            k: load_image(v, (TILE_SIZE, TILE_SIZE))
+            for k, v in (wall_tiles or {}).items()
+        }
 
     def is_wall(self, col, row):
         if col < 0 or row < 0 or col >= self.cols or row >= self.rows:
@@ -152,9 +168,17 @@ class World:
                 if self.tile_map[r][c] != "#":
                     x = c * TILE_SIZE - cam_x
                     y = r * TILE_SIZE - cam_y
-                    pygame.draw.rect(
-                        surface, self.floor_color, (x, y, TILE_SIZE, TILE_SIZE)
-                    )
+                    if self.edge_left and self.is_wall(c-1,r):
+                        surface.blit(self.edge_left, (x,y))
+                    elif self.edge_right and self.is_wall(c+1, r):
+                        surface.blit(self.edge_right, (x,y))
+                    elif self.floor_imgs:
+                        idx = (c*31+r*17)%len(self.floor_imgs)
+                        surface.blit(self.floor_imgs[idx], (x,y))
+                    else:
+                        pygame.draw.rect(
+                            surface, self.floor_color, (x, y, TILE_SIZE, TILE_SIZE)
+                        )
 
     def draw_wall(self, surface, camera, c, r):
         x = c * TILE_SIZE - int(camera.x)
@@ -165,6 +189,25 @@ class World:
             pygame.draw.rect(
                 surface, self.wall_front, (x, top_y + TILE_SIZE, TILE_SIZE, WALL_HEIGHT)
             )
+        img = self.wall_img
+        if self.wall_imgs:
+            up = self.is_wall(c,r-1)
+            left = self.is_wall(c-1,r)
+            right = self.is_wall(c+1,r)
+            if not up and not left:
+                img = self.wall_imgs.get("tl") or img
+            elif not up and not right:
+                img = self.wall_imgs.get("tr") or img
+            elif not left:
+                img = self.wall_imgs.get("l") or img
+            elif not right:
+                img = self.wall_imgs.get("r") or img
+            elif not below_is_wall:
+                img = self.wall_imgs.get("b") or img
+        if img:
+            surface.blit(img, (x,top_y))
+        else:
+            pygame.draw.rect(surface, self.wall_top, (x,top_y, TILE_SIZE, TILE_SIZE))
         pygame.draw.rect(surface, self.wall_top, (x, top_y, TILE_SIZE, TILE_SIZE))
 
     def wall_items(self, surface, camera):

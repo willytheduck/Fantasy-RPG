@@ -182,7 +182,7 @@ def cycle_seed():
 # areas
 areas = {
     "town": {
-        "world": World(TOWN_MAP),
+        "world": World(TOWN_MAP, floor_tiles=("Tile.png", "Tile.png", "Tile.png", "Tile1.png", "Tile2.png"),),
         "npcs": [
             NPC(
                 14 * TILE_SIZE,
@@ -281,7 +281,7 @@ areas = {
     },
     "dungeon": {
         "world": World(
-            DUNGEON_MAP, DUNGEON_FLOOR, DUNGEON_WALL_TOP, DUNGEON_WALL_FRONT
+            DUNGEON_MAP, DUNGEON_FLOOR, DUNGEON_WALL_TOP, DUNGEON_WALL_FRONT, floor_tiles=("Dungeon1.png",), edge_floors=("Dungeon.png", "Dungeon2.png"), wall_tile="DungeonW3.png", wall_tiles={"tl": "DungeonW1.png", "tr": "DungeonW2.png", "l": "DungeonW4.png", "r": "DungeonW5.png", "b": "DungeonW7.png"},
         ),
         "npcs": [],
         "enemies": [
@@ -316,7 +316,7 @@ areas = {
         "plots": [],
     },
     "farm": {
-        "world": World(FARM_MAP),
+        "world": World(FARM_MAP, floor_tiles=("Tile.png", "Tile.png", "Tile1.png")),
         "npcs":[
             NPC(
                 22*TILE_SIZE,
