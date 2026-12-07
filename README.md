@@ -31,4 +31,4 @@ This is how it'd look like when runned:
 Credit:
 Story: Howl's Moving Castle (Diana Wynne Jones), n Undertale (Toby Fox)
 Mechanics: Deltarune (Toby Fox)
-(Currently no arts)
+(Currently some arts)
