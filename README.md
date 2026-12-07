@@ -21,7 +21,7 @@ How to run:
 Itch io: https://willylim.itch.io/fantasy-rpg
 (it might need python3.14 library but ill try to fix it when this game updated :))
 
-This is how it'd look like when runner:
+This is how it'd look like when runned:
 ![Runned](image_2026-12-07_124620558.png)
 
 
