@@ -3,4 +3,5 @@
 *.pyc
 dist/
 build/
+savegame.json
 *.spec
