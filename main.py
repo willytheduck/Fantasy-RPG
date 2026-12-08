@@ -21,11 +21,12 @@ from nodes import ResourceNode
 from plot import Plot, make_farm_plots, clock_txt
 from items import ownd_of_kind
 from peak.game import PeakGame
+from cutting import CuttingBoardS
 
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
-pygame.display.set_caption(GAME_TITLE)
+pygame.display.set_captionf(GAME_TITLE)
 canvas = pygame.Surface((W, H))
 clock = pygame.time.Clock()
 ft = pygame.font.Font(None, 16)
@@ -39,6 +40,7 @@ active_shop = shop
 seed_sel = None
 inv_menu = InventoryMenu(ft)
 craft_menu = CraftMenu(ft)
+cutting_board = CuttingBoardS(ft)
 ending = EndingScreen(ft)
 title = TitleScreen(ft)
 camera = pygame.Vector2(0, 0)
@@ -214,10 +216,19 @@ areas = {
             NPC(
                 10*TILE_SIZE,
                 11*TILE_SIZE,
-                "Kitchen",
+                "Cutting Board",
+                None,
+                (190,140,80),
+                station="Cutting Board",
+                action="Slice",
+            ),
+            NPC(
+                8*TILE_SIZE,
+                11*TILE_SIZE,
+                "Cooking Pot",
                 None,
                 (200,90,60),
-                station="Kitchen",
+                station="Cooking",
                 action="Cook",
             ),
             NPC(
@@ -476,6 +487,9 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if state == "cutting_board":
+            cutting_board.handle_event(event, screen.get_size())
+            continue
         if event.type == pygame.KEYDOWN:
             if state == "title":
                 result = title.handle_key(event.key)
@@ -518,7 +532,13 @@ while running:
                     elif thing:
                         if isinstance(thing,NPC) and thing.station == "Arcade":
                             start_arcade()
-                        elif isinstance(thing, NPC) and thing.station:
+                        elif isinstance(thing, NPC) and thing.station == "Cutting Board":
+                            cutting_board.open(player)
+                            state = "cutting_board"
+                        elif isinstance(thing, NPC) and thing.station == "Cooking": 
+                            craft_menu.open("Kitchen")
+                            state = "craft"
+                        elif isinstance(thing,NPC) and thing.station:
                             craft_menu.open(thing.station)
                             state="craft"
                         else:
@@ -706,6 +726,13 @@ while running:
         ending.update(dt)
     elif state == "title":
         title.update(dt)
+    elif state == "cutting_board":
+        cutting_board.update(dt)
+        if cutting_board.done:
+            if cutting_board.toast_msg:
+                toast(cutting_board.toast_msg)
+            state = "town"
+            do_save()
     # music
     if state == "title":
         audio.music("title")
@@ -834,6 +861,9 @@ while running:
 
     elif state == "title":
         title.draw(canvas)
+
+    elif state == "cutting_board":
+        cutting_board.draw(canvas)
 
     # smal message
     if toast_timer > 0 and state != "title":

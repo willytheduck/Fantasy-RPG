@@ -47,6 +47,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "nodes": nodes,
         "plots": plots,
         "play_time": play_time,
+        "potions": player.potions,
     }
     try:
         with open(SAVE_PATH, "w") as f:
@@ -78,6 +79,7 @@ def apply_save(data, player, flags, areas, defeated):
     player.stats.max_hp = st["max_hp"]
     player.stats.attack = st["attack"]
     player.stats.defense = st["defense"]
+    player.potions = data.get("potions", [])
     flags.update(data["flags"])
     defeated.clear()
     defeated.extend(data["defeated"])

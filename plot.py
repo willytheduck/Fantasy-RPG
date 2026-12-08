@@ -7,6 +7,11 @@ CROPS = {
     "Radish Seed": {"crop": "Radish", "days": 1, "xp": 3, "color": (220,80,110)},
     "Carrot Seed": {"crop": "Carrot", "days": 2, "xp": 6, "color": (240,140,40)},
     "Pumpkin Seed": {"crop": "Pumpkin", "days": 3, "xp": 10, "color": (230,110,20)},
+    "Sunberry Seed": {"crop": "Sunberry", "days": 1, "xp": 5, "color": (255,190,70), "special": True},
+    "Lemon Seed": {"crop": "Sour Lemon", "days": 2, "xp": 7, "color": (240,230,70), "special": True},
+    "Pepper Seed": {"crop": "Ember Pepper", "days": 2, "xp": 8, "color": (235,65,50), "special": True},
+    "Nightcap Spore": {"crop": "Nightcap Shroom", "days": 3, "xp": 11, "color": (160,80,220), "special": True},
+    "Bitter Seed": {"crop": "Bitter Root", "days": 3, "xp": 12, "color": (150,95,65), "special": True},
 }
 
 def clock_txt(now):
@@ -19,6 +24,7 @@ class Plot:
         self.pos = pygame.Vector2(x,y)
         self.size = TILE_SIZE
         self.name = "Plot"
+        self.special = self.special
         self.state = "empty" #empty, tilled, planted
         self.seed = None
         self.planted_at = 0.0 #play_time when planted
@@ -46,6 +52,10 @@ class Plot:
             return True, None
         if self.state == "tilled":
             if seed is None:
+                is_special = CROPS[seed].get("special", False)
+                if is_special != self.special:
+                    msg = "Use the lower alchemy beds!" if is_special else "Plant regular crops in the upper plots!"
+                    return False, msg
                 return False, "You have no seeds. (Go buy 1)"
             player.inventory[seed] -= 1
             self.seed = seed
@@ -80,7 +90,8 @@ class Plot:
         y = int(self.pos.y) - int(camera.y)
         r = pygame.Rect(x,y, self.size,self.size)
         if self.state == "empty":
-            pygame.draw.rect(surface, (50,78,50), r,1)
+            border = (95, 65,115) if self.special else (50,78,50)
+            pygame.draw.rect(surface, border, r,1)
             return
         pygame.draw.rect(surface, (110,75,45), r)
         pygame.draw.rect(surface, (80,55,32),r,1)
@@ -92,8 +103,14 @@ class Plot:
             col = CROPS[self.seed]["color"] if stage == 4 else (80,170,70)
             pygame.draw.rect(surface, col, (x+8-w//2,y+14-h,w,h))
 def make_farm_plots():
-    return [
-        Plot((6+2*i)*TILE_SIZE, (5+2*j)*TILE_SIZE)
+    regular = [
+        Plot((6+2*i)*TILE_SIZE, (5+2*j)*TILE_SIZE, special=False)
         for j in range(4)
         for i in range(6)
     ]
+    alchemy = [
+        Plot((6+2*i)*TILE_SIZE, (14+2*j)*TILE_SIZE, special=True)
+        for j in range(2)
+        for i in range(6)
+    ]
+    return regular + alchemy

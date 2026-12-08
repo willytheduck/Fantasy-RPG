@@ -20,7 +20,7 @@ class Player:
         self.arcade_best = 0
         self.arcade_prizes = []
         self.sprite = load_image("Hero.png", (self.size, self.size))
-
+        self.potions = []
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 
@@ -100,3 +100,15 @@ class Player:
     def gather(self, name, n=1):
         self.inventory[name] = self.inventory.get(name, 0) +n
         self.collected[name] = self.collected.get(name,0) + n
+    def add_potion(self,potion):
+        for p in self.potions:
+            if (
+                p["name"] == potion["name"]
+                and p["tier"] == potion["tier"]
+                and p["heal"] == potion["heal"]
+                and p["atk"] == potion["atk"]
+                and p["def_shred"]==potion["def_shred"]
+            ):
+                p["count"] += potion.get("count", 1)
+                return
+        self.potions.append(potion)
