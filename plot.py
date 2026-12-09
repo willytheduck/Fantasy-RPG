@@ -20,11 +20,11 @@ def clock_txt(now):
     hours = (t%DAY_LEN)/DAY_LEN*24
     return ("Day "+str(day)+" "+str(int(hours)).zfill(2)+":"+str(int((hours%1)*60)).zfill(2))
 class Plot:
-    def __init__(self,x,y):
+    def __init__(self,x,y,special=False):
         self.pos = pygame.Vector2(x,y)
         self.size = TILE_SIZE
         self.name = "Plot"
-        self.special = self.special
+        self.special = special
         self.state = "empty" #empty, tilled, planted
         self.seed = None
         self.planted_at = 0.0 #play_time when planted
@@ -52,11 +52,13 @@ class Plot:
             return True, None
         if self.state == "tilled":
             if seed is None:
-                is_special = CROPS[seed].get("special", False)
-                if is_special != self.special:
-                    msg = "Use the lower alchemy beds!" if is_special else "Plant regular crops in the upper plots!"
-                    return False, msg
                 return False, "You have no seeds. (Go buy 1)"
+            if seed not in CROPS:
+                return False, "Uknown seed."
+            is_special = CROPS[seed].get("special", False)
+            if is_special != self.special:
+                msg = "Use the lower alchemy beds!" if is_special else "Plant regular crops in the upper plots!"
+                return False, msg
             player.inventory[seed] -= 1
             self.seed = seed
             self.state = "planted"

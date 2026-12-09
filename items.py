@@ -44,8 +44,9 @@ ITEMS = {
     "Gatherer's Plate": Item("Gatherer's Plate", "armor", 9,0,"+9 defense. Made from everything you gathered."),
     "Sunberry Seed": Item("Sunberry Seed", "seed", 0,10, "Plant in lower farm beds. Sweet but bland."),
     "Lemon Seed": Item("Lemon Seed", "seed", 0,12, "Plant in lower farm beds. Sour (teto no like)"),
-    "Peper Seed": Item("Pepper Seed", "seed", 0,14, "Plant in lower farm beds. Spicy..."),
+    "Pepper Seed": Item("Pepper Seed", "seed", 0,14, "Plant in lower farm beds. Spicy..."),
     "Nightcap Spore": Item("Nightcap Spore", "seed", 0,16, "Grows in lower beds. Will die if raw"),
+    "Bitter Seed": Item("Bitter Seed", "seed", 0, 18, "Grows in lower beds. Inedible raw."),
     "Sunberry": Item("Sunberry", "crop", 3,18, "Sweet and juicy but bland. Safe to eat raw."),
     "Sour Lemon": Item("Sour Lemon", "crop", 2,22,"Sharp citrus and sour. Safe to eat raw."),
     "Ember Pepper": Item("Ember Pepper", "crop", 2,26, "HOT HOT! Can be eaten raw in a pinch"),
@@ -58,7 +59,7 @@ TOOL_TYPE = {
     "Wooden Hoe": "hoe",
     "Wooden Pickaxe": "pickaxe",
 }
-INGREDIENT_M = {
+INGREDIENT_META = {
     "Radish": {"flavor": "spicy", "color": (220,80,110), "edible_raw": True, "raw_h": 2, "potency": 4},
     "Carrot": {"flavor": "sweet", "color": (240,140,40), "edible_raw": True, "raw_h": 3, "potency": 5},
     "Pumpkin": {"flavor": "sweet", "color": (240,140,40), "edible_raw": False,  "raw_h": 0, "potency": 8},
@@ -98,8 +99,8 @@ def use_item(player, name):
         s.heal(restored)
         player.inventory[name] -= 1
         verb = HEAL_VERB.get(name, "eat")
-        if name in INGREDIENT_M:
-            meta = INGREDIENT_M[name]
+        if name in INGREDIENT_META:
+            meta = INGREDIENT_META[name]
             if not meta["edible_raw"]:
                 return False, "Inedile raw! Slice or cook it first.", 0
             if s.hp >= s.max_hp:

@@ -195,3 +195,131 @@ class CuttingBoardScene:
                     Audio("select")
                 elif ev.key == pygame.K_RETURN:
                     self.start_cut()
+            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                p = mtcanvas(ev.pos, sz)
+                if self.go_btn.collidepoint(p):
+                    self.start_cut()
+                elif self.clr_btn.collidepoint(p) and self.batch:
+                    self.batch.clear()
+                    Audio.play("select")
+                else:
+                    for i, name in enumerate(names[:8]):
+                        if pygame.Rect(16,44+i*20, 220, 18).collidepoint(p):
+                            self.cur = i
+                            self.add(name)
+                            break
+            elif self.phase == "cut":
+                if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                    self.pm = mtcanvas(ev.pos,sz)
+                    self.trail.append([self.pm, 0.14])
+                elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
+                    self.pm = None
+                elif ev.type == pygame.MOUSEMOTION and pygame.mouse.get_pressed()[0]:
+                    cur = mtcanvas(ev.pos, sz)
+                    self.trail.append([cur, 0.14])
+                    if self.pm is not None and (cur - self.pm). length()>1.5:
+                        self.cut_seg(self.pm, cur)
+                    self.pm = cur
+    def cut_seq(self,a,b):
+        vec = b -a
+        for it in self.items:
+            if not it.cut and seg_hit(a,b,it.pos,it.r):
+                it.cut = True
+                self.halves.extend(split(it.spr, it.pos, vec))
+                if it.haz:
+                    self.bad += 1
+                    Audio.play("deny")
+                else:
+                    self.good += 1
+                    Audio.play("hit")
+    def update(self, dt):
+        if self.phase != "cut":
+            return
+        for pt in self.trail:
+            pt[1] -= dt
+        self.trail = [pt for pt in self.trail if pt[1]> 0]
+        rest = []
+        for row in self.pend:
+            row[0] -= dt
+            if row[0] <= 0:
+                _, name, x, haz = row
+                if haz:
+                    self.teles.append([0.5, name, x])
+                else:
+                    self.items.append(FlyItem(name,x,False))
+            else:
+                rest.append(row)
+        self.pend = rest
+        trest = []
+        for t in self.telse:
+            t[0] -= dt
+            if t[0] <= 0:
+                self.items.append(FlyItem(t[1], t[2], True))
+            else:
+                trest.append(t)
+        self.teles = trest
+        for it in self.items:
+            it.upd(dt)
+        self.items = [i for i in self.items if not i.cut and not i.off()]
+        if not self.pend and not self.teles and not self.items and not self.halves:
+            self.toast_msg = "Sliced " + str(self.good) + " (Hazards: " + str(self.bad) +")"
+            self.done = True
+    def draw(self,surf):
+        surf.fill((34,24,20))
+        board = pygame.Rect(10,10,W-20,H-20)
+        pygame.draw.rect(surf, (145,98,60), board)
+        pygame.draw.rect(surf, (95,60,34), board, 3)
+        if self.phase == "select":
+            self.draw_sel(surf)
+        elif self.phase == "cut":
+            self.draw_cut(surf)
+    def draw_sel(self,surf):
+        ov = pygame.Surface((W-20, H-20), pygame.SRCALPHA)
+        ov.fill((15,12,22,185))
+        surf.blit(ov, (10,10))
+        surf.blit(self.ft.render("Cutting Board - Pick 1 - 4 Items", False, DIALOGUE_NC), (18,18))
+        names = self.owned()
+        if not names:
+            surf.blit(self.ft.render("No sliceable crops or items in bag!", False, TXT_COLOR), (18,52))
+        for i, name in enumerate(names[:8]):
+            sel = i == self.cur
+            avail = self.player.inventory[name] - self.batch.count(name)
+            col = DIALOGUE_NC if sel else (TXT_COLOR if avail > 0 else (120,120,130))
+            flav = INGREDIENT_META[name]["flavor"].upper()
+            txt = ("> " if sel else " ") + name + " [" + flav + "] x" + str(avail)
+            surf.blit(self.ft.render(txt, False, col), (18, 46 + i * 20)) 
+        tray = pygame.Rect(256,44,206,150)
+        pygame.draw.rect(surf, (25,20,35), tray)
+        pygame.draw.rect(surf, DIALOGUE_BORDER, tray,1)
+        surf.blit(self.ft.render("Batch (" + str(len(self.batch)) + "/" + str(MAX_BATCH) + "):", False, DIALOGUE_NC), (tray.x +8, tray.y + 8))
+        for j, name in enumerate(self.batch):
+            surf.blit(self.ft.render(str(j+1)+ ". "+name, False, TXT_COLOR), (tray.x+8, tray.y+28+j*16))
+        for r, lbl, act in ((self.clr_btn, "Clear", bool(self.batch)), (self.go_btn, "Start [Enter]", bool(self.batch))):
+            col = DIALOGUE_NC if act else (100,100,115)
+            pygame.draw.rect(surf, (20,18,30),r)
+            pygame.draw.rect(surf, col, r, 1)
+            img = self.ft.render(lbl, False, col)
+            surf.blit(img, img.get_rect(center=r.center))
+        hint = self.ft.render("W/S pick    E/Click add    Backspace undo    Q exit", False, (180,180,200))
+        surf.blit(hint, (18, H-28))
+    def draw_cut(self, surf):
+        for t, _, x in self.teles:
+            if int(t*16) % 2 == 0:
+                warn = pygame.Rect(int(x) - 10, H -28, 20,16)
+                pygame.draw.rect(surf, (220,50,50), warn)
+                pygame.draw.rect(surf, (255,220,220), warn,1)
+                mk = self.ft.render("!", False, (255,255,255))
+                surf.blit(mk, mk.get_rect(center=warn.center))
+        for it in self.items:
+            it.draw(surf)
+        for h in self.halves:
+            h.draw(surf)
+        for i in range(1, len(self.trail)):
+            p1, _ = self.trail[i-1]
+            p2, life = self.trail[i]
+            ratio = min(1.0, life/0.14)
+            a,b = (int(p1.x), int(p1.y)), (int(p2.x), int(p2.y))
+            pygame.draw.line(surf, (120,210,255), a,b,max(1,int(5*ratio)))
+            pygame.draw.line(surf, (255,255,255), a,b, max(1, int(2*ratio)))
+        hud = self.ft.render("Hold Left Mouse & Swipe!    Sliced: " + str(self.good), False, TXT_COLOR)
+        surf.blit(hud, (16,14))

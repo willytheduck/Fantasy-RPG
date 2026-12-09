@@ -21,12 +21,12 @@ from nodes import ResourceNode
 from plot import Plot, make_farm_plots, clock_txt
 from items import ownd_of_kind
 from peak.game import PeakGame
-from cutting import CuttingBoardS
+from cutting import CuttingBoardScene
 
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
-pygame.display.set_captionf(GAME_TITLE)
+pygame.display.set_caption(GAME_TITLE)
 canvas = pygame.Surface((W, H))
 clock = pygame.time.Clock()
 ft = pygame.font.Font(None, 16)
@@ -40,7 +40,7 @@ active_shop = shop
 seed_sel = None
 inv_menu = InventoryMenu(ft)
 craft_menu = CraftMenu(ft)
-cutting_board = CuttingBoardS(ft)
+cutting_board = CuttingBoardScene(ft)
 ending = EndingScreen(ft)
 title = TitleScreen(ft)
 camera = pygame.Vector2(0, 0)
