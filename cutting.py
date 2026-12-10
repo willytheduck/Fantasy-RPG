@@ -3,8 +3,8 @@ import random
 import pygame
 from settings import *
 from items import INGREDIENT_META
-from audio import Audio
-from utils import load_image
+from audio import audio
+from utils import load_image, shake
 
 HAZARDS = {
     "Bitter Rind": (95, 70, 50),
@@ -28,6 +28,12 @@ def seg_hit(a, b, c, r):
     t = max(0.0, min(1.0, (c - a).dot(ab) / lsq))
     return (c - (a + ab * t)).length() <= r
 
+def ease_back(t):
+    t = max(0.0, min(1.0,t))
+    c1 = 1.70158
+    c3 = c1 + 1.0
+    return 1.0 + c3 * pow(t-1.0,3) + c1 *pow(t-1.0,2)
+
 
 def fb_sprite(name, haz=False):
     s = pygame.Surface((24, 24), pygame.SRCALPHA)
@@ -42,6 +48,48 @@ def fb_sprite(name, haz=False):
         pygame.draw.circle(s, (255, 255, 255), (9, 9), 2)
         pygame.draw.rect(s, (70, 160, 70), (10, 1, 4, 4))
     return s
+class Drop:
+    def __init__(self,pos,vel,col,r,life=0.55,grav=220.0):
+        self.pos = pygame.Vector2(pos)
+        self.vel = pygame.Vector2(vel)
+        self.col = col
+        self.r = r
+        self.life = life
+        self.max_life = life
+        self.grav = grav
+    def upd(self,dt):
+        self.life -= dt
+        self.vel.y += self.grav * dt
+        self.pos += self.vel*dt
+    def draw(self,surf):
+        r = max(1, int(self.r*(self.life/self.max_life)))
+        pygame.draw.circle(surf, self.col, (int(self.pos.x), int(self.pos.y)), r)
+class Pop:
+    def __init__(self,txt,x,y,col,dur=0.75):
+        self.txt = txt
+        self.pos = pygame.Vector2(x,y)
+        self.col = col
+        self.t = 0.0
+        self.dur = dur
+    def upd(self,dt):
+        self.t += dt
+        self.pos.y -= 20 *dt
+    def dead(self):
+        return self.t >= self.dur
+    def draw(self,surf,ft):
+        p = min(1.0,self.t/0.22)
+        eb = ease_back(p)
+        sx = 1.35 + (1.0 - 1.35) * eb
+        sy = 0.65 + (1.0 - 0.65) * eb
+        img = ft.render(self.txt, False, self.col)
+        sh = ft.render(self.txt, False, (0,0,0))
+        w = max(1, int(img.get_width() * sx))
+        h = max(1,int(img.get_height()*sy))
+        s_img = pygame.transform.scale(img, (w,h))
+        s_sh = pygame.transform.scale(sh, (w,h))
+        r = s_img.get_rect(center=(int(self.pos.x), int(self.pos.y)))
+        surf.blit(s_sh, r.move(1,1))
+        surf.blit(s_img, r)
 
 
 class FlyItem:
@@ -125,6 +173,18 @@ class CuttingBoardScene:
         self.pm = None
         self.good = 0
         self.bad = 0
+        self.splat = pygame.Surface((W,H),pygame.SRCALPHA)
+        self.drops =[]
+        self.drips = []
+        self.pops= []
+        self.hitstop = 0.0
+        self.kick = pygame.Vector2(0,0)
+        self.sw_hits = 0
+        self.sw_t = 0.0
+        self.qscore = 60
+        self.w_cd = 0.0
+        self.hover =None
+        self.btn_t = 0.0
         self.go_btn = pygame.Rect(W-126, H-34, 110,22)
         self.clr_btn = pygame.Rect(W-210, H-34, 76,22)
     def open(self,player):
@@ -135,64 +195,119 @@ class CuttingBoardScene:
         self.cur = 0
         self.batch = []
         self.pend = []
-        self.telse = []
+        self.teles = []
         self.items = []
         self.halves = []
         self.trail = []
         self.pm = None
         self.good = 0
         self.bad = 0
+        self.splat.fill((0,0,0,0))
+        self.drops = []
+        self.drips = []
+        self.pops = []
+        self.hitstop = 0.0
+        self.kick = pygame.Vector2(0,0)
+        self.sw_hits = 0
+        self.sw_t = 0.0
+        self.qscore = 60
+        self.w_cd = 0.0
+        self.hover = None
+        self.btn_t = 0.0
     def owned(self):
         return [n for n in INGREDIENT_META if self.player.inventory.get(n,0)>0]
     def add(self,name):
         if len(self.batch)>= MAX_BATCH:
-            Audio.play("deny")
+            audio.play("deny")
             return
         if self.player.inventory.get(name, 0) - self.batch.count(name)<=0:
-            Audio.play("deny")
+            audio.play("deny")
             return
-        self.bath.append(name)
-        Audio.play("select")
+        self.batch.append(name)
+        audio.play("select")
+    def q_tier(self):
+        if self.qscore >= 80:
+            return 3, "Pure Nectar", (255,215,90)
+        if self.qscore >= 45:
+            return 2, "Clean", (120,220,160)
+        return 1, "Sloppy", (190,140,110)
+    def spawn_splat(self,pos,col,haz=False):
+        n = 16 if haz else random.randint(18,25)
+        for _ in range(n):
+            ang = random.uniform(0, math.tau)
+            spd = random.uniform(45,165)
+            vel = pygame.Vector2(math.cos(ang)*spd, math.sin(ang)*spd -40)
+            self.drops.append(Drop(pos,vel,col,random.randint(2,4), random.uniform(0.35,0.65)))
+            #paint
+        for _ in range(7):
+            sx = int(pos.x + random.uniform(-18,18))
+            sy = int(pos.y + random.uniform(-16,16))
+            if 14 <= sx <= W - 14 and 14 <= sy <= H - 14:
+                pygame.draw.circle(self.splat, (*col, 160),(sx,sy), random.randint(2,5))
+                if random.random() < 0.45:
+                    self.drips.append([float(sx), float(sy), min(H-14, sy +random.randint(10,28)),random.uniform(12,24),col])
 
     def start_cut(self):
         if not self.batch:
-            Audio.play("deny")
+            audio.play("deny")
             return
         for name in self.batch:
             self.player.inventory[name] -= 1
         self.phase = "cut"
         self.pend = []
-        self.telse = []
+        self.teles = []
+        self.items = []
+        self.halves = []
         self.trail = []
+        self.drops = []
+        self.drips = []
+        self.pops = []
+        self.splat.fill((0,0,0,0))
         self.pm = None
         self.good = 0
         self.bad = 0
+        self.hitstop = 0.0
+        self.kick = pygame.Vector2(0,0)
+        self.sw_hits = 0
+        self.sw_t = 0.0
+        self.qscore =60
         t = 0.25
         for name in self.batch:
             self.pend.append([t,name,random.uniform(80, W-80), False])
             t += random.uniform(0.35, 0.55)
-        for _ in range(random.choise((1,2))):
+        for _ in range(random.choice((1,2))):
             hx = random.uniform(90,W-90)
             ht = random.uniform(0.5, max(0.7,t-0.2))
-            self.pend.append([ht, random.choise(list(HAZARDS.keys())), hx, True])
-        Audio.play("confirm")
+            self.pend.append([ht, random.choice(list(HAZARDS.keys())), hx, True])
+        audio.play("confirm")
     def handle_event(self, ev, sz):
         if self.phase == "select":
             names = self.owned()
-            if ev.type == pygame.KEYDOWN:
+            if ev.type == pygame.MOUSEMOTION:
+                p=mtcanvas(ev.pos,sz)
+                old = self.hover
+                if self.go_btn.collidepoint(p):
+                    self.hover = "go"
+                elif self.clr_btn.collidepoint(p):
+                    self.hover = "clr"
+                else:
+                    self.hover = None
+                if self.hover != old:
+                    self.btn_t = 0.0
+            elif ev.type == pygame.KEYDOWN:
                 if ev.key in (pygame.K_q, pygame.K_ESCAPE):
                     self.done = True
                 elif ev.key in (pygame.K_w, pygame.K_UP) and names:
                     self.cur = (self.cur - 1) % len(names)
-                    Audio.play("select")
+                    audio.play("select")
                 elif ev.key in (pygame.K_s, pygame.K_DOWN) and names:
                     self.cur = (self.cur + 1) % len(names)
-                    Audio.play("select")
+                    audio.play("select")
                 elif ev.key == pygame.K_e and names:
                     self.add(names[self.cur])
                 elif ev.key == pygame.K_BACKSPACE and self.batch:
                     self.batch.pop()
-                    Audio("select")
+                    audio.play("select")
                 elif ev.key == pygame.K_RETURN:
                     self.start_cut()
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
@@ -201,26 +316,35 @@ class CuttingBoardScene:
                     self.start_cut()
                 elif self.clr_btn.collidepoint(p) and self.batch:
                     self.batch.clear()
-                    Audio.play("select")
+                    audio.play("select")
                 else:
                     for i, name in enumerate(names[:8]):
                         if pygame.Rect(16,44+i*20, 220, 18).collidepoint(p):
                             self.cur = i
                             self.add(name)
                             break
-            elif self.phase == "cut":
-                if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
-                    self.pm = mtcanvas(ev.pos,sz)
-                    self.trail.append([self.pm, 0.14])
-                elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
-                    self.pm = None
-                elif ev.type == pygame.MOUSEMOTION and pygame.mouse.get_pressed()[0]:
-                    cur = mtcanvas(ev.pos, sz)
-                    self.trail.append([cur, 0.14])
-                    if self.pm is not None and (cur - self.pm). length()>1.5:
+        elif self.phase == "cut":
+            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                self.pm = mtcanvas(ev.pos,sz)
+                self.trail.append([self.pm, 0.14])
+                self.sw_hits = 0
+                self.sw_t = 0.0
+            elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
+                self.pm = None
+                self.sw_hits = 0
+                self.sw_t = 0.0
+            elif ev.type == pygame.MOUSEMOTION and pygame.mouse.get_pressed()[0]:
+                cur = mtcanvas(ev.pos, sz)
+                self.trail.append([cur, 0.14])
+                if self.pm is not None:
+                    dist = (cur - self.pm).length()
+                    if dist > 12 and self.w_cd <= 0:
+                        audio.play("whoosh")
+                        self.w_cd = 0.12
+                    if dist > 1.5:
                         self.cut_seg(self.pm, cur)
-                    self.pm = cur
-    def cut_seq(self,a,b):
+                self.pm = cur
+    def cut_seg(self,a,b):
         vec = b -a
         for it in self.items:
             if not it.cut and seg_hit(a,b,it.pos,it.r):
@@ -228,16 +352,72 @@ class CuttingBoardScene:
                 self.halves.extend(split(it.spr, it.pos, vec))
                 if it.haz:
                     self.bad += 1
-                    Audio.play("deny")
+                    self.sw_hits = 0
+                    self.qscore = max(0,self.qscore-25)
+                    self.hitstop = 0.06
+                    self.kick = (vec.normalize() if vec.length_squared()>0 else pygame.Vector2(1,0)) *5
+                    shake.start(5,0.25)
+                    self.spawn_splat(it.pos, (165,65,200), True)
+                    self.pops.append(Pop("-25% TOXIC!", it.pos.x, it.pos.y - 8, (255,85,85)))
+                    audio.play("hazard")
                 else:
                     self.good += 1
-                    Audio.play("hit")
+                    self.sw_hits += 1
+                    self.sw_t = 0.16
+                    col = INGREDIENT_META[it.name]["color"]
+                    self.spawn_splat(it.pos,col,False)
+                    #apex precision bonus
+                    pts = 12+(8 if abs(it.vel.y)<90 else 0)
+                    self.qscore = min(100, self.qscore + pts)
+                    audio.play("squelch")
+                    if self.sw_hits >= 2:
+                        self.qscore = min(100, self.qscore+10)
+                        self.hitstop = 0.05
+                        self.kick = (vec.normalize() if vec.length_squared()>0 else pygame.Vector2(1,0))*4
+                        shake.start(3,0.16)
+                        lbl = str(self.sw_hits) + "x " + ("JUICY CRIT! (nice)" if self.sw_hits >= 3 else "SLICE!")
+                        self.pops.append(Pop(lbl, it.pos.x, it.pos.y - 12, (255,220,90)))
+                        for _ in range(10):
+                            ang = random.uniform(0, math.tau)
+                            self.drops.append(Drop(it.pos,pygame.Vector2(math.cos(ang), math.sin(ang))*130, (255,235,130), 2, 0.3, 0.0))
+                            c_sfx = "combo3" if self.sw_hits >= 4 else ("combo2" if self.sw_hits == 3 else "combo1")
+                        audio.play(c_sfx)
     def update(self, dt):
+        if self.phase == "select":
+            self.btn_t = min (1.0, self.btn_t + dt *5)
+            return
         if self.phase != "cut":
             return
+        if self.w_cd > 0:
+            self.w_cd -= dt
+        if self.sw_t > 0:
+            self.sw_t -= dt
+            if self.sw_t <= 0:
+                self.sw_hits = 0
+        self.kick *= max(0.0, 1.0 - 14 *dt)
         for pt in self.trail:
             pt[1] -= dt
         self.trail = [pt for pt in self.trail if pt[1]> 0]
+        #for freezing flyin items & particles for a few frame
+        if self.hitstop >0:
+            self.hitstop -= dt
+            return
+        #drips slowly slide down the splater surface
+        ndrips = []
+        for d in self.drips:
+            x,y,max_y, spd,col = d
+            ny = y + spd*dt
+            pygame.draw.line(self.splat, (*col, 150), (int(x), int(y)), (int(x), int(ny)),2)
+            if ny < max_y:
+                d[1] = ny
+                ndrips.append(d)
+        self.drips = ndrips
+        for dr in self.drops:
+            dr.upd(dt)
+        self.drops = [dr for dr in self.drops if dr.life > 0]
+        for p in self.pops:
+            p.upd(dt)
+        self.pops = [p for p in self.pops if not p.dead()]
         rest = []
         for row in self.pend:
             row[0] -= dt
@@ -251,27 +431,40 @@ class CuttingBoardScene:
                 rest.append(row)
         self.pend = rest
         trest = []
-        for t in self.telse:
+        for t in self.teles:
             t[0] -= dt
             if t[0] <= 0:
                 self.items.append(FlyItem(t[1], t[2], True))
             else:
                 trest.append(t)
         self.teles = trest
+        
+        kept = []
         for it in self.items:
             it.upd(dt)
-        self.items = [i for i in self.items if not i.cut and not i.off()]
-        if not self.pend and not self.teles and not self.items and not self.halves:
-            self.toast_msg = "Sliced " + str(self.good) + " (Hazards: " + str(self.bad) +")"
+            if it.off() and not it.cut and not it.haz:
+                self.qscore = max(0, self.qscore - 15)
+                self.pops.append(Pop("MISSED! (rip)", it.pos.x, H - 24, (220,120,120)))
+            elif not it.cut and not it.off():
+                kept.append(it)
+        self.items = kept
+        for h in self.halves:
+            h.upd(dt)
+        self.halves = [h for h in self.halves if not h.off()]
+        if not self.pend and not self.teles and not self.items and not self.halves and not self.pops:
+            _, tname, _ = self.q_tier()
+            self.toast_msg = "Sliced " + str(self.good) + "(" + tname + ")"
             self.done = True
     def draw(self,surf):
         surf.fill((34,24,20))
-        board = pygame.Rect(10,10,W-20,H-20)
+        ox,oy = int(self.kick.x), int(self.kick.y)
+        board = pygame.Rect(10+ox,10+oy,W-20,H-20)
         pygame.draw.rect(surf, (145,98,60), board)
         pygame.draw.rect(surf, (95,60,34), board, 3)
         if self.phase == "select":
             self.draw_sel(surf)
         elif self.phase == "cut":
+            surf.blit(self.splat, (ox,oy))
             self.draw_cut(surf)
     def draw_sel(self,surf):
         ov = pygame.Surface((W-20, H-20), pygame.SRCALPHA)
@@ -294,12 +487,13 @@ class CuttingBoardScene:
         surf.blit(self.ft.render("Batch (" + str(len(self.batch)) + "/" + str(MAX_BATCH) + "):", False, DIALOGUE_NC), (tray.x +8, tray.y + 8))
         for j, name in enumerate(self.batch):
             surf.blit(self.ft.render(str(j+1)+ ". "+name, False, TXT_COLOR), (tray.x+8, tray.y+28+j*16))
-        for r, lbl, act in ((self.clr_btn, "Clear", bool(self.batch)), (self.go_btn, "Start [Enter]", bool(self.batch))):
+        for key, r, lbl, act in (("clr", self.clr_btn, "Clear", bool(self.batch)), ("go",self.go_btn, "Start [Enter]", bool(self.batch))):
             col = DIALOGUE_NC if act else (100,100,115)
-            pygame.draw.rect(surf, (20,18,30),r)
-            pygame.draw.rect(surf, col, r, 1)
+            dr = r.inflate(4,2) if (act and self.hover == key and ease_back(self.btn_t)>0.5) else r
+            pygame.draw.rect(surf, (20,18,30),dr)
+            pygame.draw.rect(surf, col, dr, 1)
             img = self.ft.render(lbl, False, col)
-            surf.blit(img, img.get_rect(center=r.center))
+            surf.blit(img, img.get_rect(center=dr.center))
         hint = self.ft.render("W/S pick    E/Click add    Backspace undo    Q exit", False, (180,180,200))
         surf.blit(hint, (18, H-28))
     def draw_cut(self, surf):
@@ -314,6 +508,8 @@ class CuttingBoardScene:
             it.draw(surf)
         for h in self.halves:
             h.draw(surf)
+        for dr in self.drops:
+            dr.draw(surf)        
         for i in range(1, len(self.trail)):
             p1, _ = self.trail[i-1]
             p2, life = self.trail[i]
@@ -321,5 +517,17 @@ class CuttingBoardScene:
             a,b = (int(p1.x), int(p1.y)), (int(p2.x), int(p2.y))
             pygame.draw.line(surf, (120,210,255), a,b,max(1,int(5*ratio)))
             pygame.draw.line(surf, (255,255,255), a,b, max(1, int(2*ratio)))
-        hud = self.ft.render("Hold Left Mouse & Swipe!    Sliced: " + str(self.good), False, TXT_COLOR)
+        for p in self.pops:
+            p.draw(surf, self.ft)
+        hud = self.ft.render("Swipe to Slice!    Sliced: " + str(self.good), False, TXT_COLOR)
         surf.blit(hud, (16,14))
+        #Juice meter
+        _, tname, tcol = self.q_tier()
+        bar = pygame.Rect(W-126,16,110,8)
+        pygame.draw.rect(surf, (25,20,30), bar)
+        fill = int(bar.w*self.qscore/100)
+        if fill > 0:
+            pygame.draw.rect(surf, tcol, (bar.x, bar.y, fill, bar.h))
+        pygame.draw.rect(surf, DIALOGUE_BORDER, bar, 1)
+        qlbl = self.ft.render(tname + "(" +str(self.qscore)+"%)", False, tcol)
+        surf.blit(qlbl, (bar.right - qlbl.get_width(), 27))
