@@ -187,6 +187,14 @@ class CuttingBoardScene:
         self.btn_t = 0.0
         self.go_btn = pygame.Rect(W-126, H-34, 110,22)
         self.clr_btn = pygame.Rect(W-210, H-34, 76,22)
+        self.sliced_names = []
+        self.fill = 0.0
+        self.corked = False
+        self.cork_y = 20.0
+        self.cork_t = 0.0
+        self.bubs = []
+        self.brew = None
+        self.ok_btn = pygame.Rect(W//2 - 48, H - 36, 96,22)
     def open(self,player):
         self.player = player
         self.phase = "select"
@@ -214,6 +222,14 @@ class CuttingBoardScene:
         self.w_cd = 0.0
         self.hover = None
         self.btn_t = 0.0
+        self.sliced_names = []
+        self.fill = 0.0
+        self.corked = False
+        self.cork_y = 20.0
+        self.cork_t = 0.0
+        self.bubs = []
+        self.brew = None
+        self.ok_btn = pygame.Rect(W//2 - 48, H - 36, 96,22)
     def owned(self):
         return [n for n in INGREDIENT_META if self.player.inventory.get(n,0)>0]
     def add(self,name):
@@ -271,6 +287,14 @@ class CuttingBoardScene:
         self.sw_hits = 0
         self.sw_t = 0.0
         self.qscore =60
+        self.sliced_names = []
+        self.fill = 0.0
+        self.corked = False
+        self.cork_y = 20.0
+        self.cork_t = 0.0
+        self.bubs = []
+        self.brew = None
+        self.ok_btn = pygame.Rect(W//2 - 48, H - 36, 96,22)
         t = 0.25
         for name in self.batch:
             self.pend.append([t,name,random.uniform(80, W-80), False])
@@ -344,6 +368,13 @@ class CuttingBoardScene:
                     if dist > 1.5:
                         self.cut_seg(self.pm, cur)
                 self.pm = cur
+        elif self.phase == "bottle":
+            if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_e, pygame.K_RETURN, pygame.K_SPACE):
+                self.cork_it()
+            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                p = mtcanvas(ev.pos, sz)
+                if self.corked or self.ok_btn.collidepoint(p) or self.fill >= 0.95:
+                    self.cork_it()
     def cut_seg(self,a,b):
         vec = b -a
         for it in self.items:
@@ -362,6 +393,7 @@ class CuttingBoardScene:
                     audio.play("hazard")
                 else:
                     self.good += 1
+                    self.sliced_names.append(it.name) 
                     self.sw_hits += 1
                     self.sw_t = 0.16
                     col = INGREDIENT_META[it.name]["color"]
@@ -383,6 +415,9 @@ class CuttingBoardScene:
                             c_sfx = "combo3" if self.sw_hits >= 4 else ("combo2" if self.sw_hits == 3 else "combo1")
                         audio.play(c_sfx)
     def update(self, dt):
+        if self.phase == "bottle":
+            self.upd_bottle(dt)
+            return
         if self.phase == "select":
             self.btn_t = min (1.0, self.btn_t + dt *5)
             return
@@ -452,9 +487,11 @@ class CuttingBoardScene:
             h.upd(dt)
         self.halves = [h for h in self.halves if not h.off()]
         if not self.pend and not self.teles and not self.items and not self.halves and not self.pops:
-            _, tname, _ = self.q_tier()
-            self.toast_msg = "Sliced " + str(self.good) + "(" + tname + ")"
-            self.done = True
+            if not self.sliced_names:
+                self.toast_msg = "Nothing sliced! No potion made."
+                self.done = True
+            else:
+                self.start_bottle()
     def draw(self,surf):
         surf.fill((34,24,20))
         ox,oy = int(self.kick.x), int(self.kick.y)
@@ -466,6 +503,9 @@ class CuttingBoardScene:
         elif self.phase == "cut":
             surf.blit(self.splat, (ox,oy))
             self.draw_cut(surf)
+        elif self.phase == "bottle":
+            surf.blit(self.splat, (0,0))
+            self.draw_bottle(surf)
     def draw_sel(self,surf):
         ov = pygame.Surface((W-20, H-20), pygame.SRCALPHA)
         ov.fill((15,12,22,185))
@@ -531,3 +571,118 @@ class CuttingBoardScene:
         pygame.draw.rect(surf, DIALOGUE_BORDER, bar, 1)
         qlbl = self.ft.render(tname + "(" +str(self.qscore)+"%)", False, tcol)
         surf.blit(qlbl, (bar.right - qlbl.get_width(), 27))
+    def make_brew(self):
+        flav_pts = {"sweet": 0, "sour": 0, "spicy": 0}
+        cols = []
+        for name in self.sliced_names:
+            m = INGREDIENT_META[name]
+            flav_pts[m["flavor"]] += m["potency"]
+            cols.append(m["color"])
+        n = len(cols)
+        col = [sum(c[i] for c in cols)//n for i in range(3)]
+        tier, tname, _ = self.q_tier()
+        mult = 1.0 if tier == 1 else (1.4 if tier ==2 else 1.75)
+        if self.bad > 0:
+            mult *= max(0.5, 1.0 - 0.15*self.bad)
+        heal = int(flav_pts["sweet"]*1.5*mult) if flav_pts["sweet"]>0 else 0
+        def_shred = max(1,int((flav_pts["sour"]//4)*mult)) if flav_pts["sour"]>0 else 0
+        atk = max(1,int((flav_pts["spicy"]//4)*mult)) if flav_pts["spicy"] > 0 else 0
+        if tier == 3:
+            if heal > 0:
+                heal += 4
+            if atk > 0:
+                atk += 1
+            if def_shred > 0:
+                def_shred += 1
+        flavs = [f for f in ("sweet", "sour", "spicy") if flav_pts[f]>0]
+        ftag = "-".join(f.title() for f in flavs)
+        prefix = "Bitter " if self.bad > 0 else ""
+        return {
+            "name": prefix + tname + " " + ftag + " Brew",
+            "flavors": flavs,
+            "tier": tier,
+            "heal": heal,
+            "atk": atk,
+            "def_shred": def_shred,
+            "color": col,
+            "count": 1,
+        }
+    def start_bottle(self):
+        self.phase = "bottle"
+        self.brew = self.make_brew()
+        self.fill = 0.0
+        self.corked = False
+        self.cork_y = 26.0
+        self.cork_t = 0.0
+        self.bubs = []
+    def cork_it(self):
+        if self.corked:
+            self.player.add_potion(self.brew)
+            self.toast_msg = "Brewed: " + self.brew["name"] + "!"
+            self.done = True
+            return
+        if self.fill >= 0.95:
+            self.corked = True
+            self.cork_t = 0.0
+            audio.play("cork")
+            if self.brew["tier"] == 3:
+                audio.play("combo3")
+    def upd_bottle(self,dt):
+        if not self.corked:
+            self.fill =min(1.0, self.fill+0.75*dt)
+            if random.random() < 0.35 and self.fill > 0.1:
+                self.bubs.append([W//2 + random.uniform(-16,16), 178 - 64 * self.fill*random.random(), random.uniform(18,34), random.randint(2,3)])
+        else:
+            self.cork_t = min(1.0, self.cork_t + dt *4)
+            self.cork_y
+        nb = []
+        for b in self.bubs:
+            b[1] -= b[2] * dt
+            if b[1] > 180 - 66 * self.fill:
+                nb.append(b)
+        self.bubs = nb
+    def draw_bottle(self, surf):
+        ov = pygame.Surface((W-20,H-20), pygame.SRCALPHA)
+        ov.fill((12,10,20,175))
+        surf.blit(ov, (10,10))
+        b = self.brew
+        cx = W//2
+        if not self.corked and self.fill < 1.0:
+            pygame.draw.line(surf, b["color"], (cx,36), (cx, 106),4)
+        #flask
+        flask = pygame.Rect(cx - 24,114, 48, 70)
+        neck = pygame.Rect(cx - 10, 100,20,16)
+        pygame.draw.rect(surf, (35,40,58), flask)
+        pygame.draw.rect(surf, (35,40,58), neck)
+        #rise blend liquid
+        lh = int((flask.h - 4) * self.fill)
+        if lh > 0:
+            liq = pygame.Rect(flask.x + 2, flask.bottom - 2 - lh, flask.w - 4, lh)
+            pygame.draw.rect(surf, b["color"], liq)
+        for bx, by, _, br in self.bubs:
+            pygame.draw.circle(surf, (255,255,255), (int(bx), int(by)), br,1)
+        pygame.draw.rect(surf, (210, 225,245), flask, 2)
+        pygame.draw.rect(surf, (210,225,245), neck, 2)
+        #cork ani
+        if self.corked:
+            cork = pygame.Rect(cx - 8, int(self.cork_y), 16,12)
+            pygame.draw.rect(surf, (175,125,75), cork)
+            pygame.draw.rect(surf, (110,75, 40), cork, 1)
+        stars = "*" * b["tier"]
+        ttl = self.ft.render(stars + " " + b["name"] + " " + stars, False, DIALOGUE_NC)
+        surf.blit(ttl, ttl.get_rect(center=(cx, 24)))
+        parts = []
+        if b["heal"]>0:
+            parts.append("Heal +" + str(b["heal"]))
+        if b["atk"] > 0:
+            parts.append("ATK +" + str(b["atk"]))
+        if b["def_shred"]>0:
+            parts.append("Enemy DEF -" + str(b["def_shred"]))
+        st = self.ft.render("   ".join(parts), False, TXT_COLOR)
+        surf.blit(st, st.get_rect(center=(cx, 204)))
+        lbl = "Bottle It! [E]" if self.corked else ("Cork It! [E]" if self.fill >= 0.95 else "Filling...")
+        col = DIALOGUE_NC if (self.corked or self.fill >= 0.95) else (120,120,140)
+        pygame.draw.rect(surf, (20,18,30), self.ok_btn)
+        pygame.draw.rect(surf, col, self.ok_btn,1)
+        img = self.ft.render(lbl, False, col)
+        surf.blit(img, img.get_rect(center=self.ok_btn.center))
