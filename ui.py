@@ -307,7 +307,7 @@ class InventoryMenu:
                 b = bs[idx]
                 pygame.draw.circle(surface, b["color"], (box.x + 12, y + 5), 3)
                 surface.blit(self.ft.render(prefix + name, False, color), (box.x + 16, y))
-                cnt = self.ft.render("x" + str(b["bount"]), False, color)
+                cnt = self.ft.render("x" + str(b["count"]), False, color)
             else:
                 tag = (
                 "   [equipped]"
@@ -327,6 +327,7 @@ class InventoryMenu:
             if is_brew:
                 b = bs[self.cursor]
                 desc = "HP+" + str(b["heal"]) + "  ATK+" + str(b["atk"]) + "  DEF-" +str(b["def_shred"]) + "  (" + ("*" * b["tier"]) + ")"
+            else:
                 desc = ITEMS[names[self.cursor]].desc
             surface.blit(self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52))
         if self.message:

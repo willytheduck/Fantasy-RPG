@@ -38,8 +38,8 @@ class CookScene:
             self.pot_t = 0.45
             for _ in range(12):
                 self.steams.append([355 + random.uniform(-16,16), 118, random.uniform(22,42), random.uniform(0.5, 0.9)])
-            else:
-                audio.play("deny")
+        else:
+            audio.play("deny")
     def handle_event(self,ev,sz):
         recs = self.recipes()
         if ev.type == pygame.KEYDOWN:
@@ -52,7 +52,7 @@ class CookScene:
             elif ev.key in (pygame.K_s, pygame.K_DOWN) and recs:
                 self.cur = (self.cur + 1) % len(recs)
                 self.msg = ""
-                audio.plaY("select")
+                audio.play("select")
             elif ev.key in (pygame.K_e, pygame.K_RETURN):
                 self.cook_sel()
         elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
@@ -94,7 +94,7 @@ class CookScene:
             txt = ("> " if sel else " ") + res + " (x" + str(owned) + ")"
             surf.blit(self.ft.render(txt, False, col), (18,48 + i * 20))
         # Cooking pot on the right
-        px, py = 255,138
+        px, py = 355,138
         if self.pot_t > 0:
             py += int(random.uniform(-2,2))
         if self.pot_img:

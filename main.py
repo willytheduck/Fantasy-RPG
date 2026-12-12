@@ -539,15 +539,12 @@ while running:
                         elif isinstance(thing, NPC) and thing.station == "Cutting Board":
                             cutting_board.open(player)
                             state = "cutting_board"
-                        elif isinstance(thing, NPC) and thing.station == "Cooking": 
-                            craft_menu.open("Kitchen")
-                            state = "craft"
-                        elif isinstance(thing,NPC) and thing.station:
-                            craft_menu.open(thing.station)
-                            state="craft"
                         elif isinstance(thing, NPC) and thing.station == "Cooking":
                             cook_scene.open(player)
                             state = "cooking"
+                        elif isinstance(thing,NPC) and thing.station:
+                            craft_menu.open(thing.station)
+                            state="craft"
                         else:
                             talking_to = thing
                             if isinstance(thing, Chest):

@@ -572,7 +572,7 @@ class CuttingBoardScene:
         qlbl = self.ft.render(tname + "(" +str(self.qscore)+"%)", False, tcol)
         surf.blit(qlbl, (bar.right - qlbl.get_width(), 27))
     def make_brew(self):
-        flav_pts = {"sweet": 0, "sour": 0, "spicy": 0}
+        flav_pts = {"sweet": 0, "sour": 0, "spicy": 0, "bitter": 0}
         cols = []
         for name in self.sliced_names:
             m = INGREDIENT_META[name]
@@ -585,8 +585,9 @@ class CuttingBoardScene:
         if self.bad > 0:
             mult *= max(0.5, 1.0 - 0.15*self.bad)
         heal = int(flav_pts["sweet"]*1.5*mult) if flav_pts["sweet"]>0 else 0
+        bit = flav_pts["bitter"]//2
         def_shred = min(6, max(1, int((flav_pts["sour"]//7)*mult))) if flav_pts["sour"] > 0 else 0
-        atk = min(8, max(1, int(flav_pts["spicy"]//7) * mult)) if flav_pts["spicy"] >0 else 0
+        atk = min(8, max(1, int(((flav_pts["spicy"]+bit)//7) * mult))) if (flav_pts["spicy"] +bit)>0 else 0
         if tier == 3:
             if heal > 0:
                 heal += 4
@@ -634,7 +635,7 @@ class CuttingBoardScene:
                 self.bubs.append([W//2 + random.uniform(-16,16), 178 - 64 * self.fill*random.random(), random.uniform(18,34), random.randint(2,3)])
         else:
             self.cork_t = min(1.0, self.cork_t + dt *4)
-            self.cork_y
+            self.cork_y = 26.0 + (98.0 - 26.0) *ease_back(self.cork_t)
         nb = []
         for b in self.bubs:
             b[1] -= b[2] * dt
