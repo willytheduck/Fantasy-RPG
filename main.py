@@ -23,6 +23,7 @@ from items import ownd_of_kind
 from peak.game import PeakGame
 from cutting import CuttingBoardScene
 from cooking import CookScene
+from counter import CounterScene
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
@@ -44,6 +45,7 @@ cutting_board = CuttingBoardScene(ft)
 ending = EndingScreen(ft)
 title = TitleScreen(ft)
 cook_scene = CookScene(ft)
+counter_scene = CounterScene(ft)
 camera = pygame.Vector2(0, 0)
 state = "title"
 talking_to = None
@@ -258,6 +260,15 @@ areas = {
                 (60,200,120),
                 station="Arcade",
                 action="Play",
+            ),
+            NPC(
+                12*TILE_SIZE,
+                11*TILE_SIZE,
+                "Counter", 
+                None,
+                (100,180,220),
+                station="Counter",
+                action = "serve",
             )
         ],
         "plots": [],
@@ -494,6 +505,9 @@ while running:
         if state == "cooking":
             cook_scene.handle_event(event, screen.get_size())
             continue
+        if state == "counter":
+            counter_scene.handle_event(event, screen.get_size())
+            continue
         if event.type == pygame.KEYDOWN:
             if state == "title":
                 result = title.handle_key(event.key)
@@ -545,6 +559,9 @@ while running:
                         elif isinstance(thing,NPC) and thing.station:
                             craft_menu.open(thing.station)
                             state="craft"
+                        elif isinstance(thing, NPC) and thing.station == "Counter":
+                            counter_scene.open(player)
+                            state = "counter"
                         else:
                             talking_to = thing
                             if isinstance(thing, Chest):
@@ -742,6 +759,11 @@ while running:
         if cook_scene.done:
             state = "town"
             do_save()
+    elif state == "counter":
+        counter_scene.update(dt)
+        if counter_scene.done:
+            state = "town"
+            do_save()
     # music
     if state == "title":
         audio.music("title")
@@ -876,6 +898,9 @@ while running:
 
     elif state == "cooking":
         cook_scene.draw(canvas)
+
+    elif state == "counter":
+        counter_scene.draw(canvas)
     # smal message
     if toast_timer > 0 and state != "title":
         img = ft.render(toast_txt, False, DIALOGUE_NC)

@@ -205,10 +205,15 @@ def use_item(player, name):
         s.heal(restored)
         player.inventory[name] -= 1
         verb = HEAL_VERB.get(name, "eat")
+        return (
+                True,
+            "You " + verb + " the " + name + ". Restored " + str(restored) + " HP!",
+            restored,
+        )
     if name in INGREDIENT_META:
         meta = INGREDIENT_META[name]
         if not meta["edible_raw"]:
-            return False, "Inedile raw! Slice or cook it first.", 0
+            return False, "Inedible raw! Slice or cook it first.", 0
         if s.hp >= s.max_hp:
             return False, "You're at full HP.", 0
         restored = min(meta["raw_heal"], s.max_hp - s.hp)
@@ -219,11 +224,6 @@ def use_item(player, name):
             "You ate the raw " + name + ". +" + str(restored) + " HP.",
             restored,
         )
-    return (
-        True,
-        "You " + verb + " the " + name + ". Restored " + str(restored) + " HP!",
-        restored,
-    )
 
     if it.kind in ("weapon", "armor"):
         slot = it.kind
