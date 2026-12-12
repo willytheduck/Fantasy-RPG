@@ -22,7 +22,7 @@ from plot import Plot, make_farm_plots, clock_txt
 from items import ownd_of_kind
 from peak.game import PeakGame
 from cutting import CuttingBoardScene
-
+from cooking import CookScene
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
@@ -43,6 +43,7 @@ craft_menu = CraftMenu(ft)
 cutting_board = CuttingBoardScene(ft)
 ending = EndingScreen(ft)
 title = TitleScreen(ft)
+cook_scene = CookScene(ft)
 camera = pygame.Vector2(0, 0)
 state = "title"
 talking_to = None
@@ -490,6 +491,9 @@ while running:
         if state == "cutting_board":
             cutting_board.handle_event(event, screen.get_size())
             continue
+        if state == "cooking":
+            cook_scene.handle_event(event, screen.get_size())
+            continue
         if event.type == pygame.KEYDOWN:
             if state == "title":
                 result = title.handle_key(event.key)
@@ -541,6 +545,9 @@ while running:
                         elif isinstance(thing,NPC) and thing.station:
                             craft_menu.open(thing.station)
                             state="craft"
+                        elif isinstance(thing, NPC) and thing.station == "Cooking":
+                            cook_scene.open(player)
+                            state = "cooking"
                         else:
                             talking_to = thing
                             if isinstance(thing, Chest):
@@ -733,6 +740,11 @@ while running:
                 toast(cutting_board.toast_msg)
             state = "town"
             do_save()
+    elif state == "cooking":
+        cook_scene.update(dt)
+        if cook_scene.done:
+            state = "town"
+            do_save()
     # music
     if state == "title":
         audio.music("title")
@@ -865,6 +877,8 @@ while running:
     elif state == "cutting_board":
         cutting_board.draw(canvas)
 
+    elif state == "cooking":
+        cook_scene.draw(canvas)
     # smal message
     if toast_timer > 0 and state != "title":
         img = ft.render(toast_txt, False, DIALOGUE_NC)

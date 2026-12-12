@@ -585,8 +585,8 @@ class CuttingBoardScene:
         if self.bad > 0:
             mult *= max(0.5, 1.0 - 0.15*self.bad)
         heal = int(flav_pts["sweet"]*1.5*mult) if flav_pts["sweet"]>0 else 0
-        def_shred = max(1,int((flav_pts["sour"]//4)*mult)) if flav_pts["sour"]>0 else 0
-        atk = max(1,int((flav_pts["spicy"]//4)*mult)) if flav_pts["spicy"] > 0 else 0
+        def_shred = min(6, max(1, int((flav_pts["sour"]//7)*mult))) if flav_pts["sour"] > 0 else 0
+        atk = min(8, max(1, int(flav_pts["spicy"]//7) * mult)) if flav_pts["spicy"] >0 else 0
         if tier == 3:
             if heal > 0:
                 heal += 4

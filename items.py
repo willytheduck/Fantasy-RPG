@@ -52,6 +52,8 @@ ITEMS = {
     "Ember Pepper": Item("Ember Pepper", "crop", 2,26, "HOT HOT! Can be eaten raw in a pinch"),
     "Nightcap Shroom": Item("Nightcap Shroom", "ingredient", 0, 28, "Poisonous raw! Slice for potions :D"),
     "Bitter Root": Item("Bitter Root", "ingredient", 0,30, "Too bitter raw. Blend into potions."),
+    "Sunberry Tart": Item("Sunberry Tart", "heal", 18,0, "Restored 18 HP. Sweet and flaky."),
+    "Ember Soup": Item("Ember Soup", "heal", 28,0,"Restores 28 HP. Warms your toes."),
 }
 
 TOOL_TYPE = {

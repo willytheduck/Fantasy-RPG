@@ -198,6 +198,7 @@ class ShopMenu:
 TABS = [
     ("All", None),
     ("Food", ("heal",)),
+    ("Brews", "potions"),
     ("Gear", ("weapon", "armor")),
     ("Mats", ("material", "ingredient", "crop", "seed")),
     ("Tools", ("tool",)),
@@ -211,13 +212,6 @@ class InventoryMenu:
         self.top = 0
         self.tab = 0
         self.message = ""
-    def names(self,player):
-        kinds = TABS[self.tab][1]
-        return [
-            n
-            for n, it in ITEMS.items()
-            if player.inventory.get(n, 0) > 0 and (kinds is None or it.kind in kinds)
-        ]
     def reset(self):
         self.cursor = 0
         self.top = 0
@@ -236,6 +230,27 @@ class InventoryMenu:
             audio.play("select")
         self.message = ""
     def use (self, player):
+        if TABS[self.tab][1] == "potions":
+            bs = self.brews(player)
+            if not bs:
+                return
+            self.cursor = min(self.cursor, len(bs)-1)
+            b = bs[self.cursor]
+            if b["heal"] <= 0:
+                self.message = "Combat/Order brew! Use it in battle or sell to get money!"
+                audio.play("deny")
+                return
+            s = player.stats
+            if s.hp >= s.max_hp:
+                self.message = "You're at full HP. (wow)"
+                audio.play("deny")
+                return
+            got = min(b["heal"], s.max_hp - s.hp)
+            s.heal(got)
+            b["count"] -= 1
+            self.message = "Drank " + b["name"] + "! +"  + str(got) + " HP"
+            audio.play("heal")
+            return
         names = self.names(player)
         if not names:
             return 
@@ -249,7 +264,9 @@ class InventoryMenu:
         names = self.names(player)
         self.cursor = min(self.cursor, max(0, len(names)-1))
     def draw(self, surface, player):
-        names = self.names(player)
+        is_brew = TABS[self.tab][1] == "potions"
+        bs = self.brews(player) if is_brew else []
+        names = [b["name"] for b in bs] if is_brew else self.names(player)
         self.cursor = min(self.cursor, max(0,len(names)-1))
         if self.cursor <self.top:
             self.top = self.cursor
@@ -282,16 +299,23 @@ class InventoryMenu:
             surface.blit(self.ft.render("Nothing here.", False, TXT_COLOR), (box.x + 8, y))
         shown = names[self.top : self.top + VISIBLE]
         for j, name in enumerate(shown):
-            sel = (self.top + j) == self.cursor
+            idx = self.top + j
+            sel = idx == self.cursor
             color = DIALOGUE_NC if sel else TXT_COLOR
-            prefix = "> " if sel else " "
-            tag = (
+            prefix = "> " if sel else "  "
+            if is_brew:
+                b = bs[idx]
+                pygame.draw.circle(surface, b["color"], (box.x + 12, y + 5), 3)
+                surface.blit(self.ft.render(prefix + name, False, color), (box.x + 16, y))
+                cnt = self.ft.render("x" + str(b["bount"]), False, color)
+            else:
+                tag = (
                 "   [equipped]"
                 if player.equipment.get(ITEMS[name].kind) == name
                 else ""
             )
-            surface.blit(self.ft.render(prefix + name + tag, False, color), (box.x + 8, y))
-            cnt = self.ft.render("x" + str(player.inventory[name]), False, color)
+                surface.blit(self.ft.render(prefix + name + tag, False, color), (box.x + 8, y))
+                cnt = self.ft.render("x" + str(player.inventory[name]), False, color)
             surface.blit(cnt, (box.right - cnt.get_width() - 8, y))
             y += 14
         #scroll hint
@@ -300,12 +324,24 @@ class InventoryMenu:
         if self.top + VISIBLE < len(names):
             surface.blit(self.ft.render("v", False, DIALOGUE_NC), (box.right - 14, box.y + 54 + 14 * (VISIBLE - 1)))
         if names:
-            desc = ITEMS[names[self.cursor]].desc
+            if is_brew:
+                b = bs[self.cursor]
+                desc = "HP+" + str(b["heal"]) + "  ATK+" + str(b["atk"]) + "  DEF-" +str(b["def_shred"]) + "  (" + ("*" * b["tier"]) + ")"
+                desc = ITEMS[names[self.cursor]].desc
             surface.blit(self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52))
         if self.message:
             surface.blit(self.ft.render(self.message, False, DIALOGUE_NC), (box.x + 8, box.bottom - 38),)
         hint = self.ft.render("W/S move  A/D tab  E use  I/Q close", False, DIALOGUE_BORDER)
         surface.blit(hint, (box.x + 8, box.bottom - 14))
+    def brews(self, player):
+        return [p for p in player.potions if p["count"]>0]
+    def names(self,player):
+        kinds = TABS[self.tab][1]
+        if kinds == "potions":
+            return [p["name"] for p in self.brews(player)]
+        return [
+            n for n, it in ITEMS.items() if player.inventory.get(n,0)> 0 and (kinds is None or it.kind in kinds)
+        ]
 class CraftMenu:
     def __init__(self, ft):
         self.ft = ft

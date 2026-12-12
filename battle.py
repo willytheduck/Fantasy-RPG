@@ -86,10 +86,14 @@ class Battle:
         self.enemy_hp_shown = float(enemy.hp)
         self.hero_hp_shown = float(self.hero.hp)
         self.result = None  # "win", "lose" or "flee" when the battle is over
-
+        self.item_list = []
+        self.atk_up = 0
+        self.def_shred = 0
     def damage(self, attacker, defender):
         # returns
-        base = max(1, attacker.attack - defender.defense)
+        atk = attacker.attack + (self.atk_up if attacker is self.hero else 0)
+        dfn = defender.defense - (self.def_shred if defender is self.enemy else 0)
+        base = max(1, atk - max(0, dfn))
         dmg = max(1, base + random.randint(-DMG_VARIANCE, DMG_VARIANCE))
         crit = random.random() < CRIT_CHANCE
         if crit:
@@ -142,7 +146,7 @@ class Battle:
                 shake.start(3, 0.15)
             self.phase = "player_msg"
         elif option == "Item":
-            usable=ownd_of_kind(self.player.inventory, "heal")
+            usable= self.get_items()
             if not usable:
                 self.message="* You have no usable items."
                 audio.play("deny")
@@ -162,49 +166,97 @@ class Battle:
                 self.message = "* You fled."
                 self.phase = "flee_msg"
     def move_item(self,d):
-        self.item_cursor = (self.item_cursor + d) %len(self.item_names)
+        self.item_cursor = (self.item_cursor + d) %len(self.item_list)
         if self.item_cursor < self.item_top:
             self.item_top = self.item_cursor
         if self.item_cursor >= self.item_top + 3:
             self.item_top = self.item_cursor - 2
         audio.play("select")
     def use_picked(self):
-        name = self.item_names[self.item_cursor]
-        used, msg,amount = use_item(self.player, name)
-        self.message = "* " + msg
-        if used:
-            self.popups.append(Popup("+" + str(amount), 88,196, (120,230,140)))
-            audio.play("heal")
-            self.phase = "player_msg" #turn used
-        else:
+        entry = self.item_list[self.item_cursor]
+        if entry["kind"] == "food":
+            used, msg, amount = use_item(self.player, entry["name"])
+            self.message = "* " + msg
+            if used:
+                self.popups.append(Popup("+" + str(amount), 88,196,(120,230,140)))
+                audio.play("heal")
+                self.phase = "player_msg"
+            else:
+                audio.play("deny")
+                self.phase = "notice"
+            return
+        b = entry["brew"]
+        pure_heal = b["heal"]> 0 and b["atk"] == 0 and b["def_shred"] == 0 and b["tier"]<3
+        if pure_heal and self.hero.hp >= self.hero.max_hp:
+            self.message = "* You r at full HP. (dam)"
             audio.play("deny")
-            self.phase = "notice" #turn no use
+            self.phase = "notice"
+            return
+        b["count"] -= 1
+        effs = []
+        if b["heal"] > 0:
+            got = min(b["heal"], self.hero.max_hp - self.hero.hp)
+            self.hero.heal(got)
+            if got >0:
+                effs.append("+" + str(got) + " HP")
+                self.popups.append(Popup("+" + str(got), 88, 196, (120,230,140)))
+        if b["atk"] > 0:
+            self.atk_up += b["atk"]
+            effs.append("+" + str(b["atk"])+ " ATK")
+            self.popups.append(Popup("+" + str(b["atk"]) + " ATK", 132,186, (255,150,70)))
+        if b["def_shred"] > 0:
+            self.def_shred += b["def_shred"]
+            effs.append("-" + str(b["def_shred"]) + " Enemy DEF")
+            self.popups.append(Popup("-" + str(b["def_shred"]) + " DEF", W//2, 54, (240,230,90)))
+        if b["tier"] == 3:
+            surge = 4 + b["atk"] + b["def_shred"]
+            self.enemy.take_dmg(surge)
+            self.shake = 0.25
+            effs.append(str(surge) + " Surge DMG!")
+            self.popups.append(Popup("-" + str(surge) + "!", W//2, 38, (255,215,100)))
+        else:
+            audio.play("heal")
+        self.message = "* You drink " + b["name"] + "! (" + ", ".join(effs) + ")"
+        self.phase = "player_msg"
     def draw_items(self,surface,box):
         rows = 3
         y = box.y + 6
-        for j, name in enumerate(self.item_names[self.item_top:self.item_top+rows]):
+        for j, entry in enumerate(self.item_list[self.item_top : self.item_top + rows]):
             sel = (self.item_top + j) == self.item_cursor
             color = DIALOGUE_NC if sel else TXT_COLOR
-            left = (
-                ("> " if sel else "  ")
-                + name
-                + "  (+"
-                + str(ITEMS[name].value)
-                + " HP)"
-            )
-            surface.blit(self.ft.render(left, False, color), (box.x + 6, y))
-            right = self.ft.render(
-                "x" + str(self.player.inventory.get(name, 0)), False, color
-            )
-            surface.blit(right, (box.right - right.get_width() - 22,y))
+            if entry["kind"] == "food":
+                name = entry["name"]
+                left = ("> " if sel else "  ") + name+ " (+" + str(ITEMS[name].value) + " HP)"
+                surface.blit(self.ft.render(left, False, color), (box.x + 6, y))
+            else:
+                b = entry["brew"]
+                pygame.draw.circle(surface,b ["color"], (box.x + 12, y +5), 3)
+                left = ("> " if sel else " ") + ("*" * b["tier"]) + " " + b["name"]
+                surface.blit(self.ft.render(left, False, color), (box.x+18, y))
+            right = self.ft.render("x" + str(entry["cnt"]), False, color)
+            surface.blit(right, (box.right - right.get_width()-22, y))
             y += 12
         if self.item_top > 0:
-            surface.blit(self.ft.render("^", False, DIALOGUE_NC), (box.right - 12, box.y + 6))
-        if self.item_top + rows < len(self.item_names):
-            surface.blit(
-                self.ft.render("v", False, DIALOGUE_NC), (box.right - 12, box.y + 30)
-            )
-
+            surface.blit(self.ft.render("^", False, DIALOGUE_NC), (box.right - 12,box.y + 6))
+        if self.item_top + rows < len(self.item_list):
+            surface.blit(self.ft.render("v", False, DIALOGUE_NC), (box.right - 12, box.y + 30))
+        #item priview line
+        cur = self.item_list[self.item_cursor]
+        if cur["kind"] == "food":
+            tip = ITEMS[cur["name"]].desc
+        else:
+            b = cur["brew"]
+            parts = []
+            if b["heal"]>0:
+                parts.append("HP+" + str(b["heal"]))
+            if b["atk"]>0:
+                parts.append("ATK+" + str(b["atk"]))
+            if b["def_shred"] > 0:
+                parts.append("Enemy DEF-" + str(b["def_shred"]))
+            if b["tier"] == 3:
+                parts.append("Surge DMG!")
+            tip = "  ".join(parts)
+        surface.blit(self.ft.render(tip, False, DIALOGUE_NC), (box.x + 6, box.bottom - 14))
     def advance(self):
         name = self.enemy.name
         if self.phase in ("intro", "notice"):
@@ -345,7 +397,7 @@ class Battle:
                     2,
                 )
         # message box
-        box = pygame.Rect(8, 140, W - 16, 50)
+        box = pygame.Rect(8, 134, W - 16, 60)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
@@ -392,7 +444,14 @@ class Battle:
             self.hero.max_hp,
             (80, 200, 120),
         )
-
+        if self.atk_up > 0 or self.def_shred > 0:
+            btxt = []
+            if self.atk_up > 0:
+                btxt.append("ATK+" + str(self.atk_up))
+            if self.def_shred > 0:
+                btxt.append("SHRED-" + str(self.def_shred))
+            bimg = self.ft.render(" ".join(btxt), False, (255,190,90))
+            surface.blit(bimg, (panel.x + 8, panel.y + 51))
         # action btns
         for i, opt in enumerate(self.options):
             r = pygame.Rect(180 + i * 98, 214, 90, 28)
@@ -406,7 +465,9 @@ class Battle:
                 border = (90, 90, 110)
             txt = opt
             if opt == "Item":
-                count = count_kind(self.player.inventory, "heal")
+                count = count_kind(self.player.inventory, "heal") + sum(
+                    p["count"] for p in self.player.potions if p["count"] > 0
+                )
                 txt += " (" + str(count) + ")"
             pygame.draw.rect(surface, (10, 10, 25), r)
             pygame.draw.rect(surface, border, r, 2 if selected else 1)
@@ -421,3 +482,11 @@ class Battle:
         # popups
         for p in self.popups:
             p.draw(surface, self.big)
+    def get_items(self):
+        out = [
+            {"kind": "food", "name": n, "cnt": self.player.inventory[n]}
+            for n in ownd_of_kind(self.player.inventory, "heal")
+        ]
+        for b in self.player.potions:
+            if b["count"]>0:
+                out.append({"kind": "brew", "brew": b, "name": b["name"], "cnt": b["count"]})
