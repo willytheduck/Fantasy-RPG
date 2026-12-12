@@ -619,6 +619,17 @@ class CuttingBoardScene:
     def cork_it(self):
         if self.corked:
             self.player.add_potion(self.brew)
+            j = self.player.journal
+            j["best_score"] = max(j.get("best_score", 0), self.qscore)
+            key = "+".join(sorted(self.brew["flavors"]))
+            rec = j["combos"].get(key)
+            if rec is None:
+                j["combos"][key] = {"name": self.brew["name"], "tier": self.brew["tier"], "made": 1}
+            else:
+                rec["made"] += 1
+                if self.brew["tier"] >= rec["tier"]:
+                    rec["tier"] = self.brew["tier"]
+                    rec["name"] = self.brew["name"]
             self.toast_msg = "Brewed: " + self.brew["name"] + "!"
             self.done = True
             return

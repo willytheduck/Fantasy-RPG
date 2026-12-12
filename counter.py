@@ -44,6 +44,8 @@ class CounterScene:
         mood,coins,rep,seed,msg = eval_brew(self.ord, b)
         self.player.coins += coins
         self.player.rep += rep
+        self.player.journal["served"] = self.player.journal.get("served", 0) + 1
+        self.player.clean_potions()
         if seed:
             self.player.inventory[seed] = self.player.inventory.get(seed, 0) + 1
             msg += "  Tip: +1 " + seed + "!"
@@ -56,7 +58,7 @@ class CounterScene:
             audio.play("combo2" if mood != "great" else "combo3")
             if mood == "spicy":
                 shake.start(3, 0.2)
-            pcol = (255,10,60) if mood == "spicy" else ((240,230,80) if mood == "sour" else (255,220,90))
+            pcol = (255,110,60) if mood == "spicy" else ((240,230,80) if mood == "sour" else (255,220,90))
             for _ in range(18):
                 self.parts.append([110 + random.uniform(-18, 18), 100, random.uniform(-55,55), random.uniform(-85, -25), pcol, random.uniform(0.6,1.2)])
         elif mood == "ok":

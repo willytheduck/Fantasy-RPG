@@ -43,6 +43,7 @@ def elder_lines():
             "* The Keep is still silent. Three places hold what it lost: the Hollow Cave, the Mossy Grotto and the Frost Mine.",
             "* Each one guards a heart. Bring all three back to me.",
             "* And remember: you can always talk to monsters. Sometimes that's stronger than a sword.",
+            "* Check the Cutting Board, Cooking Pot, and Adventurer Counter in town to brew potions and earn coins."
         ]
     return [
         "* Ah, a new face! Welcome to Cinderwick, little one.",
@@ -126,7 +127,8 @@ def gardener_lines():
     if not flags["got_seeds"]:
         return["* Oh, a new face on the farm! The soil is gooood, it just needs a hoe...",
                "* Here, take these radish seeds. (You received 3 Radish Seeds Wooo!)",
-               "* Plant them in tilled soil. A day here is 24 real life minutes, so be patient!",
+               "* Plant regular seed up top, and special alchemy seeds in the purpble beds below!",
+               "* A day here is 24 real life minutes, so be patient alright!"
                ]
     return[
         "* Crops need time, not talent. Sell me what you grow!", 

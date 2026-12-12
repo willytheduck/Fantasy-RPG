@@ -21,6 +21,7 @@ class Player:
         self.arcade_prizes = []
         self.sprite = load_image("Hero.png", (self.size, self.size))
         self.potions = []
+        self.journal = {"combos": {}, "best_score": 0, "served": 0}
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 
@@ -112,3 +113,6 @@ class Player:
                 p["count"] += potion.get("count", 1)
                 return
         self.potions.append(potion)
+    def clean_potions(self):
+        self.potions = [p for p in self.potions if p["count"]>0]
+        

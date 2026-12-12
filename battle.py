@@ -193,6 +193,7 @@ class Battle:
             self.phase = "notice"
             return
         b["count"] -= 1
+        self.player.clean_potions()
         effs = []
         if b["heal"] > 0:
             got = min(b["heal"], self.hero.max_hp - self.hero.hp)

@@ -79,6 +79,7 @@ class TitleScreen:
                 "W A S D    move",
                 "E    talk / open / confirm",
                 "I    open your bag",
+                "J    open alchemy journal"
                 "Q    close menus / leave the shop",
                 "F5    save your game (also autosaves)",
                 "In battle:  A / D choose,  E confirm",

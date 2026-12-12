@@ -248,6 +248,7 @@ class InventoryMenu:
             got = min(b["heal"], s.max_hp - s.hp)
             s.heal(got)
             b["count"] -= 1
+            self.player.clean_potions()
             self.message = "Drank " + b["name"] + "! +"  + str(got) + " HP"
             audio.play("heal")
             return

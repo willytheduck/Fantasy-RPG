@@ -24,6 +24,7 @@ from peak.game import PeakGame
 from cutting import CuttingBoardScene
 from cooking import CookScene
 from counter import CounterScene
+from journal import JournalScene
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
@@ -46,6 +47,7 @@ ending = EndingScreen(ft)
 title = TitleScreen(ft)
 cook_scene = CookScene(ft)
 counter_scene = CounterScene(ft)
+journal_scene = JournalScene(ft)
 camera = pygame.Vector2(0, 0)
 state = "title"
 talking_to = None
@@ -556,12 +558,12 @@ while running:
                         elif isinstance(thing, NPC) and thing.station == "Cooking":
                             cook_scene.open(player)
                             state = "cooking"
-                        elif isinstance(thing,NPC) and thing.station:
-                            craft_menu.open(thing.station)
-                            state="craft"
                         elif isinstance(thing, NPC) and thing.station == "Counter":
                             counter_scene.open(player)
                             state = "counter"
+                        elif isinstance(thing,NPC) and thing.station:
+                            craft_menu.open(thing.station)
+                            state="craft"
                         else:
                             talking_to = thing
                             if isinstance(thing, Chest):
@@ -573,6 +575,9 @@ while running:
                 elif event.key == pygame.K_i:
                     inv_menu.reset()
                     state = "inventory"
+                elif event.key == pygame.K_j:
+                    journal_scene.open(player)
+                    state = "journal"
                 elif event.key == pygame.K_F5:
                     do_save(True)
                 elif event.key == pygame.K_r:
@@ -608,6 +613,8 @@ while running:
                 elif DEBUG and event.key == pygame.K_F1:
                     for n, c in (("Silver Sword",1), ("Silver Armor", 1), ("Gatherer's Plate", 1), ("Pumpkin Pie", 6)):
                         player.inventory[n] = player.inventory.get(n,0) + c
+                elif DEBUG and event.key == pygame.K_F2:
+                    for n in ()
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -764,6 +771,9 @@ while running:
         if counter_scene.done:
             state = "town"
             do_save()
+    elif state == "journal":
+        if journal_scene.handle_key(event.key):
+            state = "town"
     # music
     if state == "title":
         audio.music("title")
@@ -776,7 +786,7 @@ while running:
     elif state != "encounter":
         audio.music("town" if current_area in ("town", "farm") else "dungeon")
     # draw
-    if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft"):
+    if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft", "journal"):
         # camera follow player
         camera.x = player.pos.x + player.size / 2 - W / 2
         camera.y = player.pos.y + player.size / 2 - H / 2
@@ -857,7 +867,7 @@ while running:
             canvas.blit(ft.render(hud, False, TXT_COLOR), (6, 5))
             canvas.blit(ft.render(story.quest_txt(), False, DIALOGUE_NC), (6, 16))
             canvas.blit(
-                ft.render("[I] Bag    [F5] Save", False, (140, 140, 160)), (6, 27)
+                ft.render("[I] Bag  [J] Journal  [F5] Save", False, (140, 140, 160)), (6, 27)
             )
             seed = current_seed()
             seed_txt = "none"
@@ -881,6 +891,8 @@ while running:
             inv_menu.draw(canvas, player)
         if state == "craft":
             craft_menu.draw(canvas, player)
+        if state == "journal":
+            journal_scene.draw(canvas, player)
         if state == "encounter" and int(encounter_timer * 10) % 2 == 0:
             canvas.blit(flash, (0, 0))
 

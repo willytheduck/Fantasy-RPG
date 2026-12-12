@@ -11,6 +11,7 @@ SAVE_PATH = os.path.join(get_base_dir(), "savegame.json")
 def has_save():
     return os.path.exists(SAVE_PATH)
 def write_save(player, flags, areas, current_area, defeated, play_time):
+    player.clean_potions()
     s = player.stats
     opened = []
     nodes = {}
@@ -22,7 +23,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         nodes[name] = [[n.depleted, n.respawn_left, n.hp] for n in area["resources"]]
         plots[name] = [[p.state, p.seed, p.planted_at] for p in area["plots"]]
     data = {
-        "version": 2,
+        "version": 3,
         "area": current_area,
         "pos": [player.pos.x, player.pos.y],
         "coins": player.coins,
@@ -48,6 +49,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "plots": plots,
         "play_time": play_time,
         "potions": player.potions,
+        "journal": player.journal,
     }
     try:
         with open(SAVE_PATH, "w") as f:
@@ -79,6 +81,8 @@ def apply_save(data, player, flags, areas, defeated):
     player.stats.max_hp = st["max_hp"]
     player.stats.attack = st["attack"]
     player.stats.defense = st["defense"]
+    player.journal = data.get("journal", {"combos": {}, "best_score": 0, "served": 0})
+    player.clean_potions()
     player.potions = data.get("potions", [])
     flags.update(data["flags"])
     defeated.clear()
