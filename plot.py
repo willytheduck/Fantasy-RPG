@@ -28,6 +28,10 @@ class Plot:
         self.state = "empty" #empty, tilled, planted
         self.seed = None
         self.planted_at = 0.0 #play_time when planted
+        self.watered = False
+        self.fert = False
+        self.fx_at = -1000
+        self.fx_col = (90, 175, 255)
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
     def growth(self, now):
@@ -43,7 +47,8 @@ class Plot:
         g = self.growth(now)
         if g >= 1:
             return "[E] Harvest"
-        return "Growing " + str(int(g*100)) + "%"
+        tag = "" if self.watered else " [E] Water"
+        return "Growing " + str(int(g*100)) + "%" + tag
     def interact(self,player,seed,now):
         if self.state == "empty":
             if tool_power(player.inventory, "hoe") ==0:
@@ -66,9 +71,24 @@ class Plot:
             return True, "Planted " + CROPS[seed]["crop"] + "."
         g = self.growth(now)
         if g < 1:
-            total = CROPS[self.seed]["days"] *DAY_LEN
-            mins = int((total*(1-g))//60) +1
-            return False, "Not ready. About " +str(mins) +" min left. (kalm)"
+            total = CROPS[self.seed]["days"] * DAY_LEN
+            rem = max(0.0, total - (now-self.planted_at))
+            if not self.watered and tool_power(player.inventory, "can") > 0:
+                self.watered = True
+                self.planted_at -= rem * 0.4
+                self.fx_at = pygame.time.get_ticks()
+                self.fx_col = (90, 175, 255)
+                return True, "Watered " + CROPS[self.seed]["crop"] + "! (-40% time)"
+            if not self.fert and player.inventory.get("Compost", 0) > 0:
+                player.inventory["Compost"] -= 1
+                self.fert = True
+                self.planted_at -= rem * 0.5
+                self.fx_at = pygame.time.get_ticks()
+                self.fx_col = (150,210, 80)
+                return True, "Composted " + CROPS[self.seed]["crop"] + "! (-50% time) (yeh 50%)"
+            mins = int((total * (1- self.growth(now)))//60) + 1
+            tip = " (Craft Watering Can/Compost)" if not self.watered else ""
+            return False, "Not ready. About " + str(mins) + " min left. (kalm)" + tip
         return True, self.harvest(player)
     def harvest(self,player):
         d = CROPS[self.seed]
@@ -81,6 +101,8 @@ class Plot:
         lvls = player.gain_farmxp(d["xp"])
         self.state = "tilled"
         self.seed = None
+        self.watered = False
+        self.fert = False
         msg = "+" + str(n) + " " +crop
         if double:
             msg += " (double! Lucky..)"
@@ -104,6 +126,24 @@ class Plot:
             w = 2+stage*2
             col = CROPS[self.seed]["color"] if stage == 4 else (80,170,70)
             pygame.draw.rect(surface, col, (x+8-w//2,y+14-h,w,h))
+        soil_col = (72,46,26) if self.watered else (110, 75,45)
+        pygame.draw.rect(surface, soil_col, r)
+        pygame.draw.rect(surface, (80,55,32), r,1)
+        if self.fert:
+            for dx, dy in ((3,4), (11,5), (6,12)):
+                pygame.draw.rect(surface, (150, 195, 70), (x+dx, y+dy,2,2))
+        if self.state == "planted":
+            g = self.growth(now)
+            stage = 4 if g >= 1 else int(g*4)
+            h = 3 + stage * 2
+            w = 2 + stage *2
+            col = CROPS[self.seed]["color"] if stage == 4 else (80, 170,70)
+            pygame.draw.rect(surface, col, (x+8 - w//2,y+14-h,w,h))
+        dt_ms = pygame.time.get_ticks() - self.fx_at
+        if 0 <= dt_ms < 450:
+            dy = int(dt_ms / 45)
+            for dx in (4,8,12):
+                pygame.draw.rect(surface, self.fx_col, (x+dx, y+6 -dy,2,2))
 def make_farm_plots():
     regular = [
         Plot((6+2*i)*TILE_SIZE, (5+2*j)*TILE_SIZE, special=False)

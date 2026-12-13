@@ -110,12 +110,21 @@ ITEMS = {
         "Sunberry Tart", "heal", 18, 0, "Restored 18 HP. Sweet and flaky."
     ),
     "Ember Soup": Item("Ember Soup", "heal", 28, 0, "Restores 28 HP. Warms your toes."),
+    "Watering Can": Item("Watering Can", "tool", 1,0, "Waters planted crops to speed growth."),
+    "Compost": Item("Compost", "material", 0, 6, "Rich fertilizer. Cuts crop grow time! (yeh)")
 }
+for base in ("Radish Salad", "Carrot Stew", "Pumpkin Pie", "Sunberry Tart", "Ember Soup"):
+    it = ITEMS[base]
+    g_hp = int(it.value*1.5)
+    s_hp = max(4, int(it.value*0.7))
+    ITEMS["Golden " + base] = Item("Golden " + base, "heal", g_hp, 0, "Restores " + str(g_hp) + " HP. Masterfully cooked! (wow)")
+    ITEMS["Scorched " + base] = Item("Scorched " + base, "heal", s_hp, 0, "Rstores " + str(s_hp) + " HP. A bit charred... but still ok.")
 
 TOOL_TYPE = {
     "Wooden Axe": "axe",
     "Wooden Hoe": "hoe",
     "Wooden Pickaxe": "pickaxe",
+    "Watering Can": "can",
 }
 INGREDIENT_META = {
     "Radish": {

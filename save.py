@@ -21,7 +21,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
             if ch.opened:
                 opened.append([name, int(ch.pos.x), int(ch.pos.y)])
         nodes[name] = [[n.depleted, n.respawn_left, n.hp] for n in area["resources"]]
-        plots[name] = [[p.state, p.seed, p.planted_at] for p in area["plots"]]
+        plots[name] = [[p.state, p.seed, p.planted_at, p.watered, p.fert] for p in area["plots"]]
     data = {
         "version": 3,
         "area": current_area,
@@ -58,6 +58,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         return True
     except OSError:
         return False
+    
 
 def read_save():
     try:
@@ -105,5 +106,7 @@ def apply_save(data, player, flags, areas, defeated):
     for name, rows in data.get("plots", {}).items():
         if name in areas:
             for plot, row in zip(areas[name]["plots"],rows):
-                plot.state, plot.seed, plot.planted_at = row
+                plot.state, plot.seed, plot.planted_at = row[:3]
+                plot.watered = row[3] if len(row) > 3 else False
+                plot.fert = row[4] if len(row) > 4 else False
     return data["area"], data["pos"], data["play_time"]

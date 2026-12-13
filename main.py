@@ -587,7 +587,7 @@ while running:
                 elif DEBUG and event.key == pygame.K_5:
                     player.stats.heal(999)
                 elif DEBUG and event.key == pygame.K_6:
-                    for t in ("Wooden Axe", "Wooden Hoe", "Wooden Pickaxe"):
+                    for t in ("Wooden Axe", "Wooden Hoe", "Wooden Pickaxe", "Watering Can",):
                         player.inventory[t] = 1
                 elif DEBUG and event.key == pygame.K_7:
                     player.inventory["Wood"] = player.inventory.get("Wood", 0) + 10

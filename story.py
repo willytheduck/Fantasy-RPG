@@ -137,7 +137,7 @@ def gardener_lines():
 
 SEED_STOCK = [
     (ITEMS[n].name, ITEMS[n].price, ITEMS[n].desc)
-    for n in ("Radish Seed", "Carrot Seed", "Pumpkin Seed", "Sunberry Seed", "Lemon Seed", "Pepper Seed", "Nightcap Spore", "Bitter Seed",)
+    for n in ("Radish Seed", "Carrot Seed", "Pumpkin Seed", "Sunberry Seed", "Lemon Seed", "Pepper Seed", "Nightcap Spore", "Bitter Seed", "Compost",)
 ]
 
 COLLECTOR_GOALS = [
