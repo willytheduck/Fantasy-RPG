@@ -117,15 +117,6 @@ class Plot:
             border = (95, 65,115) if self.special else (50,78,50)
             pygame.draw.rect(surface, border, r,1)
             return
-        pygame.draw.rect(surface, (110,75,45), r)
-        pygame.draw.rect(surface, (80,55,32),r,1)
-        if self.state == "planted":
-            g = self.growth(now)
-            stage = 4 if g >= 1 else int(g*4) # 0-3 growin, 4 ready
-            h = 3 + stage*2
-            w = 2+stage*2
-            col = CROPS[self.seed]["color"] if stage == 4 else (80,170,70)
-            pygame.draw.rect(surface, col, (x+8-w//2,y+14-h,w,h))
         soil_col = (72,46,26) if self.watered else (110, 75,45)
         pygame.draw.rect(surface, soil_col, r)
         pygame.draw.rect(surface, (80,55,32), r,1)

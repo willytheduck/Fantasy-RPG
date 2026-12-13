@@ -867,6 +867,9 @@ while running:
                 + "   Coins: "
                 + str(player.coins)
             )
+            hud_bg = pygame.Surface((260,48), pygame.SRCALPHA)
+            hud_bg.fill((10,10,22,170))
+            canvas.blit(hud_bg, (2,2))
             canvas.blit(ft.render(hud, False, TXT_COLOR), (6, 5))
             canvas.blit(ft.render(story.quest_txt(), False, DIALOGUE_NC), (6, 16))
             canvas.blit(

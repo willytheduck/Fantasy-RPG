@@ -140,6 +140,12 @@ class World:
             k: load_image(v, (TILE_SIZE, TILE_SIZE))
             for k, v in (wall_tiles or {}).items()
         }
+    def is_inner_wall(self,c,r):
+        for dr in (-1, 0,1):
+            for dc in (-1,0,1):
+                if not self.is_wall(c+dc, r+dr):
+                    return False
+        return True
 
     def is_wall(self, col, row):
         if col < 0 or row < 0 or col >= self.cols or row >= self.rows:
@@ -184,6 +190,9 @@ class World:
         x = c * TILE_SIZE - int(camera.x)
         y = r * TILE_SIZE - int(camera.y)
         top_y = y - WALL_HEIGHT
+        if (self.wall_img or self.wall_imgs) and self.is_inner_wall(c,r):
+            pygame.draw.rect(surface, (22,18,30), (x,top_y, TILE_SIZE, TILE_SIZE))
+            return
         below_is_wall = r + 1 < self.rows and self.tile_map[r + 1][c] == "#"
         if not below_is_wall:
             pygame.draw.rect(
@@ -208,7 +217,7 @@ class World:
             surface.blit(img, (x,top_y))
         else:
             pygame.draw.rect(surface, self.wall_top, (x,top_y, TILE_SIZE, TILE_SIZE))
-        pygame.draw.rect(surface, self.wall_top, (x, top_y, TILE_SIZE, TILE_SIZE))
+        
 
     def wall_items(self, surface, camera):
         cam_x, cam_y = int(camera.x), int(camera.y)

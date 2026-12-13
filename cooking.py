@@ -121,7 +121,7 @@ class CookScene:
                 self.needle = 0.0
                 self.ndir = 1
         if random.random() < 0.08:
-            self.steams.append([355 + random.uniform(-12,12), 116, random.uniform(14,24), 0.7, (220,220,235)])
+            self.steams.append([255 + random.uniform(-12,12), 116, random.uniform(14,24), 0.7, (220,220,235)])
         ns = []
         for s in self.steams:
             s[1] -= s[2] * dt

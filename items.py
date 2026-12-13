@@ -118,7 +118,7 @@ for base in ("Radish Salad", "Carrot Stew", "Pumpkin Pie", "Sunberry Tart", "Emb
     g_hp = int(it.value*1.5)
     s_hp = max(4, int(it.value*0.7))
     ITEMS["Golden " + base] = Item("Golden " + base, "heal", g_hp, 0, "Restores " + str(g_hp) + " HP. Masterfully cooked! (wow)")
-    ITEMS["Scorched " + base] = Item("Scorched " + base, "heal", s_hp, 0, "Rstores " + str(s_hp) + " HP. A bit charred... but still ok.")
+    ITEMS["Scorched " + base] = Item("Scorched " + base, "heal", s_hp, 0, "Restores " + str(s_hp) + " HP. A bit charred... but still ok.")
 
 TOOL_TYPE = {
     "Wooden Axe": "axe",
