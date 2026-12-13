@@ -152,7 +152,7 @@ class Battle:
                 audio.play("deny")
                 self.phase = "notice" #turn no use
             else:
-                self.item_names = usable
+                self.item_list = usable
                 self.item_cursor = 0
                 self.item_top = 0
                 audio.play("select")
@@ -215,6 +215,7 @@ class Battle:
             self.shake = 0.25
             effs.append(str(surge) + " Surge DMG!")
             self.popups.append(Popup("-" + str(surge) + "!", W//2, 38, (255,215,100)))
+            audio.play("crit")
         else:
             audio.play("heal")
         self.message = "* You drink " + b["name"] + "! (" + ", ".join(effs) + ")"
@@ -491,3 +492,4 @@ class Battle:
         for b in self.player.potions:
             if b["count"]>0:
                 out.append({"kind": "brew", "brew": b, "name": b["name"], "cnt": b["count"]})
+            return out

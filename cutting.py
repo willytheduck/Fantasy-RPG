@@ -595,7 +595,7 @@ class CuttingBoardScene:
                 atk += 1
             if def_shred > 0:
                 def_shred += 1
-        flavs = [f for f in ("sweet", "sour", "spicy") if flav_pts[f]>0]
+        flavs = [f for f in ("sweet", "sour", "spicy", "bitter") if flav_pts[f]>0]
         ftag = "-".join(f.title() for f in flavs)
         prefix = "Bitter " if self.bad > 0 else ""
         return {

@@ -86,5 +86,5 @@ class JournalScene:
                 r_img = self.ft.render(raw, False, r_col)
                 surf.blit(r_img, (box.right - r_img.get_width() - 8, y))
                 y += 18
-            hint = self.ft.render("W/S scroll   A/D tab    J/Q close", False, DIALOGUE_BORDER)
-            surf.blit(hint, (box.x + 8, box.bottom - 14))
+        hint = self.ft.render("W/S scroll   A/D tab    J/Q close", False, DIALOGUE_BORDER)
+        surf.blit(hint, (box.x + 8, box.bottom - 14))

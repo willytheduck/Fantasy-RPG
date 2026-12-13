@@ -614,7 +614,10 @@ while running:
                     for n, c in (("Silver Sword",1), ("Silver Armor", 1), ("Gatherer's Plate", 1), ("Pumpkin Pie", 6)):
                         player.inventory[n] = player.inventory.get(n,0) + c
                 elif DEBUG and event.key == pygame.K_F2:
-                    for n in ()
+                    for n in ("Sunberry", "Sour Lemon", "Ember Pepper", "Nightcap Shroom", "Bitter Root"):
+                        player.inventory[n] = player.inventory.get(n, 0) + 5
+                    for s in ("Sunberry Seed", "Lemon Seed", "Pepper Seed", "Nightcap Spore", "Bitter Seed"):
+                        player.inventory[s] = player.inventory.get(s,0) + 3
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -664,6 +667,9 @@ while running:
                 elif event.key in (pygame.K_q, pygame.K_i, pygame.K_ESCAPE):
                     state = "town"
                     do_save()
+            elif state == "journal":
+                if journal_scene.handle_key(event.key):
+                    state = "town"
             elif state == "combat":
                 battle.handle_key(event.key)
             elif state == "arcade":
@@ -771,9 +777,6 @@ while running:
         if counter_scene.done:
             state = "town"
             do_save()
-    elif state == "journal":
-        if journal_scene.handle_key(event.key):
-            state = "town"
     # music
     if state == "title":
         audio.music("title")

@@ -22,6 +22,7 @@ class Player:
         self.sprite = load_image("Hero.png", (self.size, self.size))
         self.potions = []
         self.journal = {"combos": {}, "best_score": 0, "served": 0}
+        self.rep = 0
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 
