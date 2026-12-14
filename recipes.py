@@ -10,7 +10,7 @@ RECIPES = {
     "Kitchen": [
         ("Radish Salad", {"Radish": 2}),
         ("Carrot Stew", {"Carrot": 2, "Radish": 1}),
-        ("Pumpkin Pie", {"Pumpkin": 1, "Carrot": 1}),
+        ("Corn Pie", {"Corn": 1, "Carrot": 1}),
         ("Sunberry Tart", {"Sunberry": 2}),
         ("Ember Soup", {"Ember Pepper": 2, "Carrot": 1}),
     ],

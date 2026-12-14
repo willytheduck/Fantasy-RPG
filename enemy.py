@@ -10,7 +10,11 @@ class OverworldEnemy:
         self.kind = kind
         self.size = ENEMY_TYPE[kind].get("size", ENEMY_SIZE)
         self.cooldown = 0.0  # cd for enemy
-        self.sprite = load_image(kind + ".png", (self.size, self.size))
+        self.sprite = (
+            load_image(kind + ".png", (self.size, self.size))
+            or load_image(kind.replace(" ", "_") + ".png", (self.size, self.size))
+            or load_image(kind.replace("The ", "") + ".png", (self.size, self.size))
+        )
         if self.sprite is None:
             self.sprite = pygame.Surface((self.size, self.size))
             self.sprite.fill(ENEMY_TYPE[kind]["color"])

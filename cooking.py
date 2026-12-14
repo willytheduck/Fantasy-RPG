@@ -21,7 +21,7 @@ class CookScene:
         self.ndir = 1
         self.nspeed = 1.45
         self.zone = (0.39, 0.61)
-        self.pot_img = load_image("Cooking Pot Big.png", (64,64))
+        self.pot_img = load_image("Cooking Pot Big.png", (64,64)) or load_image("Cooking.png", (64,64))
         self.cook_btn = pygame.Rect(W-126,H-34, 110,22)
         self.bar = pygame.Rect(272,198,166,12)
     def open(self,player):
@@ -72,7 +72,7 @@ class CookScene:
         self.player.inventory[out] = self.player.inventory.get(out, 0) + 1
         self.pot_t = 0.45
         for _ in range(14):
-            self.steams.append([255 + random.uniform(-16,16), 118, random.uniform(22,42), random.uniform(0.5, 0.9), scol])
+            self.steams.append([355 + random.uniform(-16,16), 118, random.uniform(22,42), random.uniform(0.5, 0.9), scol])
         self.phase = "pick"
         self.target = None
     def handle_event(self,ev,sz):
@@ -121,7 +121,7 @@ class CookScene:
                 self.needle = 0.0
                 self.ndir = 1
         if random.random() < 0.08:
-            self.steams.append([255 + random.uniform(-12,12), 116, random.uniform(14,24), 0.7, (220,220,235)])
+            self.steams.append([355 + random.uniform(-12,12), 116, random.uniform(14,24), 0.7, (220,220,235)])
         ns = []
         for s in self.steams:
             s[1] -= s[2] * dt

@@ -226,6 +226,7 @@ areas = {
                 (190,140,80),
                 station="Cutting Board",
                 action="Slice",
+                sprite="Cutting.png",
             ),
             NPC(
                 8*TILE_SIZE,
@@ -235,6 +236,7 @@ areas = {
                 (200,90,60),
                 station="Cooking",
                 action="Cook",
+                sprite="Cooking.png",
             ),
             NPC(
                 16*TILE_SIZE, 
@@ -412,7 +414,7 @@ areas = {
         ],
         "chests": [
             Chest(31*TILE_SIZE, 5*TILE_SIZE, coins=30, item="Silver Ore"),
-            Chest(31*TILE_SIZE, 30*TILE_SIZE, coins=30, item="Pumpkin Pie"),
+            Chest(31*TILE_SIZE, 30*TILE_SIZE, coins=30, item="Corn Pie"),
             Chest(44*TILE_SIZE, 3*TILE_SIZE, coins=50, item="Silver Ore"),
             Chest(44*TILE_SIZE, 31*TILE_SIZE, coins=40, item="Iron Ore"),
         ],
@@ -434,7 +436,7 @@ areas = {
         "world": World(FURNACE_MAP, FURNACE_FLOOR, FURNACE_WALL_TOP, FURNACE_WALL_FRONT),
         "npcs": [],
         "enemies": [OverworldEnemy(28*TILE_SIZE, 15*TILE_SIZE, "The Hush")],
-        "chests": [Chest(8*TILE_SIZE, 14*TILE_SIZE, coins=40, item="Pumpkin Pie")],
+        "chests": [Chest(8*TILE_SIZE, 14*TILE_SIZE, coins=40, item="Corn Pie")],
         "doors": [Door(2,16,2,2, "town", (40,25), "Cinderwich")],
         "spawn": (5,16),
         "resources": [],
@@ -594,10 +596,10 @@ while running:
                 elif DEBUG and event.key == pygame.K_8:
                     play_time += DAY_LEN #skip a day
                 elif DEBUG and event.key == pygame.K_9:
-                    for s in ("Radish Seed", "Carrot Seed", "Pumpkin Seed"):
+                    for s in ("Radish Seed", "Carrot Seed", "Corn Seed"):
                         player.inventory[s] = player.inventory.get(s,0) +5
                 elif DEBUG and event.key == pygame.K_0:
-                    for c in ("Radish", "Carrot", "Pumpkin"):
+                    for c in ("Radish", "Carrot", "Corn"):
                         player.inventory[c] = player.inventory.get(c, 0)+5
                 elif DEBUG and event.key == pygame.K_1:
                     for n in ("Copper Ore", "Iron Ore", "Silver Ore", "Wood"):
@@ -611,7 +613,7 @@ while running:
                     for h in HEARTS:
                         player.inventory[h] = 1
                 elif DEBUG and event.key == pygame.K_F1:
-                    for n, c in (("Silver Sword",1), ("Silver Armor", 1), ("Gatherer's Plate", 1), ("Pumpkin Pie", 6)):
+                    for n, c in (("Silver Sword",1), ("Silver Armor", 1), ("Gatherer's Plate", 1), ("Corn Pie", 6)):
                         player.inventory[n] = player.inventory.get(n,0) + c
                 elif DEBUG and event.key == pygame.K_F2:
                     for n in ("Sunberry", "Sour Lemon", "Ember Pepper", "Nightcap Shroom", "Bitter Root"):

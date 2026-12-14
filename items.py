@@ -26,8 +26,8 @@ ITEMS = {
     "Carrot Seed": Item(
         "Carrot Seed", "seed", 0, 8, "Plant in tilled soil. Ready in 2 days."
     ),
-    "Pumpkin Seed": Item(
-        "Pumpkin Seed", "seed", 0, 15, "Plant in tilled soil. Ready in 3 days"
+    "Corn Seed": Item(
+        "Corn Seed", "seed", 0, 15, "Plant in tilled soil. Ready in 3 days"
     ),
     "Radish": Item(
         "Radish", "crop", 0, 8, "Crunchy and a little spicy. Can be eaten raw."
@@ -39,15 +39,15 @@ ITEMS = {
         18,
         "Sweet and very orange. Good for eyesight. Can be eaten raw.",
     ),
-    "Pumpkin": Item(
-        "Pumpkin", "crop", 0, 40, "Big. Heavy. Spooky. Proud of itself. Bitter outside."
+    "Corn": Item(
+        "Corn", "crop", 0, 40, "Big. Heavy. Spooky. Proud of itself. Bitter outside."
     ),
     "Radish Salad": Item("Radish Salad", "heal", 10, 0, "Restores 10 HP. Crunchy."),
     "Carrot Stew": Item(
         "Carrot Stew", "heal", 20, 0, "Restores 20 HP. Warm and filling."
     ),
-    "Pumpkin Pie": Item(
-        "Pumpkin Pie", "heal", 35, 0, "Restores 35 HP. Slightly spooky.."
+    "Corn Pie": Item(
+        "Corn Pie", "heal", 35, 0, "Restores 35 HP. Slightly spooky.."
     ),
     "Ash Heart": Item("Ash Heart", "ingredient", 0, 0, "Still warm. Hums faintly."),
     "Moss Heart": Item(
@@ -113,7 +113,7 @@ ITEMS = {
     "Watering Can": Item("Watering Can", "tool", 1,0, "Waters planted crops to speed growth."),
     "Compost": Item("Compost", "material", 0, 6, "Rich fertilizer. Cuts crop grow time! (yeh)")
 }
-for base in ("Radish Salad", "Carrot Stew", "Pumpkin Pie", "Sunberry Tart", "Ember Soup"):
+for base in ("Radish Salad", "Carrot Stew", "Corn Pie", "Sunberry Tart", "Ember Soup"):
     it = ITEMS[base]
     g_hp = int(it.value*1.5)
     s_hp = max(4, int(it.value*0.7))
@@ -141,7 +141,7 @@ INGREDIENT_META = {
         "raw_heal": 3,
         "potency": 5,
     },
-    "Pumpkin": {
+    "Corn": {
         "flavor": "sweet",
         "color": (240, 140, 40),
         "edible_raw": False,

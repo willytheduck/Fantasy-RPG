@@ -25,7 +25,8 @@ class NPC:
         self.station = station #crafting station
         self.action = action # text [E]
         self.size = NPC_SIZE
-        self.sprite = load_image(name + ".png", (self.size, self.size))
+        fname = sprite or (name + ".png")
+        self.sprite = load_image(fname, (self.size, self.size))
         if self.sprite is None:
             self.sprite = pygame.Surface((self.size, self.size))
             self.sprite.fill(color)

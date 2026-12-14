@@ -6,7 +6,7 @@ from items import tool_power
 CROPS = {
     "Radish Seed": {"crop": "Radish", "days": 1, "xp": 3, "color": (220,80,110)},
     "Carrot Seed": {"crop": "Carrot", "days": 2, "xp": 6, "color": (240,140,40)},
-    "Pumpkin Seed": {"crop": "Pumpkin", "days": 3, "xp": 10, "color": (230,110,20)},
+    "Corn Seed": {"crop": "Corn", "days": 3, "xp": 10, "color": (245,210,65)},
     "Sunberry Seed": {"crop": "Sunberry", "days": 1, "xp": 5, "color": (255,190,70), "special": True},
     "Lemon Seed": {"crop": "Sour Lemon", "days": 2, "xp": 7, "color": (240,230,70), "special": True},
     "Pepper Seed": {"crop": "Ember Pepper", "days": 2, "xp": 8, "color": (235,65,50), "special": True},
