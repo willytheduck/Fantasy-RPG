@@ -86,3 +86,17 @@ FROST_WALL_FRONT = (80,105,145)
 FURNACE_FLOOR = (60,35,30)
 FURNACE_WALL_TOP = (130,70,50)
 FURNACE_WALL_FRONT = (80,40,32)
+
+# space & rocket
+FUEL_MIN = 5
+FUEL_MARS = 10
+FUEL_HOLE = 100
+ING_DROP = 0.4 # 40% to drop rocket part
+OIL_CHANCE = 0.15 # 15% a rock/ore has fuel
+OIL_SPACE = 0.5 # 50% an ore has fuel
+DBL_BASE = 0.001 #0.1% to double (hehe)
+DBL_ROCKET = 0.20 # 20% double chance with rocket
+
+#rebirth perks
+REB_FARM = 0.5 #+50% crop growth speed/rebirth
+REB_MINE = 1 #+1x pick/axe dmg mult/rebirth

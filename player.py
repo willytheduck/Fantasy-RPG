@@ -23,6 +23,8 @@ class Player:
         self.potions = []
         self.journal = {"combos": {}, "best_score": 0, "served": 0}
         self.rep = 0
+        self.reb = 0
+        self.last_day = 1
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 
@@ -116,4 +118,22 @@ class Player:
         self.potions.append(potion)
     def clean_potions(self):
         self.potions = [p for p in self.potions if p["count"]>0]
-        
+    def farm_mult(self):
+        return 1.0 + REB_FARM * self.reb
+    def mine_mult(self):
+        return 1 + REB_MINE * self.reb
+    def hand_mine(self):
+        return self.reb > 0
+    def reset_reb(self):
+        self.reb += 1
+        self.coins = 0
+        self.inventory.clear
+        self.equipment = {"weapon": None, "armor": None}
+        self.xp = 0
+        self.lvl = 1
+        self.stats = Stats("Hero", 30,6,2)
+        self.farm_xp = 0
+        self.farm_lvl = 1
+        self.collected = {}
+        self.potions = []
+        self.last_day = 1

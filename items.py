@@ -111,7 +111,12 @@ ITEMS = {
     ),
     "Ember Soup": Item("Ember Soup", "heal", 28, 0, "Restores 28 HP. Warms your toes."),
     "Watering Can": Item("Watering Can", "tool", 1,0, "Waters planted crops to speed growth."),
-    "Compost": Item("Compost", "material", 0, 6, "Rich fertilizer. Cuts crop grow time! (yeh)")
+    "Compost": Item("Compost", "material", 0, 6, "Rich fertilizer. Cuts crop grow time! (yeh)"),
+    "Thruster": Item("Thruster", "ingredient", 0,0, "A heavy rocket engine nozzle."),
+    "Hull Plate": Item("Hull Plate", "ingredient", 0,0, "Heat-resistant alloy plating."), 
+    "Control Chip": Item("Control Chip", "ingredient", 0,0, "Navigation chip for spaceflight."),
+    "Rocket Fuel": Item("Rocket Fuel", "material", 0,0, "Refined fuel. Needs 5+ to launch. (wooo)"),
+    "Oil Detector": Item("Oil Detector", "tool", 1,25,"Use [I] or [F] to sense nearby oil ore."),
 }
 for base in ("Radish Salad", "Carrot Stew", "Corn Pie", "Sunberry Tart", "Ember Soup"):
     it = ITEMS[base]
@@ -251,6 +256,11 @@ def use_item(player, name):
             stat = "DEF"
         player.equipment[slot] = name
         return True, "You equipped the " + name + "! +" + str(it.value) + " " + stat, 0
+    if name == "Oil Detector":
+        return True, "SCAN_OIL",0
     if it.kind == "tool":
         return False, "Tools work when you press E near their target.", 0
     return False, "You can't use that.", 0
+ROCKET_PARTS = ("Thruster", "Hull Plate", "Control Chip")
+def has_rocket(inv):
+    return all(inv.get(p,0)>0 for p in ROCKET_PARTS)

@@ -11,6 +11,9 @@ flags = {
     "boss3": False,
     "collector_done": False,
     "furnace_open": False,
+    "rocket_built": False,
+    "moon_unlocked": False,
+    "space_talked": False,
 }
 
 

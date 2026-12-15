@@ -13,10 +13,12 @@ CROPS = {
     "Nightcap Spore": {"crop": "Nightcap Shroom", "days": 3, "xp": 11, "color": (160,80,220), "special": True},
     "Bitter Seed": {"crop": "Bitter Root", "days": 3, "xp": 12, "color": (150,95,65), "special": True},
 }
-
+def current_day(now):
+    t = now + DAY_SHOUR * DAY_LEN/24
+    return int(t//DAY_LEN) + 1
 def clock_txt(now):
     t = now + DAY_SHOUR*DAY_LEN/24
-    day = int(t//DAY_LEN) + 1
+    day = current_day(now)
     hours = (t%DAY_LEN)/DAY_LEN*24
     return ("Day "+str(day)+" "+str(int(hours)).zfill(2)+":"+str(int((hours%1)*60)).zfill(2))
 class Plot:
@@ -34,17 +36,17 @@ class Plot:
         self.fx_col = (90, 175, 255)
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
-    def growth(self, now):
+    def growth(self, now, mult=1.0):
         if self.state != "planted":
             return 0.0
-        total = CROPS[self.seed]["days"]*DAY_LEN
+        total = (CROPS[self.seed]["days"]*DAY_LEN)/max(1.0, mult)
         return min(1.0, (now-self.planted_at)/total)
-    def action_label(self,now,seed):
+    def action_label(self,now,seed, mult=1.0):
         if self.state == "empty":
             return "[E] Till"
         if self.state == "tilled":
             return "[E] Plant"
-        g = self.growth(now)
+        g = self.growth(now, mult)
         if g >= 1:
             return "[E] Harvest"
         tag = "" if self.watered else " [E] Water"
@@ -69,24 +71,25 @@ class Plot:
             self.state = "planted"
             self.planted_at = now
             return True, "Planted " + CROPS[seed]["crop"] + "."
-        g = self.growth(now)
-        if g < 1:
-            total = CROPS[self.seed]["days"] * DAY_LEN
+        mult = player.farm_mult()
+        g = self.growth(now,mult)
+        if g<1:
+            total = (CROPS[self.seed]["days"] * DAY_LEN)/max(1.0,mult)
             rem = max(0.0, total - (now-self.planted_at))
-            if not self.watered and tool_power(player.inventory, "can") > 0:
+            if not self.watered and tool_power(player.inventory, "can")>0:
                 self.watered = True
                 self.planted_at -= rem * 0.4
                 self.fx_at = pygame.time.get_ticks()
-                self.fx_col = (90, 175, 255)
-                return True, "Watered " + CROPS[self.seed]["crop"] + "! (-40% time)"
-            if not self.fert and player.inventory.get("Compost", 0) > 0:
+                self.fx_col = (90, 175,255)
+                return True, "Watered " + CROPS[self.seed]["crop"] + "! (-40% time) (yeh)"
+            if not self.fert and player.inventory.get("Compost", 0)>0:
                 player.inventory["Compost"] -= 1
                 self.fert = True
                 self.planted_at -= rem * 0.5
                 self.fx_at = pygame.time.get_ticks()
-                self.fx_col = (150,210, 80)
-                return True, "Composted " + CROPS[self.seed]["crop"] + "! (-50% time) (yeh 50%)"
-            mins = int((total * (1- self.growth(now)))//60) + 1
+                self.fx_col = (150,210,80)
+                return True, "Composted " + CROPS[self.seed]["crop"] +"! (-50% time) (YEH)"
+            mins = int(rem//60) + 1
             tip = " (Craft Watering Can/Compost)" if not self.watered else ""
             return False, "Not ready. About " + str(mins) + " min left. (kalm)" + tip
         return True, self.harvest(player)
@@ -109,7 +112,7 @@ class Plot:
         if lvls > 0:
             msg += "  Farming LV " + str(player.farm_lvl) +"!"
         return msg
-    def draw(self,surface,camera,now):
+    def draw(self,surface,camera,now, mult=1.0):
         x=int(self.pos.x) - int(camera.x)
         y = int(self.pos.y) - int(camera.y)
         r = pygame.Rect(x,y, self.size,self.size)
@@ -124,7 +127,7 @@ class Plot:
             for dx, dy in ((3,4), (11,5), (6,12)):
                 pygame.draw.rect(surface, (150, 195, 70), (x+dx, y+dy,2,2))
         if self.state == "planted":
-            g = self.growth(now)
+            g = self.growth(now,mult)
             stage = 4 if g >= 1 else int(g*4)
             h = 3 + stage * 2
             w = 2 + stage *2

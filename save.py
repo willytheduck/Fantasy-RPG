@@ -51,6 +51,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "potions": player.potions,
         "journal": player.journal,
         "rep": player.rep,
+        "reb": player.reb,
     }
     try:
         with open(SAVE_PATH, "w") as f:
@@ -87,6 +88,7 @@ def apply_save(data, player, flags, areas, defeated):
     player.potions = data.get("potions", [])
     player.clean_potions()
     player.rep = data.get("rep", 0)
+    player.reb = data.get("reb", 0)
     flags.update(data["flags"])
     defeated.clear()
     defeated.extend(data["defeated"])

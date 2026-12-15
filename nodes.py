@@ -1,7 +1,8 @@
 import random
 import pygame
 from settings import *
-from items import tool_power
+from items import tool_power, ROCKET_PARTS
+from story import flags
 from utils import load_image
 
 NODE_TYPE = {
@@ -43,7 +44,7 @@ NODE_TYPE = {
 }
 
 class ResourceNode:
-    def __init__(self,x,y,kind):
+    def __init__(self,x,y,kind, has_oil=False, daily=False):
         self.pos = pygame.Vector2(x,y)
         self.kind = kind
         self.name = kind
@@ -54,6 +55,9 @@ class ResourceNode:
         self.depleted = False
         self.respawn_left = 0.0
         self.hit_time = -1000
+        self.has_oil = has_oil
+        self.daily = daily 
+        self.oil_sprite = load_image("Oil_Ore.png", (self.size, self.size))
         if kind == "Tree":
             filename = random.choice(("Tree.png", "Tree1.png"))
         else:
@@ -74,9 +78,12 @@ class ResourceNode:
     def hit(self,player):
         d = NODE_TYPE[self.kind]
         power = tool_power(player.inventory, d["tool"])
-        if power == 0 and not d["hand_ok"]:
-            return False, "You need a " + d["tool"] + "."
-        dmg = 1 + 2 *power
+        if power == 0 and not d["hand_ok"] and not player.hand_mine():
+            return False, "You need a "+d["tool"] + "."
+        if power == 0:
+            dmg = 1
+        else:
+            dmg = (1+2*power)*player.mine_mult()
         self.hp -= dmg
         self.hit_time = pygame.time.get_ticks()
         if self.hp > 0:
@@ -86,9 +93,19 @@ class ResourceNode:
         lo, hi = d["amount"]
         n = random.randint(lo, hi)
         player.gather(d["drop"], n)
-        return True, "+" + str(n) + " " +d["drop"]
-    def update(self, dt, player_rect=None):
-        if not self.depleted:
+        msg = "+" + str(n) + " " + d["drop"]
+        if d["tool"] == "pickaxe":
+            has_part = any(player.inventory.get(p,0)> 0 for p in ROCKET_PARTS)
+            luck = 0.05 * (2 if has_part else 1)
+            got_fuel = self.has_oil or (random.random() < luck)
+            if got_fuel:
+                dbl = DBL_ROCKET if flags.get("rocket_build") else DBL_BASE
+                fn = 2 if random.random() < dbl else 1
+                player.gather("Rocket Fuel", fn)
+                msg += "  +" + str(fn) + " Rocket Fuel " + (" (2x!)" if fn == 2 else "")
+        return True, msg
+    def update(self,dt,player_rect=None):
+        if not self.depleted or self.daily:
             return
         self.respawn_left -= dt
         if self.respawn_left > 0:
@@ -103,6 +120,15 @@ class ResourceNode:
         now = pygame.time.get_ticks()
         ox = 0
         if now - self.hit_time < 150:
-            ox = 1 if (now//40) % 2 == 0 else -1
-        surface.blit(self.sprite, (int(self.pos.x)-int(camera.x)+ox, int(self.pos.y)-int(camera.y)),)
-        
+            ox = 1 if(now//40)%2==0 else -1
+        dx = int(self.pos.x) - int(camera.x) + ox
+        dy = int(self.pos.y) - int(camera.y)
+        if self.has_oil and self.oil_sprite:
+            surface.blit(self.oil_sprite, (dx,dy))
+        else:
+            surface.blit(self.sprite, (dx,dy))
+            if self.has_oil:
+                #temp
+                for px, py in ((3,4), (10,6), (6,11)):
+                    pygame.draw.rect(surface, (25,18,35), (dx+px, dy +py, 3,3))
+            

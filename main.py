@@ -801,7 +801,7 @@ while running:
         for d in doors:
             d.draw(canvas, camera)
         for p in plots:
-            p.draw(canvas, camera, play_time)
+            p.draw(canvas,camera, play_time, player.farm_mult())
         # shadows
         draw_shadow(canvas, camera, player.rect())
         for npc in npcs:
@@ -841,7 +841,7 @@ while running:
             # [E] talk
             if near:
                 if isinstance(near,Plot):
-                    label = near.action_label(play_time, current_seed()) 
+                    label = near.action_label(play_time, current_seed(), player.farm_mult()) 
                 elif isinstance(near, Chest):
                     label = "[E] Open"
                 elif isinstance(near, ResourceNode):
