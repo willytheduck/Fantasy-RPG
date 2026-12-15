@@ -123,7 +123,7 @@ BOSSES = {
 # name, price, desc
 SHOP_STOCK = [
     (ITEMS[n].name, ITEMS[n].price, ITEMS[n].desc)
-    for n in ("Star-berry Tea", "Iron Spoon", "Patchwork Cloak")
+    for n in ("Star-berry Tea", "Iron Spoon", "Patchwork Cloak", "Oil Detector")
 ]
 
 def gardener_lines():

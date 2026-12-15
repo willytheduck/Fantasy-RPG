@@ -1,3 +1,4 @@
+import random
 import pygame
 from settings import *
 from utils import load_image
@@ -236,3 +237,14 @@ class World:
                         )
                     )
         return items
+    def random_tile(self,blocked, tries=40):
+        for _ in range(tries):
+            c = random.randint(1, self.cols - 2)
+            r = random.randint(1, self.rows - 2)
+            if self.is_wall(c,r):
+                continue
+            cand = pygame.Rect(c*TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            if any(cand.colliderect(b) for b in blocked):
+                continue
+            return c*TILE_SIZE, r*TILE_SIZE
+        return None

@@ -6,6 +6,7 @@ RECIPES = {
         ("Wooden Pickaxe", {"Wood": 5}),
         ("Watering Can", {"Wood": 3, "Stone": 2}),
         ("Compost", {"Wood": 2}),
+        ("Oil Detector", {"Wood": 2, "Stone": 3}),
     ],
     "Kitchen": [
         ("Radish Salad", {"Radish": 2}),

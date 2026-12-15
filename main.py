@@ -25,6 +25,8 @@ from cutting import CuttingBoardScene
 from cooking import CookScene
 from counter import CounterScene
 from journal import JournalScene
+from nodes import ResourceNode, spawn_daily
+from plot import Plot, make_farm_plots, clock_txt, current_day
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
@@ -184,6 +186,22 @@ def cycle_seed():
     seed_sel = owned[(owned.index(cur)+1)%len(owned)]
     audio.play("select")
     toast("Seed: " +seed_sel)
+def scan_oil():
+    if player.inventory.get("Oil Detector", 0)<=0:
+        return "You need an Oil Detector."
+    pc = pygame.Vector2(player.rect().center)
+    best = None
+    best_d = 999999
+    for r in resources:
+        if not r.depleted and r.has_oil:
+            d = pc.distance_to(pygame.Vector2(r.rect().center))
+            if d<best_d:
+                best_d = d
+                best = r
+    if best is None:
+        return "Oil Detector: No oil rock in this area."
+    tiles = max(1, int(best_d//TILE_SIZE))
+    return "Oil Detector: Oil rock is ~" + str(tiles) + " tiles away!"
 
 
 # areas

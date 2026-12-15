@@ -131,4 +131,38 @@ class ResourceNode:
                 #temp
                 for px, py in ((3,4), (10,6), (6,11)):
                     pygame.draw.rect(surface, (25,18,35), (dx+px, dy +py, 3,3))
-            
+DAILY_RULES = {
+    "town": ("Tree", 2, 0.0,12),
+    "farm": ("Tree", 2, 0.0, 10),
+    "dungeon": ("Rock", 3, OIL_CHANCE, 14),
+    "grotto": ("Rock", 3, OIL_CHANCE, 14),
+    "frost": ("Rock", 3, OIL_CHANCE, 14),
+}
+def spawn_daily(areas, cur_area, player_rect):
+    for name, (kind, count, oil_p, cap) in DAILY_RULES.items():
+        if name not in areas:
+            continue
+        area = areas[name]
+        area["resources"] = [n for n in area["resources"] if not (n.daily and n.depleted)]
+        daily_cnt = sum(1 for n in area["resources"] if n.daily)
+        if daily_cnt >= cap:
+            continue
+        blocked = (
+            [x.rect() for x in area["npcs"]]
+            + [x.rect() for x in area["chests"]]
+            + [x.rect() for x in area["doors"]]
+            + [x.rect() for x in area["enemies"]]
+            + [x.rect() for x in area["plots"]]
+            + [x.rect() for x in area["resources"]]
+        )
+        if name == cur_area and player_rect is not None:
+            blocked.append(player_rect)
+        w = area["world"]
+        for _ in range(min(count, cap - daily_cnt)):
+            pos = w.random_tile(blocked)
+            if pos is None:
+                break
+            oil = random.random() < oil_p
+            node = ResourceNode(pos[0], pos[1], kind, has_oil=oil, daily=True)
+            area["resources"].append(node)
+            blocked.append(node.rect())

@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from nodes import ResourceNode
 def get_base_dir():
     if getattr(sys,"frozen", False):
         return os.path.dirname(sys.executable)
@@ -14,14 +15,22 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
     player.clean_potions()
     s = player.stats
     opened = []
-    nodes = {}
-    plots = {}
-    for name, area in areas.items():
+    nodes ={}
+    daily_node ={}
+    plots ={}
+    for name, area in areas.item():
         for ch in area["chests"]:
             if ch.opened:
                 opened.append([name, int(ch.pos.x), int(ch.pos.y)])
-        nodes[name] = [[n.depleted, n.respawn_left, n.hp] for n in area["resources"]]
-        plots[name] = [[p.state, p.seed, p.planted_at, p.watered, p.fert] for p in area["plots"]]
+            nodes[name] = [
+                [n.depleted, n.respawn_left, n.hp, n.has_oil]
+                for n in area["resources"] if not n.daily
+            ]
+            daily_node[name] = [
+                [int(n.pos.x), int(n.pos.y), n.kind, n.has_oil, n.hp]
+                for n in area["resources"] if n.daily and not n.depleted
+            ]
+            plots[name] = [[p.state, p.seed, p.plated_at, p.watered, p.fert] for p in area["plots"]]
     data = {
         "version": 3,
         "area": current_area,
@@ -46,12 +55,14 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "defeated": defeated,
         "opened_chests": opened,
         "nodes": nodes,
+        "last_day": player.last_day,
         "plots": plots,
         "play_time": play_time,
         "potions": player.potions,
         "journal": player.journal,
         "rep": player.rep,
         "reb": player.reb,
+        "daily_nodes": daily_node,
     }
     try:
         with open(SAVE_PATH, "w") as f:
@@ -89,6 +100,7 @@ def apply_save(data, player, flags, areas, defeated):
     player.clean_potions()
     player.rep = data.get("rep", 0)
     player.reb = data.get("reb", 0)
+    player.last_day = data.get("last_day", 1)
     flags.update(data["flags"])
     defeated.clear()
     defeated.extend(data["defeated"])
@@ -103,8 +115,17 @@ def apply_save(data, player, flags, areas, defeated):
                 ch.opened = True
     for name, rows in data.get("nodes", {}).items():
         if name in areas:
-            for node, row in zip(areas[name]["resources"], rows):
-                node.depleted, node.respawn_left, node.hp = row
+            base = [n for n in areas[name]["resources"]if not n.daily]
+            areas[name]["resources"] = base
+            for node, row in zip(base, rows):
+                node.depleted, node.respawn_left, node.hp = row[:3]
+                node.has_oil = row[3] if len(row) > 3 else False
+    for name, rows in data.get("daily_nodes", {}).items():
+        if name in areas:
+            for x,y,kind,oil,hp in rows:
+                n = ResourceNode(x,y,kind,has_oil=oil, daily=True)
+                n.hp = hp
+                areas[name]["resources"].append(n)
     for name, rows in data.get("plots", {}).items():
         if name in areas:
             for plot, row in zip(areas[name]["plots"],rows):

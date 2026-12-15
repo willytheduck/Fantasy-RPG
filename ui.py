@@ -229,15 +229,15 @@ class InventoryMenu:
             self.cursor = (self.cursor + d) %len(names)
             audio.play("select")
         self.message = ""
-    def use (self, player):
+    def use (self,player, scan_fn = None):
         if TABS[self.tab][1] == "potions":
             bs = self.brews(player)
             if not bs:
                 return
-            self.cursor = min(self.cursor, len(bs)-1)
+            self.cursor = min(self.cusor, len(bs) -1)
             b = bs[self.cursor]
             if b["heal"] <= 0:
-                self.message = "Combat/Order brew! Use it in battle or sell to get money!"
+                self.message = "Combat/Order brew! Use it in battler or sell to get moneh!"
                 audio.play("deny")
                 return
             s = player.stats
@@ -245,25 +245,29 @@ class InventoryMenu:
                 self.message = "You're at full HP. (wow)"
                 audio.play("deny")
                 return
-            got = min(b["heal"], s.max_hp - s.hp)
+            got = min(b["heal"],s.max_hp - s.hp)
             s.heal(got)
-            b["count"] -= 1
+            b["count"] -=1
             player.clean_potions()
-            self.message = "Drank " + b["name"] + "! +"  + str(got) + " HP"
+            self.message = "Drank " + b["name"] + "! +" + str(got) + " HP"
             audio.play("heal")
             return
         names = self.names(player)
         if not names:
-            return 
-        self.cursor = min(self.cursor, len(names) - 1)
-        used, msg, amount = use_item(player, names[self.cursor])
+            return
+        self.cursor = min(self.cursor, len(names) -1)
+        used,msg,amount = use_item(player, names[self.cursor])
+        if msg == "SCAN_OIL":
+            self.message = scan_fn() if scan_fn else "Nothing detected."
+            audio.play("confirm")
+            return
         self.message = msg
         if used:
             audio.play("heal" if amount > 0 else "confirm")
         else:
             audio.play("deny")
         names = self.names(player)
-        self.cursor = min(self.cursor, max(0, len(names)-1))
+        self.cursor = min(self.cursor, max(0,len(names) -1))
     def draw(self, surface, player):
         is_brew = TABS[self.tab][1] == "potions"
         bs = self.brews(player) if is_brew else []
