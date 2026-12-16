@@ -1,4 +1,5 @@
-from items import ITEMS
+from items import ITEMS, ROCKET_PARTS, has_rocket
+from settings import FUEL_MIN, FUEL_MARS
 
 # mostly temp
 flags = {
@@ -13,6 +14,7 @@ flags = {
     "furnace_open": False,
     "rocket_built": False,
     "moon_unlocked": False,
+    "mars_unlocked": False,
     "space_talked": False,
 }
 
@@ -67,7 +69,9 @@ def shop_lines():
 
 def quest_txt():
     if flags["finished"]:
-        return "Quest complete! Explore freely"
+        if not flags["rocket_built"]:
+            return "Quest: Help the Scientist build a rocket!"
+        return "Space unlocked! Explore & gather fuel"
     if flags["has_ember"]:
         return "Quest: Return the ember to the Elder"
     if flags["furnace_open"]:
@@ -158,3 +162,29 @@ ARCADE_PRIZES = [
     (2500, "Carrot Stew", 2),
     (5000, "Corn Pie", 2),
 ]
+
+def scientist_lines(player):
+    inv = player.inventory
+    fuel = inv.get("Rocket Fuel", 0)
+    if flags["rocket_built"]:
+        return [
+            "* The rocket is fueled and huming on the pad!",
+            "* You have " + str(fuel) + " Rocket Fuel. (Need " + str(FUEL_MIN) + " for Moon, " + str(FUEL_MARS) + " for Mars.)", 
+        ]
+    if has_rocket(inv):
+        return [
+            "* Wait a sec... are those a Thruter, Hull Plate, and Control Chip?!",
+            "* I've ever build a spaceship using those parts. And I can finish it right away!",
+            "* Remember: you need at least " + str(FUEL_MIN) + " Rocket Fuel to make it through the asteroids.",
+        ]
+    if not flags["space_talked"]:
+        return [
+            "* Greetings my friend! I'm the town Scienties, and that frame beside me is a Spaceship.",
+            "* To finish it, I need 3 parts: a Thruster, a Hull Plate, and a Control Ship.",
+            "* Monsters in the caves drop em! You'll also need at least " + str(FUEL_MIN) + " Rocket Fuel from oil rocks or enemies.",
+        ]
+    parts = [p + " " + str(min(inv.get(p,0), 1)) + "/1" for p in ROCKET_PARTS]
+    return [
+        "* Still missing rocket ingredients! Check the caves and fight monsters:",
+        "* " + "   ".join(parts) + "   (Fuel: " +str(fuel) + "/" + str(FUEL_MIN) + " min)",
+    ]

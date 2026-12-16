@@ -9,7 +9,7 @@ from npc import NPC
 from enemy import OverworldEnemy
 from chest import Chest
 from door import Door
-from stats import make_enemy_stats
+from stats import make_enemy_stats, ENEMY_TYPE
 from battle import Battle
 from utils import draw_shadow, shake
 from ui import DialogueBox, ShopMenu, InventoryMenu, CraftMenu
@@ -27,6 +27,7 @@ from counter import CounterScene
 from journal import JournalScene
 from nodes import ResourceNode, spawn_daily
 from plot import Plot, make_farm_plots, clock_txt, current_day
+
 pygame.init()
 audio.init()
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
@@ -461,6 +462,26 @@ areas = {
         "plots": [],
     }
 }
+BASE_ENEMIES = {
+    name: [(int(e.pos.x), int(e.pos.y), e.kind) for e in area["enemies"]]
+    for name, area in areas.items()
+}
+def respawn_mobs():
+    defeated_enemies[:] = [
+        [a,x,y] for a,x,y in defeated_enemies
+        if any(
+            bx == x and by == y and ENEMY_TYPE[k].get("boss")
+            for bx, by, k in BASE_ENEMIES.get(a,[])
+        )
+    ]
+    for name, rows in BASE_ENEMIES.items():
+        cur = areas[name]["enemies"]
+        pos_set = {(int(e.pos.x), int(e.pos.y)) for e in cur}
+        for x,y,kind in rows:
+            if ENEMY_TYPE[kind].get("boss"):
+                continue
+            if (x,y) not in pos_set:
+                cur.append(OverworldEnemy(x,y,kind))
 
 current_area = "town"
 world = areas["town"]["world"]
@@ -516,6 +537,7 @@ while running:
         if day > player.last_day:
             player.last_day = day
             spawn_daily(areas, current_area, player.rect())
+            respawn_mobs()
             toast("Day " + str(day) + ": New trees & rocks sprouted!")
         for a_name, a in areas.items():
             pr = player.rect() if a_name == current_area else None

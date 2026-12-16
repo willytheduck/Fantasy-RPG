@@ -415,3 +415,60 @@ class CraftMenu:
             surface.blit(self.ft.render(self.message, False, DIALOGUE_NC),(box.x+8, box.bottom-28),)
         hint = self.ft.render("W/S move    E craft    Q leave" , False, DIALOGUE_BORDER)
         surface.blit(hint, (box.x+8, box.bottom-14))
+DESTINATION =[
+    ("moon", "Moon", FUEL_MIN, "Low-gravity craters. 50% fuel-rich ore!"),
+    ("mars", "Mars", FUEL_MARS, "Red frontier! Top=tier space ore & enemies."),
+    ("hole", "Black Hole", FUEL_HOLE, "Point of no return! restarts with rebirth perks."),
+]
+class LaunchMenu:
+    def __init__(self,ft):
+        self.ft = ft
+        self.cursor = 0
+        self.msg = ""
+    def reset(self):
+        self.cursor = 0
+        self.msg = ""
+    def move(self,d):
+        self.cursor = (self.cursor + d) % len(DESTINATION)
+        self.msg = ""
+        audio.play("select")
+    def launch(self,player):
+        key,name,cost, _ = DESTINATION[self.cursor]
+        fuel = player.inventory.get("Rocket Fuel", 0)
+        if fuel < cost:
+            self.msg = "Need " + str(cost) + " Rocket Fuel! (Have " + str(fuel) + ")"
+            audio.play("deny")
+            return None
+        player.inventory["Rocket Fuel"] -= cost
+        audio.play("confirm")
+        return key
+    def draw(self,surface, player):
+        fuel = player.inventory.get("Rocket Fuel", 0)
+        box = pygame.Rect(W//2 - 155,36,310,170)
+        bg = pygame.Surface(box.size, pygame.SRCALPHA)
+        bg.fill(DIALOGUE_BG)
+        surface.blit(bg, box.topleft)
+        pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
+        surface.blit(self.ft.render("Spaceship Launchpad", False, DIALOGUE_NC), (box.x+8, box.y + 6))
+        ftxt = "Fuel: " + str(fuel) + ("    Rebirths: " + str(player.reb) if player.reb else "")
+        f_img = self.ft.render(ftxt, False, TXT_COLOR)
+        surface.blit(f_img, (box.right - f_img.get_width() - 8, box.y + 6))
+        y = box.y + 32
+        for i, (key,name,cost,_) in enumerate(DESTINATION):
+            sel = i == self.cursor
+            can = fuel >= cost
+            shown = "???" if (key == "hole" and not can) else name
+            col = DIALOGUE_NC if sel else (TXT_COLOR if can else (130,130,145))
+            prefix = "> " if sel else "  "
+            surface.blit(self.ft.render(prefix + shown, False, col), (box.x + 10,y))
+            c_img = self.ft.render(str(cost) + " Fuel", False, col)
+            surface.blit(c_img, (box.right - c_img.get_width() -10,y))
+            y += 20
+        key,_,_,desc = DESTINATION[self.cursor]
+        if key == "hole" and fuel < FUEL_HOLE:
+            desc = "An impossible gravity anomaly... needs 100 Fuel."
+        surface.blit(self.ft.render(desc, False, TXT_COLOR), (box.x+8,box.bottom-52))
+        if self.msg:
+            surface.blit(self.ft.render(self.msg, False, DIALOGUE_NC), (box.x+8, box.bottom - 34))
+        hint = self.ft.render("W/S pick    E launch    Q cancel", False, DIALOGUE_BORDER)
+        surface.blit(hint, (box.x+8,box.bottom - 14))
