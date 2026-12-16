@@ -2,8 +2,9 @@ import math
 import random
 import pygame
 from settings import *
-from items import ITEMS, ownd_of_kind, count_kind, use_item
+from items import ITEMS, ownd_of_kind, count_kind, use_item, ROCKET_PARTS
 from audio import audio
+from story import flags
 from utils import shake
 
 
@@ -290,6 +291,17 @@ class Battle:
                         + ")"
                     )
                     audio.play("levelup")
+                    part_p = 1.0 if self.enemy.boss else ING_DROP
+                    if random.random() < part_p:
+                        part = random.choice(ROCKET_PARTS)
+                        self.player.gather(part, 1)
+                        self.message += " Got " + part + "!"
+                    fuel_p = BOSS_FUEL if self.enemy.boss else ENEMY_FUEL
+                    if random.random() < fuel_p:
+                        dbl = DBL_ROCKET if flags.get("rocket_built") else DBL_BASE
+                        fn = 2 if random.random() < dbl else 1
+                        self.player.gather("Rocket Fuel", fn)
+                        self.message += " +" + str(fn) + " Rocket Fuel" + (" (2x!)" if fn == 2 else "!")
                 if self.enemy.boss:
                     shake.start(6, 0.5)
                 self.phase = "win_msg"
@@ -382,6 +394,11 @@ class Battle:
             self.enemy.max_hp,
             (200, 60, 60),
         )
+        tag = " [SCALED]" if getattr(self.enemy, "scaled", False) else ""
+        st_txt = "ATK" + str(self.enemy.attack) + "  DEF " + str(self.enemy.defense) + tag
+        st_col = (255,190,90) if tag else (170,170,190)
+        st_img = self.ft.render(st_txt, False, st_col)
+        surface.blit(st_img, (W//2 - st_img.get_width()//2,34))
         # enemy
         if self.phase != "win_msg":
             ox = int(math.sin(self.shake * 60) * 3) if self.shake > 0 else 0
@@ -409,7 +426,7 @@ class Battle:
             self.draw_items(surface, box)
         else:
             y =box.y + 8
-            for line in wrap_txt(self.ft, self.message, box.width - 12)[:3]:
+            for line in wrap_txt(self.ft, self.message, box.width - 12)[:4]:
                 surface.blit(self.ft.render(line, False, TXT_COLOR), (box.x + 6, y))
                 y += 12
         if self.phase not in ("menu", "items"):
@@ -492,4 +509,4 @@ class Battle:
         for b in self.player.potions:
             if b["count"]>0:
                 out.append({"kind": "brew", "brew": b, "name": b["name"], "cnt": b["count"]})
-            return out
+        return out

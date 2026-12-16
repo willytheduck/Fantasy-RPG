@@ -18,7 +18,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
     nodes ={}
     daily_node ={}
     plots ={}
-    for name, area in areas.item():
+    for name, area in areas.items():
         for ch in area["chests"]:
             if ch.opened:
                 opened.append([name, int(ch.pos.x), int(ch.pos.y)])

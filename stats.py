@@ -1,3 +1,5 @@
+from settings import *
+from items import ITEMS
 class Stats:
     def __init__(self, name, max_hp, attack, defense, xp=0, coins=0):
         self.name = name
@@ -11,6 +13,7 @@ class Stats:
         self.hit_txt = "attacks"  # how the enemy atk
         self.boss = False
         self.special = None  # boss special atk info
+        self.scaled = False
 
     def is_alive(self):
         return self.hp > 0
@@ -135,11 +138,40 @@ ENEMY_TYPE = {
 }
 
 
-def make_enemy_stats(kind):
+def make_enemy_stats(kind, player=None):
     d = ENEMY_TYPE[kind]
-    s = Stats(kind, d["hp"], d["attack"], d["defense"], d["xp"], d["coins"])
+    hp = d["hp"]
+    atk = d["attack"]
+    dfn = d["defense"]
+    xp = d["xp"]
+    coins = d["coins"]
+    is_boss = d.get("boss", False)
+    scaled = False
+    if player is not None:
+        w = player.equipment.get("weapon")
+        a = player.equipment.get("armor")
+        w_atk = ITEMS[w].value if w in ITEMS else 0
+        a_def = ITEMS[a].value if a in ITEMS else 0
+        reb = player.reb
+        if is_boss:
+            add_hp = int(w_atk*BOSS_SCALE_HP + a_def * BOSS_SCALE_ARM + reb * BOSS_REB_HP)
+            add_atk = w_atk // 2 + a_def //2 + reb*2
+            add_def = w_atk//3 + reb
+        else:
+            add_hp = int(w_atk * SCALE_HP + reb * REB_HP)
+            add_atk = int(w_atk*SCALE_ATK) + reb
+            add_def = w_atk//4+reb
+        if add_hp > 0 or add_atk >0 or add_def >0:
+            scaled = True
+            hp += add_hp
+            atk += add_atk
+            dfn += add_def
+            xp += (w_atk//2) + reb*2
+            coins += (w_atk//2) + reb*3
+    s = Stats(kind,hp,atk,dfn, xp,coins)
     s.intro = d["intro"]
     s.hit_txt = d["hit"]
-    s.boss = d.get("boss", False)
+    s.boss = is_boss
     s.special = d.get("special")
+    s.scaled = scaled
     return s

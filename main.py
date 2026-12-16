@@ -512,6 +512,11 @@ while running:
     dt = clock.tick(FPS) / 1000
     if state not in ("ending", "title"):
         play_time += dt
+        day = current_day(play_time)
+        if day > player.last_day:
+            player.last_day = day
+            spawn_daily(areas, current_area, player.rect())
+            toast("Day " + str(day) + ": New trees & rocks sprouted!")
         for a_name, a in areas.items():
             pr = player.rect() if a_name == current_area else None
             for r in a["resources"]:
@@ -602,6 +607,9 @@ while running:
                     do_save(True)
                 elif event.key == pygame.K_r:
                     cycle_seed()
+                elif event.key == pygame.K_f:
+                    toast(scan_oil())
+                    audio.play("confirm" if player.inventory.get("Oil Detector", 0) >0 else "deny")
                 elif DEBUG and event.key == pygame.K_4:
                     flags["has_ember"] = True  # for testing
                 elif DEBUG and event.key == pygame.K_5:
@@ -638,6 +646,11 @@ while running:
                         player.inventory[n] = player.inventory.get(n, 0) + 5
                     for s in ("Sunberry Seed", "Lemon Seed", "Pepper Seed", "Nightcap Spore", "Bitter Seed"):
                         player.inventory[s] = player.inventory.get(s,0) + 3
+                elif DEBUG and event.key == pygame.K_F3:
+                    for p in ("Thruster", "Hull Plate", "Control Chip"):
+                        player.inventory[p] = player.inventory.get(p,0) + 1
+                    player.inventory["Rocket Fuel"] = player.inventory.get("Rocket Fuel", 0) + 10
+                    toast("DEBUG: +Rocket Parts & +10 Fuel")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -679,7 +692,7 @@ while running:
                 elif event.key in (pygame.K_s, pygame.K_DOWN):
                     inv_menu.move(1, player)
                 elif event.key in (pygame.K_e, pygame.K_RETURN):
-                    inv_menu.use(player)
+                    inv_menu.use(player, scan_oil)
                 elif event.key in (pygame.K_a,pygame.K_LEFT):
                     inv_menu.switch_tab(-1)
                 elif event.key in (pygame.K_d, pygame.K_RIGHT):
@@ -757,7 +770,7 @@ while running:
         for e in enemies:
             if e.can_trigger() and player.rect().colliderect(e.rect()):
                 battle_enemy = e
-                battle_stats = make_enemy_stats(e.kind)
+                battle_stats = make_enemy_stats(e.kind, player)
                 encounter_timer = 0.7
                 audio.play("encounter")
                 state = "encounter"

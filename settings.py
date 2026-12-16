@@ -96,7 +96,17 @@ OIL_CHANCE = 0.15 # 15% a rock/ore has fuel
 OIL_SPACE = 0.5 # 50% an ore has fuel
 DBL_BASE = 0.001 #0.1% to double (hehe)
 DBL_ROCKET = 0.20 # 20% double chance with rocket
+ENEMY_FUEL = 0.12 #12% enemy chance for rocket fuel
+BOSS_FUEL = 0.50 # 50% boss chance for rocket fuel
 
 #rebirth perks
 REB_FARM = 0.5 #+50% crop growth speed/rebirth
 REB_MINE = 1 #+1x pick/axe dmg mult/rebirth
+
+#enemy scaling
+SCALE_HP = 2.5
+SCALE_ATK = 0.5
+BOSS_SCALE_HP = 6
+BOSS_SCALE_ARM = 4
+REB_HP = 8
+BOSS_REB_HP = 25
