@@ -12,14 +12,14 @@ from door import Door
 from stats import make_enemy_stats, ENEMY_TYPE
 from battle import Battle
 from utils import draw_shadow, shake
-from ui import DialogueBox, ShopMenu, InventoryMenu, CraftMenu
+from ui import DialogueBox, ShopMenu, InventoryMenu, CraftMenu, LaunchMenu
 from ending import EndingScreen
 from audio import audio
 from title import TitleScreen
 from story import flags
 from nodes import ResourceNode
 from plot import Plot, make_farm_plots, clock_txt
-from items import ownd_of_kind
+from items import ownd_of_kind, has_rocket, ROCKET_PARTS
 from peak.game import PeakGame
 from cutting import CuttingBoardScene
 from cooking import CookScene
@@ -44,6 +44,7 @@ seed_shop = ShopMenu(ft, story.SEED_STOCK, "Garden Stall", ("crop",))
 active_shop = shop
 seed_sel = None
 inv_menu = InventoryMenu(ft)
+launch_menu = LaunchMenu(ft)
 craft_menu = CraftMenu(ft)
 cutting_board = CuttingBoardScene(ft)
 ending = EndingScreen(ft)
@@ -158,6 +159,32 @@ def collector_done():
         flags["collector_done"] = True
         toast("New recipe at the Forge: Gatherer's Plate!")
     return None
+
+def scientist_done():
+    flags["space_talked"]= True
+    if not flags["rocket_built"] and has_rocket(player.inventory):
+        for p in ROCKET_PARTS:
+            player.inventory[p] -= 1
+        flags["rocket_built"] = True
+        toast("Rocket built! Double fuel chance is now 20%!")
+        launch_menu.reset()
+        return "launch"
+    if flags["rocket_built"]:
+        launch_menu.reset()
+        return "launch"
+    return None
+def do_launch(dest):
+    global state
+    if dest == "moon":
+        flags["moon_unlocked"] = True
+        toast("Launched toward Moon! weee (-" + str(FUEL_MIN) + " Fuel)")
+    elif dest == "mars":
+        flags["mars_unlocked"] = True
+        toast("Launched toward Mars! weeee (-" + str(FUEL_MARS) + " Fuel)")
+    elif dest == "hole":
+        toast("BLACK HOLE! o no (-" + str(FUEL_HOLE) + " Fuel)")
+    state = "town"
+    do_save()
 
 def shop_done():
     global active_shop
@@ -292,6 +319,26 @@ areas = {
                 (100,180,220),
                 station="Counter",
                 action = "serve",
+            ),
+            NPC(
+                34*TILE_SIZE,
+                9*TILE_SIZE,
+                "Scientist",
+                lambda: story.scientist_lines(player),
+                (230,230,245),
+                on_done=scientist_done,
+                marker=lambda: (not flags["space_talked"])
+                or (not flags["rocket_built"] and has_rocket(player.inventory)),
+            ),
+            NPC(
+                36*TILE_SIZE,
+                8*TILE_SIZE,
+                "Spaceship",
+                None,
+                (170,180,195),
+                station="Spaceship",
+                action="Launch",
+                size=32,
             )
         ],
         "plots": [],
@@ -608,6 +655,13 @@ while running:
                         elif isinstance(thing, NPC) and thing.station == "Counter":
                             counter_scene.open(player)
                             state = "counter"
+                        elif isinstance(thing,NPC) and thing.station == "Spaceship":
+                            if not flags["rocket_built"]:
+                                toast("Talk to the Scientist to build the rocket first!")
+                                audio.play("deny")
+                            else:
+                                launch_menu.reset()
+                                state = "launch"
                         elif isinstance(thing,NPC) and thing.station:
                             craft_menu.open(thing.station)
                             state="craft"
@@ -708,6 +762,17 @@ while running:
                 elif event.key in (pygame.K_q, pygame.K_ESCAPE):
                     state = "town"
                     do_save()
+            elif state == "launch":
+                if event.key in (pygame.K_w, pygame.K_UP):
+                    launch_menu.move(-1)
+                elif event.key in (pygame.K_s, pygame.K_DOWN):
+                    launch_menu.move(1)
+                elif event.key in (pygame.K_e, pygame.K_RETURN):
+                    dest = launch_menu.launch(player)
+                    if dest:
+                        do_launch(dest)
+                elif event.key in (pygame.K_q, pygame.K_ESCAPE):
+                    state = "town"
             elif state == "inventory":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     inv_menu.move(-1, player)
@@ -844,7 +909,7 @@ while running:
     elif state != "encounter":
         audio.music("town" if current_area in ("town", "farm") else "dungeon")
     # draw
-    if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft", "journal"):
+    if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft", "journal", "launch"):
         # camera follow player
         camera.x = player.pos.x + player.size / 2 - W / 2
         camera.y = player.pos.y + player.size / 2 - H / 2
@@ -907,6 +972,8 @@ while running:
                 px = near.pos.x - camera.x + near.size / 2 - prompt.get_width() / 2
                 py = near.pos.y - camera.y - 12
                 canvas.blit(prompt, (int(px), int(py)))
+            fuel = player.inventory.get("Rocket Fuel", 0)
+            ftag = "  Fuel: " + str(fuel) if (flags["space_talked"] or fuel > 0) else ""
             # HUD
             hud = (
                 "LV "
@@ -921,8 +988,9 @@ while running:
                 + str(player.xp_to_next())
                 + "   Coins: "
                 + str(player.coins)
+                + ftag
             )
-            hud_bg = pygame.Surface((260,48), pygame.SRCALPHA)
+            hud_bg = pygame.Surface((310,48), pygame.SRCALPHA)
             hud_bg.fill((10,10,22,170))
             canvas.blit(hud_bg, (2,2))
             canvas.blit(ft.render(hud, False, TXT_COLOR), (6, 5))
@@ -952,6 +1020,8 @@ while running:
             inv_menu.draw(canvas, player)
         if state == "craft":
             craft_menu.draw(canvas, player)
+        if state == "launch":
+            launch_menu.draw(canvas, player)
         if state == "journal":
             journal_scene.draw(canvas, player)
         if state == "encounter" and int(encounter_timer * 10) % 2 == 0:

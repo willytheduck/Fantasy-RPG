@@ -234,7 +234,7 @@ class InventoryMenu:
             bs = self.brews(player)
             if not bs:
                 return
-            self.cursor = min(self.cusor, len(bs) -1)
+            self.cursor = min(self.cursor, len(bs) -1)
             b = bs[self.cursor]
             if b["heal"] <= 0:
                 self.message = "Combat/Order brew! Use it in battler or sell to get moneh!"

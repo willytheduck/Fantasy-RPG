@@ -291,13 +291,13 @@ class Battle:
                         + ")"
                     )
                     audio.play("levelup")
-                    part_p = 1.0 if self.enemy.boss else ING_DROP
-                    if random.random() < part_p:
+                part_p = 1.0 if self.enemy.boss else ING_DROP
+                if random.random() < part_p:
                         part = random.choice(ROCKET_PARTS)
                         self.player.gather(part, 1)
                         self.message += " Got " + part + "!"
-                    fuel_p = BOSS_FUEL if self.enemy.boss else ENEMY_FUEL
-                    if random.random() < fuel_p:
+                fuel_p = BOSS_FUEL if self.enemy.boss else ENEMY_FUEL
+                if random.random() < fuel_p:
                         dbl = DBL_ROCKET if flags.get("rocket_built") else DBL_BASE
                         fn = 2 if random.random() < dbl else 1
                         self.player.gather("Rocket Fuel", fn)
@@ -395,7 +395,7 @@ class Battle:
             (200, 60, 60),
         )
         tag = " [SCALED]" if getattr(self.enemy, "scaled", False) else ""
-        st_txt = "ATK" + str(self.enemy.attack) + "  DEF " + str(self.enemy.defense) + tag
+        st_txt = "ATK " + str(self.enemy.attack) + "  DEF " + str(self.enemy.defense) + tag
         st_col = (255,190,90) if tag else (170,170,190)
         st_img = self.ft.render(st_txt, False, st_col)
         surface.blit(st_img, (W//2 - st_img.get_width()//2,34))

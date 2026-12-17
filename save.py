@@ -22,15 +22,15 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         for ch in area["chests"]:
             if ch.opened:
                 opened.append([name, int(ch.pos.x), int(ch.pos.y)])
-            nodes[name] = [
-                [n.depleted, n.respawn_left, n.hp, n.has_oil]
-                for n in area["resources"] if not n.daily
-            ]
-            daily_node[name] = [
-                [int(n.pos.x), int(n.pos.y), n.kind, n.has_oil, n.hp]
-                for n in area["resources"] if n.daily and not n.depleted
-            ]
-            plots[name] = [[p.state, p.seed, p.plated_at, p.watered, p.fert] for p in area["plots"]]
+        nodes[name] = [
+            [n.depleted, n.respawn_left, n.hp, n.has_oil]
+            for n in area["resources"] if not n.daily
+        ]
+        daily_node[name] = [
+            [int(n.pos.x), int(n.pos.y), n.kind, n.has_oil, n.hp]
+            for n in area["resources"] if n.daily and not n.depleted
+        ]
+        plots[name] = [[p.state, p.seed, p.planted_at, p.watered, p.fert] for p in area["plots"]]
     data = {
         "version": 3,
         "area": current_area,

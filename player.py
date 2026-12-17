@@ -127,7 +127,7 @@ class Player:
     def reset_reb(self):
         self.reb += 1
         self.coins = 0
-        self.inventory.clear
+        self.inventory.clear()
         self.equipment = {"weapon": None, "armor": None}
         self.xp = 0
         self.lvl = 1

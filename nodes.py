@@ -99,7 +99,7 @@ class ResourceNode:
             luck = 0.05 * (2 if has_part else 1)
             got_fuel = self.has_oil or (random.random() < luck)
             if got_fuel:
-                dbl = DBL_ROCKET if flags.get("rocket_build") else DBL_BASE
+                dbl = DBL_ROCKET if flags.get("rocket_built") else DBL_BASE
                 fn = 2 if random.random() < dbl else 1
                 player.gather("Rocket Fuel", fn)
                 msg += "  +" + str(fn) + " Rocket Fuel " + (" (2x!)" if fn == 2 else "")

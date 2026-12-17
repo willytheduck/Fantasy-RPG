@@ -173,7 +173,7 @@ def scientist_lines(player):
         ]
     if has_rocket(inv):
         return [
-            "* Wait a sec... are those a Thruter, Hull Plate, and Control Chip?!",
+            "* Wait a sec... are those a Thruster, Hull Plate, and Control Ship?!",
             "* I've ever build a spaceship using those parts. And I can finish it right away!",
             "* Remember: you need at least " + str(FUEL_MIN) + " Rocket Fuel to make it through the asteroids.",
         ]

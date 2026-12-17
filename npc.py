@@ -34,7 +34,7 @@ class NPC:
                 #temp
                 pygame.draw.rect(self.sprite, (85,90,105), (2,self.size-8,self.size-4, 6))
                 pygame.draw.rect(self.sprite, (210,220,235), (10,8,12,18))
-                pygame.draw.polygon(self.sprite, (220,75,55, [(16,1),(9,9), (23,9)]))
+                pygame.draw.polygon(self.sprite, (220,75,55), [(16,1),(9,9), (23,9)])
                 pygame.draw.rect(self.sprite, (90,200,250), (14,13,4,4))
             else:
                 self.sprite.fill(color)
