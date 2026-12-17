@@ -54,7 +54,7 @@ class Audio:
         self.sounds["hazard"] = self._tone([(130,80),(95,110)],0.28)
         self.sounds["cork"] = self._tone([(320,35), (720,60)], 0.25)
         self.sounds["cook"] = self._tone([(440,60), (554,60), (659, 90)], 0.22)
-
+        self.sounds["laser"] = self._tone([(920,22), (460,40)], 0.16)
         # real files
         for name in list(self.sounds.keys()):
             for ext in (".wav", ".ogg"):
