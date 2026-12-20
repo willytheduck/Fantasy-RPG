@@ -537,7 +537,26 @@ areas = {
             OverworldEnemy(16*TILE_SIZE, 18*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(20*TILE_SIZE, 14*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(28*TILE_SIZE, 6*TILE_SIZE, "Red Stalker"),
-        ]
+            OverworldEnemy(32*TILE_SIZE, 29*TILE_SIZE, "Red Stalker"),
+            OverworldEnemy(28*TILE_SIZE, 29*TILE_SIZE, "Red Stalker"),
+            OverworldEnemy(32*TILE_SIZE, 25*TILE_SIZE, "Red Stalker"),
+            OverworldEnemy(44*TILE_SIZE, 16*TILE_SIZE, "Mars Overlord"),
+        ],
+        "chests": [
+            Chest(33*TILE_SIZE, 10*TILE_SIZE, coins=90, item="Martian Ore"),
+            Chest(27*TILE_SIZE, 30*TILE_SIZE, coins=75, item="Rocket Fuel"),
+        ],
+        "doors": [Door(2,16,2,2,"town",(35,11), "Return to Earth")],
+        "spawn": (5,16),
+        "resources": [
+            ResourceNode(7*TILE_SIZE, 15*TILE_SIZE, "Martian Ore", has_oil=True),
+            ResourceNode(7*TILE_SIZE, 19*TILE_SIZE,"Martian Ore"),
+            ResourceNode(27*TILE_SIZE, 9*TILE_SIZE, "Martian Ore", has_oil=True),
+            ResourceNode(33*TILE_SIZE, 5*TILE_SIZE, "Martian Ore"),
+            ResourceNode(27*TILE_SIZE, 25*TILE_SIZE, "Martian Ore", has_oil=True),
+            ResourceNode(33*TILE_SIZE, 29*TILE_SIZE, "Martian Ore"),
+        ],
+        "plots": [],
     }
 }
 BASE_ENEMIES = {
@@ -941,13 +960,15 @@ while running:
             if space_scene.outcome == "win":
                 if space_scene.dest == "moon":
                     flags["moon_unlocked"] = True
-                    toast("Reached Moon! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
+                    enter_area("moon")
+                    toast("Landed on Moon! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
                 elif space_scene.dest == "mars":
                     flags["moon_unlocked"] = True
                     flags["mars_unlocked"] = True
-                    toast("Reached Mars! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
+                    enter_area("mars")
+                    toast("Landed on Mars! +" + str(space_scene.bonus_coins) +"c +" + str(space_scene.bonus_fuel) + " Fuel")
                 elif space_scene.dest == "hole":
-                    toast("Entered the Black Hole!")
+                    toast("Entered the Black Hole! (NOOOooooo...)")
             else:
                 toast("Returned safely to Cinderwick.")
             state = "town"
