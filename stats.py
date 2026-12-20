@@ -135,6 +135,42 @@ ENEMY_TYPE = {
             "mult": 2,
         },
     },
+    "Crater Hopper": {
+        "hp": 58, "attack": 18, "defense": 7, "xp": 18, "coins": 15,
+        "color": (185, 190,210),
+        "intro": "* Crater Hopper bounces in low gravity! (boing boing)",
+        "hit": "slams down with a moon-rock headbutt",
+    },
+    "Lunar Titan": {
+        "hp": 220, "attack": 26, "defense": 10, "xp": 90, "coins": 160,
+        "color": (205,210,235), "size": 32, "boss": True,
+        "intro": "* The lunar Titan guards the silent craters. (shhhh)",
+        "hit": "swings a meteoric arm (shing shing)",
+        "special": {
+            "every": 3,
+            "charge": "* The Lunar Titan pulls moon dust into orbit... (kirby)",
+            "hit": "drops a crater-slam",
+            "mult": 2,
+        },
+    },
+    "Red Stalker": {
+        "hp": 75, "attack": 22, "defense": 9, "xp": 24, "coins": 22,
+        "color": (215, 90,60),
+        "intro": "* Red Stalker emerges from the rust storm!",
+        "hit": "slashes with iron claws (shing shing)",
+    },
+    "Mars Overlord": {
+        "hp": 280, "attack": 32, "defense": 13, "xp": 130, "coins": 220,
+        "color": (225, 70, 45), "size": 32, "boss": True,
+        "intro": "* The Mars Overlord towers over the crimson sand.",
+        "hit": "strikes with a molet spear (undyne??)",
+        "special": {
+            "every": 3,
+            "charge": "* The Mars Overlord ignites the red dust...",
+            "hit": "KABOOOM",
+            "mult": 2.2,
+        },
+    },
 }
 
 

@@ -4,7 +4,7 @@ import save
 import story
 from settings import *
 from player import Player
-from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP, GROTTO_MAP, FROST_MAP, FURNACE_MAP
+from world import World, TOWN_MAP, DUNGEON_MAP, FARM_MAP, GROTTO_MAP, FROST_MAP, FURNACE_MAP, MOON_MAP, MARS_MAP
 from npc import NPC
 from enemy import OverworldEnemy
 from chest import Chest
@@ -501,6 +501,43 @@ areas = {
         "spawn": (5,16),
         "resources": [],
         "plots": [],
+    },
+    "moon": {
+        "world": World(MOON_MAP, MOON_FLOOR, MOON_WALL_TOP, MOON_WALL_FRONT),
+        "npcs": [],
+        "enemies": [
+            OverworldEnemy(16*TILE_SIZE, 8*TILE_SIZE, "Crater Hopper"),
+            OverworldEnemy(21*TILE_SIZE,7*TILE_SIZE, "Crater Hopper"),
+            OverworldEnemy(16*TILE_SIZE, 23*TILE_SIZE, "Crater Hopper"),
+            OverworldEnemy(21*TILE_SIZE, 24*TILE_SIZE, "Crater Hopper"),
+            OverworldEnemy(30*TILE_SIZE, 15*TILE_SIZE, "Crater Hopper"),
+            OverworldEnemy(34*TILE_SIZE, 19*TILE_SIZE, "Crater Hopper"),
+            OverworldEnemy(43*TILE_SIZE,16*TILE_SIZE, "Lunar Titan"),
+        ],
+        "chests": [
+            Chest(22*TILE_SIZE, 11*TILE_SIZE, coins = 60, item="Lunar Ore"),
+            Chest(15*TILE_SIZE, 23*TILE_SIZE, coins=50,item="Rocket Fuel"),
+        ],
+        "doors": [Door(2,16,2,2,"town",(35,11),"Return to Earth")],
+        "spawn": (5,16),
+        "resources": [
+            ResourceNode(7*TILE_SIZE, 15*TILE_SIZE, "Lunar Ore", has_oil=True),
+            ResourceNode(7*TILE_SIZE, 19*TILE_SIZE, "Lunar Ore"),
+            ResourceNode(15*TILE_SIZE, 10*TILE_SIZE, "Lunar Ore", has_oil=True),
+            ResourceNode(22*TILE_SIZE, 6*TILE_SIZE, "Lunar Ore"),
+            ResourceNode(15*TILE_SIZE, 27*TILE_SIZE, "Lunar Ore", has_oil=True),
+            ResourceNode(22*TILE_SIZE,28*TILE_SIZE, "Lunar Ore"),
+        ],
+        "plots": [],
+    },
+    "mars": {
+        "world": World(MARS_MAP, MARS_FLOOR, MARS_WALL_TOP, MARS_WALL_FRONT),
+        "npcs": [],
+        "enemies": [
+            OverworldEnemy(16*TILE_SIZE, 18*TILE_SIZE, "Red Stalker"),
+            OverworldEnemy(20*TILE_SIZE, 14*TILE_SIZE, "Red Stalker"),
+            OverworldEnemy(28*TILE_SIZE, 6*TILE_SIZE, "Red Stalker"),
+        ]
     }
 }
 BASE_ENEMIES = {

@@ -40,7 +40,17 @@ NODE_TYPE = {
         "hp": 12, "tool": "pickaxe", "hand_ok": False,
         "drop": "Silver Ore", "amount": (1,2), "action": "Mine",
         "color": (210,225,245), "respawn": 360,
-    }
+    },
+    "Lunar Ore": {
+        "hp": 14, "tool": "pickaxe", "hand_ok": False,
+        "drop": "Lunar Ore", "amount": (1,2), "action": "Mine",
+        "color": (195,200,220), "respawn": 240,
+    },
+    "Martian Ore": {
+        "hp": 16, "tool": "pickaxe", "hand_ok": False,
+        "drop": "Martian Ore", "amount": (1,2), "action": "Mine",
+        "color": (215, 95,65), "respawn": 240,
+    },
 }
 
 class ResourceNode:
@@ -95,8 +105,11 @@ class ResourceNode:
         player.gather(d["drop"], n)
         msg = "+" + str(n) + " " + d["drop"]
         if d["tool"] == "pickaxe":
-            has_part = any(player.inventory.get(p,0)> 0 for p in ROCKET_PARTS)
-            luck = 0.05 * (2 if has_part else 1)
+            if self.kind in ("Lunar Ore", "Martian Ore"):
+                luck = OIL_SPACE
+            else:
+                has_part = any(player.inventory.get(p,0)>0 for p in ROCKET_PARTS)
+                luck = 0.05 * (2 if has_part else 1)
             got_fuel = self.has_oil or (random.random() < luck)
             if got_fuel:
                 dbl = DBL_ROCKET if flags.get("rocket_built") else DBL_BASE
@@ -137,6 +150,8 @@ DAILY_RULES = {
     "dungeon": ("Rock", 3, OIL_CHANCE, 14),
     "grotto": ("Rock", 3, OIL_CHANCE, 14),
     "frost": ("Rock", 3, OIL_CHANCE, 14),
+    "moon": ("Lunar Ore", 3, OIL_SPACE, 12),
+    "mars": ("Martian Ore", 3, OIL_SPACE, 12),
 }
 def spawn_daily(areas, cur_area, player_rect):
     for name, (kind, count, oil_p, cap) in DAILY_RULES.items():

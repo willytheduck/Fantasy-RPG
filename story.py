@@ -120,7 +120,23 @@ BOSSES = {
             "* In the furnace, a tiny ember glows. The three hearts warm it, and it hums like a kettle.",
             "* You carefully pick it up. (Quest updated.)",
         ]
-    }
+    },
+    "Lunar Titan": {
+        "flag": "moon_boss",
+        "drop": "Lunar Ore",
+        "lines": [
+            "* The Lunar Titan crumbles into glowing moonston (oo shiny..)",
+            "* You gather some pure Lunar Ore from its core!",
+        ],
+    },
+    "Mars Overlord": {
+        "flag": "mars_boss",
+        "drop": "Martian Ore",
+        "lines": [
+            "* The Mars Overlord kneels in the red dust.",
+            "* Its crimson core cools into rich Martian Ore!",
+        ],
+    },
 }
 
 

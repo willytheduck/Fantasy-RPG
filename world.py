@@ -101,6 +101,28 @@ def build_farm(cols=30, rows=20):
         grid[r][0] = "#"
         grid[r][cols-1] = "#"
     return ["".join(row) for row in grid]
+def build_moon():
+    rooms = [
+        (2,13,8,8), #entrance
+        (14,5,10,8), #north
+        (14,22,10,8), #south
+        (28,13,9,9), #middle
+        (40,13,8,9), #boss crater
+    ]
+    links = [(0,1),(0,2),(1,3),(2,3),(3,4)]
+    pillars = [(17,7), (20,10), (17,25), (20,27), (32,17)]
+    return build_rooms(rooms, links, pillars)
+def build_mars():
+    rooms = [
+        (2,13,8,8), #entrance
+        (14,13,8,8), #hub
+        (26,4,9,8), #north
+        (26,24,9,8), #south
+        (39,12,9,10), #boss citadel
+    ]
+    links = [(0,1), (1,2), (1,3), (2,4), (3,4)]
+    pillars = [(17,15), (19,18), (30,27), (41,14), (41,19)]
+    return build_rooms(rooms, links, pillars)
 
 TOWN_MAP = build_town()
 DUNGEON_MAP = build_dungeon()
@@ -108,6 +130,8 @@ FARM_MAP = build_farm()
 GROTTO_MAP = build_grotto()
 FROST_MAP = build_frost()
 FURNACE_MAP = build_furnace()
+MOON_MAP = build_moon()
+MARS_MAP = build_mars()
 
 
 class World:
