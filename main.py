@@ -719,8 +719,13 @@ while running:
                 elif DEBUG and event.key == pygame.K_F3:
                     for p in ("Thruster", "Hull Plate", "Control Chip"):
                         player.inventory[p] = player.inventory.get(p,0) + 1
-                    player.inventory["Rocket Fuel"] = player.inventory.get("Rocket Fuel", 0) + 10
-                    toast("DEBUG: +Rocket Parts & +10 Fuel")
+                elif DEBUG and event.key == pygame.K_F4:
+                    player.inventory["Rocket Fuel"] = player.inventory.get("Rocket Fuel", 0) + 100
+                    toast("DEBUG: +100 Rocket Fuel")
+                elif DEBUG and event.key == pygame.K_F6:
+                    for n in ("Lunar Ore", "Martian Ore", "Silver Ore"):
+                        player.inventory[n] = player.inventory.get(n,0) + 10
+                    toast("DEBUG: +10 Space Ores (check Fore!!)")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()

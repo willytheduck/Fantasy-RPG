@@ -117,6 +117,11 @@ ITEMS = {
     "Control Chip": Item("Control Chip", "ingredient", 0,0, "Navigation chip for spaceflight."),
     "Rocket Fuel": Item("Rocket Fuel", "material", 0,0, "Refined fuel. Needs 5+ to launch. (wooo)"),
     "Oil Detector": Item("Oil Detector", "tool", 1,25,"Use [I] or [F] to sense nearby oil ore."),
+    "Lunar Ore": Item("Lunar Ore", "material", 0, 24, "Pale crater ore from the moon (ooo magik)"),
+    "Martian Ore": Item("Martian Ore", "material", 0, 36, "Dense crimson ore from Mars (looks like a rock :v)"),
+    "Lunar Armor": Item("Lunar Armor", "armor", 12,0, "+12 defense. Can it fly?"),
+    "Astral Blade": Item("Astral Blade", "weapon", 15,0,"+15 attack. Looks liek a sword hm"),
+    "Cosmic Aegis": Item("Cosmic Aegis", "armor", 18,0,"+18 defense. Can you fight cosmic garou?")
 }
 for base in ("Radish Salad", "Carrot Stew", "Corn Pie", "Sunberry Tart", "Ember Soup"):
     it = ITEMS[base]
