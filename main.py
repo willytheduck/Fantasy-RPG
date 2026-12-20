@@ -579,6 +579,31 @@ def respawn_mobs():
                 continue
             if (x,y) not in pos_set:
                 cur.append(OverworldEnemy(x,y,kind))
+def trigger_rebirth():
+    global play_time
+    player.reset_reb()
+    for k in flags:
+        flags[k] = False
+    defeated_enemies.clear()
+    play_time = 0.0
+    for name, area in areas.items():
+        for ch in area["chests"]:
+            ch.opened = False
+        for p in area["plots"]:
+            p.state = "empty"
+            p.seed = None
+            p.planted_at = 0.0
+            p.watered = False
+            p.fert = False
+        area["resources"] = [n for n in area["resources"] if not n.daily]
+        for n in area["resources"]:
+            n.depleted = False
+            n.respawn_left =0.0
+            n.hp = n.max_hp
+        area["enemies"] = [OverworldEnemy(x,y,k) for x,y,k in BASE_ENEMIES.get(name, [])]
+    enter_area("town")
+    do_save()
+    toast("REBIRTH #" + str(player.reb) +"! Farm/Mine faster + Hand-mine ores! (wow)")
 
 current_area = "town"
 world = areas["town"]["world"]
@@ -957,22 +982,25 @@ while running:
     elif state == "space":
         space_scene.update(dt, keys)
         if space_scene.done:
+            state = "town"
             if space_scene.outcome == "win":
                 if space_scene.dest == "moon":
                     flags["moon_unlocked"] = True
                     enter_area("moon")
                     toast("Landed on Moon! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
+                    do_save()
                 elif space_scene.dest == "mars":
                     flags["moon_unlocked"] = True
                     flags["mars_unlocked"] = True
                     enter_area("mars")
                     toast("Landed on Mars! +" + str(space_scene.bonus_coins) +"c +" + str(space_scene.bonus_fuel) + " Fuel")
+                    do_save()
                 elif space_scene.dest == "hole":
-                    toast("Entered the Black Hole! (NOOOooooo...)")
+                    trigger_rebirth()
+                    continue
             else:
                 toast("Returned safely to Cinderwick.")
-            state = "town"
-            do_save()
+                do_save()
     # music
     if state == "title":
         audio.music("title")
