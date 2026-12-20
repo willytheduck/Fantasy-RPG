@@ -36,7 +36,7 @@ class Spark:
         self.pos += self.vel * dt
 class SpaceScene:
     def __init__(self, ft):
-        self.ft = self.ft
+        self.ft = ft
         self.big = pygame.font.Font(None, 26)
         self.spr = load_image("Space_Rocket.png", (20,24))
         self.player = None
@@ -199,3 +199,92 @@ class SpaceScene:
         else:
             audio.play("deny")
             self.banner = "HULL REACHED! RETURNING HOME..."
+    def handle_key(self,key):
+        if self.phase == "over" and key in (pygame.K_e, pygame.K_RETURN, pygame.K_SPACE):
+            audio.play("confirm")
+            self.done = True
+        elif self.phase == "fly" and key == pygame.K_q:
+            #emergency
+            self.outcome = "lose"
+            self.done = True
+    def draw(self,surf):
+        bg = (16,8,20) if self.dest == "hole" else (8,10,22)
+        surf.fill(bg)
+        #stars
+        for x,y,spd, sz in self.stars:
+            col = (200,140,255) if self.dest == "hole" else (180,195,230)
+            pygame.draw.rect(surf,col,(int(x), int(y), sz,sz))
+        #dest
+        prog = min(1.0, self.t/max(0.1, self.dur))
+        if prog > 0.65:
+            dy = int(-30 + (prog-0.65)*180)
+            if self.dest == "moon":
+                pygame.draw.circle(surf, (190,195,210), (W//2,dy),36)
+                pygame.draw.circle(surf, (145,150,165), (W//2-12,dy-6),8)
+            elif self.dest == "mars":
+                pygame.draw.circle(surf, (210,95,55), (W//2,dy),40)
+                pygame.draw.circle(surf, (165,65,40), (W//2-12,dy-6),8)
+            else:
+                pygame.draw.circle(surf, (140,60,220), (W//2, dy+16), 46,3)
+                pygame.draw.circle(surf, (0,0,0), (W//2, dy + 16),34)
+        #bullet
+        for b in self.bullets:
+            pygame.draw.rect(surf, (120,235,255), (int(b.pos.x)-1, int(b.pos.y)-6,3,9))
+        #asteroid
+        for r in self.rocks:
+            cx, cy = int(r.pos.x), int(r.pos.y)
+            pygame.draw.circle(surf, r.col, (cx,cy), r.r)
+            pygame.draw.circle(surf, (65,60,65), (cx - r.r//3, cy - r.r//4), max(2,r.r//3))
+            pygame.draw.circle(surf, (235,225,220), (cx,cy), r.r,1)
+        #sparks
+        for sp in self.sparks:
+            pygame.draw.rect(surf, sp.col, (int(sp.pos.x), int(sp.pos.y), 2,2))
+        #rocket blink when invul
+        if self.inv <= 0 or int(self.inv * 14) % 2 ==0:
+            rx,ry = int(self.pos.x), int(self.pos.y)
+            flm = random.randint(5,11)
+            pygame.draw.polygon(surf, (255,165, 50), [(rx-4, ry + 10), (rx+4, ry+10), (rx,ry+10+flm)])
+            if self.spr:
+                surf.blit(self.spr, self.spr.get_rect(center=(rx,ry)))
+            else:
+                pygame.draw.polygon(surf, (220,75,55), [(rx,ry-12), (rx-7,ry-2), (rx+7, ry-2)])
+                pygame.draw.rect(surf,(215,225,235), (rx-6, ry-2,12,13))
+                pygame.draw.polygon(surf,(220,75,55), [(rx-6,ry+5), (rx-10,ry+11), (rx-6,ry+11)])
+                pygame.draw.polygon(surf,(220,75,55), [(rx+6, ry+5), (rx+10, ry+11), (rx+6, ry+11)])
+                pygame.draw.rect(surf, (100,215,255), (rx-2,ry,4,5))
+        #Top HUD
+        pygame.draw.rect(surf, (12,12,24), (0,0,W,28))
+        pygame.draw.line(surf, DIALOGUE_BORDER, (0,28), (W,28),1)
+        surf.blit(self.ft.render("HULL", False, TXT_COLOR), (8,8))
+        for i in range(self.max_hull):
+            col = (80,220,125) if i < self.hull else (60,30,35)
+            pygame.draw.rect(surf,col,(42+i*12,8,9,10))
+        #fuel (progress bar)
+        bar = pygame.Rect(130,9,210,10)
+        pygame.draw.rect(surf, (30,25,45),bar)
+        pygame.draw.rect(surf,(255,185,65), (bar.x,bar.y,int(bar.w*prog),bar.h))
+        pygame.draw.rect(surf, DIALOGUE_BORDER, bar, 1)
+        #showin moon checkpoint
+        if self.dest == "mars":
+            mx = bar.x + bar.w//2
+            pygame.draw.line(surf, (200,220,255), (mx, bar.y - 2), (mx, bar.bottom + 2),1)
+            if 0.45 < prog < 0.62:
+                pass_img = self.ft.render("PPassin Moon (5 fuel)!", False, (190,220,255))
+                surf.blit(pass_img, pass_img.get_rect(center=(W//2,42)))
+        fuel_burnt = int(prog *self.fuel_goal)
+        f_txt = "FUEL " + str(fuel_burnt) + "/" + str(self.fuel_goal)
+        surf.blit(self.ft.render(f_txt, False, DIALOGUE_NC), (348,8))
+        if self.phase == "fly":
+            hint = self.ft.render("WASD Move    SPACE/E Shoot   Q Abort", False, (150,155,180))
+            surf.blit(hint, (8,H-14))
+        else:
+            box = pygame.Rect(W//2-145, H//2 - 48, 290,96)
+            pygame.draw.rect(surf, (12,10,24),box)
+            pygame.draw.rect(surf, DIALOGUE_NC, box, 2)
+            ttl = self.big.render(self.banner, False, DIALOGUE_NC)
+            surf.blit(ttl, ttl.get_rect(center=(W//2, box.y + 22)))
+            loot = "Asteroids: " + str(self.kills) + "   +" + str(self.bonus_coins) + "c    +" + str(self.bonus_fuel) + " Fuel"
+            l_img = self.ft.render(loot, False, TXT_COLOR)
+            surf.blit(l_img, l_img.get_rect(center=(W//2,box.y+48)))
+            pr = self.ft.render("Press [E] to continue", False, DIALOGUE_NC)
+            surf.blit(pr,pr.get_rect(center=(W//2, box.y+74)))

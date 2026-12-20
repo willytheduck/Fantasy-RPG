@@ -27,6 +27,7 @@ from counter import CounterScene
 from journal import JournalScene
 from nodes import ResourceNode, spawn_daily
 from plot import Plot, make_farm_plots, clock_txt, current_day
+from space import SpaceScene
 
 pygame.init()
 audio.init()
@@ -52,6 +53,7 @@ title = TitleScreen(ft)
 cook_scene = CookScene(ft)
 counter_scene = CounterScene(ft)
 journal_scene = JournalScene(ft)
+space_scene = SpaceScene(ft)
 camera = pygame.Vector2(0, 0)
 state = "title"
 talking_to = None
@@ -175,16 +177,8 @@ def scientist_done():
     return None
 def do_launch(dest):
     global state
-    if dest == "moon":
-        flags["moon_unlocked"] = True
-        toast("Launched toward Moon! weee (-" + str(FUEL_MIN) + " Fuel)")
-    elif dest == "mars":
-        flags["mars_unlocked"] = True
-        toast("Launched toward Mars! weeee (-" + str(FUEL_MARS) + " Fuel)")
-    elif dest == "hole":
-        toast("BLACK HOLE! o no (-" + str(FUEL_HOLE) + " Fuel)")
-    state = "town"
-    do_save()
+    space_scene.open(dest, player)
+    state = "space"
 
 def shop_done():
     global active_shop
@@ -773,6 +767,8 @@ while running:
                         do_launch(dest)
                 elif event.key in (pygame.K_q, pygame.K_ESCAPE):
                     state = "town"
+            elif state == "space":
+                space_scene.handle_key(event.key)
             elif state == "inventory":
                 if event.key in (pygame.K_w, pygame.K_UP):
                     inv_menu.move(-1, player)
@@ -897,6 +893,23 @@ while running:
         if counter_scene.done:
             state = "town"
             do_save()
+    elif state == "space":
+        space_scene.update(dt, keys)
+        if space_scene.done:
+            if space_scene.outcome == "win":
+                if space_scene.dest == "moon":
+                    flags["moon_unlocked"] = True
+                    toast("Reached Moon! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
+                elif space_scene.dest == "mars":
+                    flags["moon_unlocked"] = True
+                    flags["mars_unlocked"] = True
+                    toast("Reached Mars! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
+                elif space_scene.dest == "hole":
+                    toast("Entered the Black Hole!")
+            else:
+                toast("Returned safely to Cinderwick.")
+            state = "town"
+            do_save()
     # music
     if state == "title":
         audio.music("title")
@@ -904,8 +917,8 @@ while running:
         audio.music("boss" if battle_stats.boss else "battle")
     elif state == "ending":
         audio.music("ending")
-    elif state == "arcade":
-        pass
+    elif state == "space":
+        audio.music("boss" if space_scene.dest == "hole" else "battle")
     elif state != "encounter":
         audio.music("town" if current_area in ("town", "farm") else "dungeon")
     # draw
@@ -1044,6 +1057,9 @@ while running:
 
     elif state == "counter":
         counter_scene.draw(canvas)
+
+    elif state == "space":
+        space_scene.draw(canvas)
     # smal message
     if toast_timer > 0 and state != "title":
         img = ft.render(toast_txt, False, DIALOGUE_NC)
