@@ -7,9 +7,6 @@ RECIPES = {
         ("Watering Can", {"Wood": 3, "Stone": 2}),
         ("Compost", {"Wood": 2}),
         ("Oil Detector", {"Wood": 2, "Stone": 3}),
-        ("Lunar Armor", {"Lunar Ore": 5, "Silver Ore": 2}),
-        ("Astral Blade", {"Martian Ore": 4, "Lunar Ore": 3}),
-        ("Cosmic Aegis", {"Martian Ore": 6, "Lunar Ore": 6, "Silver Ore": 4}),
     ],
     "Kitchen": [
         ("Radish Salad", {"Radish": 2}),
@@ -26,6 +23,9 @@ RECIPES = {
         ("Silver Sword", {"Silver Ore": 4, "Iron Ore": 2}),
         ("Silver Armor", {"Silver Ore": 5, "Iron Ore": 2}),
         ("Gatherer's Plate", {"Silver Ore": 6, "Iron Ore":2}),
+        ("Lunar Armor", {"Lunar Ore": 5, "Silver Ore": 2}),
+        ("Astral Blade", {"Martian Ore": 4, "Lunar Ore": 3}),
+        ("Cosmic Aegis", {"Martian Ore": 6, "Lunar Ore": 6, "Silver Ore": 4}),
     ]
 }
 

@@ -8,12 +8,13 @@ from utils import load_image, shake
 SPACE_CFG = {
     "moon": {"dur": 15.0, "fuel": FUEL_MIN, "rate": 0.65, "spd": 85, "col": (180,185,200)},
     "mars": {"dur": 24.0, "fuel": FUEL_MARS, "rate": 0.45, "spd": 115, "col": (215,115,75)},
+    "endless": {"dur": 9999.0, "fuel": FUEL_MIN, "rate": 0.52, "spd": 95, "col": (150,175,225)},
     "hole": {"dur": 18.0, "fuel": FUEL_HOLE, "rate": 0.35, "spd": 135, "col": (165,85,235)},
 }
 class Bullet:
-    def __init__(self,x,y):
+    def __init__(self,x,y,vx=0, vy=-260):
         self.pos = pygame.Vector2(x,y)
-        self.vel = pygame.Vector2(0,-260)
+        self.vel = pygame.Vector2(vx,vy)
     def upd(self,dt):
         self.pos += self.vel * dt
 class Asteroid:
@@ -33,6 +34,25 @@ class Spark:
         self.life = random.uniform(0.2, 0.45)
     def upd(self,dt):
         self.life -= dt
+        self.pos += self.vel * dt
+ORB_META = {
+    "spread": ("S", (90,235,255)),
+    "shield": ("+", (95,235,130)),
+    "magnet": ("M", (255,210,75)),
+    "fuel": ("F", (255,145,55)),
+}
+class Powerup:
+    def __init__(self,pos,kind):
+        self.pos = pygame.Vector2(pos)
+        self.kind = kind
+        self.vel = pygame.Vector2(0,52)
+        self.r = 8
+    def upd(self,dt,target=None, pull=False):
+        if pull and target is not None:
+            d= target - self.pos
+            if 0 < d.length()<150:
+                self.pos += d.normalize() * 210*dt
+                return
         self.pos += self.vel * dt
 class SpaceScene:
     def __init__(self, ft):
@@ -61,6 +81,15 @@ class SpaceScene:
         self.bonus_fuel = 0
         self.bonus_coins = 0
         self.banner = ""
+        self.orbs = []
+        self.spread_t = 0.0
+        self.magnet_t = 0.0
+        self.shield = 0
+        self.tank = float(FUEL_MIN)
+        self.dist = 0.0
+        self.hole_prompted = False
+        self.hole_passed = False
+        self.rebirth_now = False
     def open(self, dest,player):
         self.player = player
         self.dest = dest
@@ -88,15 +117,24 @@ class SpaceScene:
             [random.uniform(0,W), random.uniform(0, H), random.uniform(25,95), random.choice((1,1,2))]
             for _ in range(55)
         ]
+        self.orbs = []
+        self.spread_t = 0.0
+        self.magnet_t =0.0
+        self.shield = 0
     def fire(self):
-        self.bullets.append(Bullet(self.pos.x, self.pos.y - 12))
+        if self.spread_t > 0:
+            for vx,vy in ((-68,-250), (0,-260), (68,-250)):
+                self.bullets.append(Bullet(self.pos.x, self.pos.y-12, vx,vy))
+        else:
+            self.bullets.append(Bullet(self.pos.x, self.pos.y - 12))
         self.fire_cd = 0.18
         audio.play("laser")
     def spawn_rock(self):
         cfg = SPACE_CFG[self.dest]
+        ramp = min(75, self.dist*0.25) if self.dest == "endless" else 0
         big = random.random() < (0.45 if self.dest != "moon" else 0.25)
         x = random.uniform(18, W - 18)
-        self.rocks.append(Asteroid(x, cfg["spd"], big, cfg["col"]))
+        self.rocks.append(Asteroid(x, cfg["spd"] + ramp, big, cfg["col"]))
     def update(self,dt,keys):
         for s in self.stars:
             s[1] += s[2] *dt
@@ -113,12 +151,26 @@ class SpaceScene:
             self.inv -= dt
         if self.fire_cd >0:
             self.fire_cd -= dt
+        if self.spread_t > 0:
+            self.spread_t = max(0.0, self.spread_t - dt)
+        if self.magnet_t > 0:
+            self.magnet_t = max(0.0, self.magnet_t - dt)
+        if self.dest == "endless":
+            self.tank = max(0.0, self.tank - 0.42*dt)
+            self.dist += (6.5 + min(6.0, self.dist*0.015))*dt
+            if int(self.dist) > self.player.space_best:
+                self.player.space_best = int(self.dist)
+            if self.dist >= 100 and not self.hole_prompted:
+                self.hole_prompted = True
+                self.phase = "choice"
+                audio.play("levelup")
+                return
         mv = pygame.Vector2(0,0)
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
             mv.x -= 1
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             mv.x += 1
-        if keys[pygame.K_s] or keys[pygame.K_UP]:
+        if keys[pygame.K_w] or keys[pygame.K_UP]:
             mv.y -= 1
         if keys[pygame.K_s] or keys[pygame.K_DOWN]:
             mv.y += 1
@@ -134,21 +186,35 @@ class SpaceScene:
         if self.spawn_cd <= 0:
             self.spawn_rock()
             self.spawn_cd = SPACE_CFG[self.dest]["rate"] *random.uniform(0.75,1.2)
+        rate = SPACE_CFG[self.dest]["rate"]
+        if self.dest == "endless":
+            rate = max(0.22, rate-self.dist*0.0012)
+        self.spawn_cd = rate*random.uniform(0.75, 1.2)
         for b in self.bullets:
             b.upd(dt)
-        self.bullets = [b for b in self.bullets if b.pos.y > - 10]
+        self.bullets = [b for b in self.bullets if -10<b.pos.y<H and -10<b.pos.x<W+10]
         for r in self.rocks:
             r.pos += r.vel *dt
         self.rocks = [r for r in self.rocks if r.pos.y < H + 24]
+        for o in self.orbs:
+            o.upd(dt,self.pos,self.magnet_t>0)
+        self.orbs = [o for o in self.orbs if o.pos.y < H + 20]
         self.check_hits()
         if self.hull <= 0:
             self.finish_flight(False)
         elif self.t >= self.dur:
             self.finish_flight(True)
+        if self.hull <= 0:
+            self.finish_flight(False)
+        elif self.dest == "endless" and self.tank <= 0:
+            self.finish_flight(True)
+        elif self.dest != "endless" and self.t >= self.dur:
+            self.finish_flight(True)
     def burst(self,pos,col,n=8):
         for _ in range(n):
             self.sparks.append(Spark(pos,col))
     def check_hits(self):
+        mult = 2 if self.magnet_t > 0 else 1
         dead_b = set()
         for bi, b in enumerate(self.bullets):
             for r in self.rocks:
@@ -160,26 +226,52 @@ class SpaceScene:
                         self.kills += 1
                         self.burst(r.pos, r.col, 10)
                         audio.play("hit")
-                        self.bonus_coins += 2
-                        if random.random() < 0.20:
-                            fn = 2 if random.random() < DBL_ROCKET else 1
+                        self.bonus_coins += 2 * mult
+                        fuel_drop = 0.25 if self.dest in ("mars", "endless") else 0.20
+                        if random.random() < fuel_drop:
+                            fn = (2 if random.random() < DBL_ROCKET else 1) * mult
                             self.bonus_fuel += fn
+                        if random.random() < 0.22:
+                            kind = random.choice(("spread", "shield", "magnet"))
+                            self.orbs.append(Powerup(r.pos, kind))
                     else:
                         audio.play("select")
                     break
         if dead_b:
             self.bullets = [b for i, b in enumerate(self.bullets) if i not in dead_b]
         self.rocks = [r for r in self.rocks if r.hp > 0]
+        kept_orbs = []
+        for o in self.orbs:
+            if (self.pos - o.pos).length() <= o.r + 11:
+                audio.play("heal")
+                if o.kind == "spread":
+                    self.spread_t = 7.5
+                elif o.kind == "magnet":
+                    self.magnet_t = 8.5
+                elif o.kind == "shield":
+                    if self.hull < self.max_hull:
+                        self.hull += 1
+                    else:
+                        self.shield = min(2, self.shield +1)
+            else:
+                kept_orbs.append(o)
+        self.orbs = kept_orbs
         if self.inv > 0:
             return
         for r in list(self.rocks):
             if (self.pos - r.pos).length() <= r.r + 7:
-                self.hull -= 1
-                self.inv = 1.1
                 r.hp = 0
-                self.burst(self.pos, (255,90,70), 14)
-                audio.play("hurt")
-                shake.start(5, 0.3)
+                if self.shield > 0:
+                    self.shield -= 1
+                    self.inv = 0.9
+                    self.burst(self.pos, (95,235,130),12)
+                    audio.play("confirm")
+                else:
+                    self.hull -= 1
+                    self.inv = 1.1
+                    self.burst(self.pos, (255,90,70), 14)
+                    audio.play("hurt")
+                    shake.start(5, 0.3)
                 break
         self.rocks = [r for r in self.rocks if r.hp > 0]
     def finish_flight(self,win):
@@ -208,7 +300,8 @@ class SpaceScene:
             self.outcome = "lose"
             self.done = True
     def draw(self,surf):
-        bg = (16,8,20) if self.dest == "hole" else (8,10,22)
+        void = self.dest == "hole" or self.hole_passed
+        bg = (16,8,20) if void else (8,10,22)
         surf.fill(bg)
         #stars
         for x,y,spd, sz in self.stars:
@@ -230,6 +323,13 @@ class SpaceScene:
         #bullet
         for b in self.bullets:
             pygame.draw.rect(surf, (120,235,255), (int(b.pos.x)-1, int(b.pos.y)-6,3,9))
+        for o in self.orbs:
+            lbl, col = ORB_META[o.kind]
+            cx,cy=int(o.pos.x), int(o.pos.y)
+            pygame.draw.circle(surf,col, (cx,cy),o.r)
+            pygame.draw.circle(surf, (255,255,255), (cx,cy),o.r, 1)
+            t_img = self.ft.render(lbl, False,(15,15,25))
+            surf.blit(t_img, t_img.get_rect(center=(cx,cy)))
         #asteroid
         for r in self.rocks:
             cx, cy = int(r.pos.x), int(r.pos.y)
@@ -244,6 +344,8 @@ class SpaceScene:
             rx,ry = int(self.pos.x), int(self.pos.y)
             flm = random.randint(5,11)
             pygame.draw.polygon(surf, (255,165, 50), [(rx-4, ry + 10), (rx+4, ry+10), (rx,ry+10+flm)])
+            if self.shield > 0:
+                pygame.draw.circle(surf, (95,235, 130), (rx,ry), 15,1)
             if self.spr:
                 surf.blit(self.spr, self.spr.get_rect(center=(rx,ry)))
             else:
@@ -274,6 +376,15 @@ class SpaceScene:
         fuel_burnt = int(prog *self.fuel_goal)
         f_txt = "FUEL " + str(fuel_burnt) + "/" + str(self.fuel_goal)
         surf.blit(self.ft.render(f_txt, False, DIALOGUE_NC), (348,8))
+        ptags = []
+        if self.spread_t >0:
+            ptags.append("SPREAD " + str(int(self.spread_t) + 1)+"s")
+        if self.magnet_t>0:
+            ptags.append("2X MAGNET " + str(int(self.magnet_t) + 1) + "s")
+        if self.shield>0:
+            ptags.append("SHIELD x" + str(self.shield))
+        if ptags:
+            surf.blit(self.ft.render("   ".join(ptags), False, (120,235, 255)), (8,32))
         if self.phase == "fly":
             hint = self.ft.render("WASD Move    SPACE/E Shoot   Q Abort", False, (150,155,180))
             surf.blit(hint, (8,H-14))

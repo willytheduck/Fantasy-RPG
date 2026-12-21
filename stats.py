@@ -191,7 +191,7 @@ def make_enemy_stats(kind, player=None):
         reb = player.reb
         if is_boss:
             add_hp = int(w_atk*BOSS_SCALE_HP + a_def * BOSS_SCALE_ARM + reb * BOSS_REB_HP)
-            add_atk = w_atk // 2 + a_def //2 + reb*2
+            add_atk = w_atk // 3 + reb*2
             add_def = w_atk//3 + reb
         else:
             add_hp = int(w_atk * SCALE_HP + reb * REB_HP)

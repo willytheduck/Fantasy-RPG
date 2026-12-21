@@ -16,6 +16,8 @@ flags = {
     "moon_unlocked": False,
     "mars_unlocked": False,
     "space_talked": False,
+    "moon_boss": False,
+    "mars_boss": False,
 }
 
 

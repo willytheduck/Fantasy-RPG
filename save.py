@@ -62,6 +62,7 @@ def write_save(player, flags, areas, current_area, defeated, play_time):
         "journal": player.journal,
         "rep": player.rep,
         "reb": player.reb,
+        "space_best": player.space_best,
         "daily_nodes": daily_node,
     }
     try:
@@ -100,6 +101,7 @@ def apply_save(data, player, flags, areas, defeated):
     player.clean_potions()
     player.rep = data.get("rep", 0)
     player.reb = data.get("reb", 0)
+    player.space_best = data.get("space_best", 0)
     player.last_day = data.get("last_day", 1)
     flags.update(data["flags"])
     defeated.clear()

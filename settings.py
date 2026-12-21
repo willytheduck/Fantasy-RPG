@@ -45,7 +45,7 @@ CRIT_MULT = 1.5
 
 # leveling
 XP_PER_LVL = 10
-LVL_HP = 5
+LVL_HP = 7
 LVL_ATK = 1
 LVL_DEF_EVERY = 2
 
@@ -96,7 +96,7 @@ OIL_CHANCE = 0.15 # 15% a rock/ore has fuel
 OIL_SPACE = 0.5 # 50% an ore has fuel
 DBL_BASE = 0.001 #0.1% to double (hehe)
 DBL_ROCKET = 0.20 # 20% double chance with rocket
-ENEMY_FUEL = 0.12 #12% enemy chance for rocket fuel
+ENEMY_FUEL = 0.18 #18% enemy chance for rocket fuel
 BOSS_FUEL = 0.50 # 50% boss chance for rocket fuel
 
 #rebirth perks
@@ -106,8 +106,8 @@ REB_MINE = 1 #+1x pick/axe dmg mult/rebirth
 #enemy scaling
 SCALE_HP = 2.5
 SCALE_ATK = 0.5
-BOSS_SCALE_HP = 6
-BOSS_SCALE_ARM = 4
+BOSS_SCALE_HP = 5
+BOSS_SCALE_ARM = 3
 REB_HP = 8
 BOSS_REB_HP = 25
 #moon n mars colors

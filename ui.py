@@ -418,6 +418,7 @@ class CraftMenu:
 DESTINATION =[
     ("moon", "Moon", FUEL_MIN, "Low-gravity craters. 50% fuel-rich ore!"),
     ("mars", "Mars", FUEL_MARS, "Red frontier! Top=tier space ore & enemies."),
+    ("endless", "Endless Space", FUEL_MIN, "Fly forever! Pass 100 dist to Rebirth at anytime :D."),
     ("hole", "Black Hole", FUEL_HOLE, "Point of no return! restarts with rebirth perks."),
 ]
 class LaunchMenu:
@@ -444,13 +445,15 @@ class LaunchMenu:
         return key
     def draw(self,surface, player):
         fuel = player.inventory.get("Rocket Fuel", 0)
-        box = pygame.Rect(W//2 - 155,36,310,170)
+        box = pygame.Rect(W//2 - 155,28,310,192)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
         pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
         surface.blit(self.ft.render("Spaceship Launchpad", False, DIALOGUE_NC), (box.x+8, box.y + 6))
-        ftxt = "Fuel: " + str(fuel) + ("    Rebirths: " + str(player.reb) if player.reb else "")
+        best = "    Best:" + str(player.space_best) + "m" if player.space_best else ""
+        reb = "    Rebirth:" + str(player.reb) if player.reb else ""
+        ftxt = "Fuel: " + str(fuel) + reb + best
         f_img = self.ft.render(ftxt, False, TXT_COLOR)
         surface.blit(f_img, (box.right - f_img.get_width() - 8, box.y + 6))
         y = box.y + 32

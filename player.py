@@ -25,6 +25,7 @@ class Player:
         self.rep = 0
         self.reb = 0
         self.last_day = 1
+        self.space_best = 0
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 

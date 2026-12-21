@@ -537,7 +537,7 @@ areas = {
             OverworldEnemy(16*TILE_SIZE, 18*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(20*TILE_SIZE, 14*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(28*TILE_SIZE, 6*TILE_SIZE, "Red Stalker"),
-            OverworldEnemy(32*TILE_SIZE, 29*TILE_SIZE, "Red Stalker"),
+            OverworldEnemy(32*TILE_SIZE, 9*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(28*TILE_SIZE, 29*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(32*TILE_SIZE, 25*TILE_SIZE, "Red Stalker"),
             OverworldEnemy(44*TILE_SIZE, 16*TILE_SIZE, "Mars Overlord"),
@@ -995,6 +995,8 @@ while running:
                     enter_area("mars")
                     toast("Landed on Mars! +" + str(space_scene.bonus_coins) +"c +" + str(space_scene.bonus_fuel) + " Fuel")
                     do_save()
+                elif space_scene.dest == "endless":
+                    toast("Endless: " + str(int(space_scene.dist)) + "m! (Best " + str(player.space_best) + "m)") 
                 elif space_scene.dest == "hole":
                     trigger_rebirth()
                     continue
@@ -1012,6 +1014,8 @@ while running:
         audio.music("boss" if space_scene.dest == "hole" else "battle")
     elif state != "encounter":
         audio.music("town" if current_area in ("town", "farm") else "dungeon")
+    elif state == "space":
+        audio.music("boss" if (space_scene.dest == "hole" or space_scene.hole_passed) else "battle")
     # draw
     if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft", "journal", "launch"):
         # camera follow player
