@@ -806,7 +806,7 @@ while running:
                 elif DEBUG and event.key == pygame.K_F6:
                     for n in ("Lunar Ore", "Martian Ore", "Silver Ore"):
                         player.inventory[n] = player.inventory.get(n,0) + 10
-                    toast("DEBUG: +10 Space Ores (check Fore!!)")
+                    toast("DEBUG: +10 Space Ores (check Forge!!)")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -983,25 +983,23 @@ while running:
         space_scene.update(dt, keys)
         if space_scene.done:
             state = "town"
-            if space_scene.outcome == "win":
-                if space_scene.dest == "moon":
-                    flags["moon_unlocked"] = True
-                    enter_area("moon")
-                    toast("Landed on Moon! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
-                    do_save()
-                elif space_scene.dest == "mars":
-                    flags["moon_unlocked"] = True
-                    flags["mars_unlocked"] = True
-                    enter_area("mars")
-                    toast("Landed on Mars! +" + str(space_scene.bonus_coins) +"c +" + str(space_scene.bonus_fuel) + " Fuel")
-                    do_save()
-                elif space_scene.dest == "endless":
-                    toast("Endless: " + str(int(space_scene.dist)) + "m! (Best " + str(player.space_best) + "m)") 
-                elif space_scene.dest == "hole":
-                    trigger_rebirth()
-                    continue
+            if space_scene.rebirth_now or (space_scene.outcome == "win" and space_scene.dest == "hole"):
+                trigger_rebirth()
             else:
-                toast("Returned safely to Cinderwick.")
+                if space_scene.outcome == "win":
+                    if space_scene.dest == "moon":
+                        flags["moon_unlocked"] = True
+                        enter_area("moon")
+                        toast("Landed on Moon! +" + str(space_scene.bonus_coins) + "c +" + str(space_scene.bonus_fuel) + " Fuel")
+                    elif space_scene.dest == "mars":
+                        flags["moon_unlocked"] = True
+                        flags["mars_unlocked"] = True
+                        enter_area("mars")
+                        toast("Landed on Mars! +" + str(space_scene.bonus_coins) +"c +" + str(space_scene.bonus_fuel) + " Fuel")
+                    elif space_scene.dest == "endless":
+                        toast("Endless: " + str(int(space_scene.dist)) + "m! (Best " + str(player.space_best) + "m)") 
+                else:
+                    toast("Returned safely to Cinderwick.")
                 do_save()
     # music
     if state == "title":
@@ -1011,11 +1009,9 @@ while running:
     elif state == "ending":
         audio.music("ending")
     elif state == "space":
-        audio.music("boss" if space_scene.dest == "hole" else "battle")
+        audio.music("boss" if (space_scene.dest == "hole" or space_scene.hole_passed) else "battle")
     elif state != "encounter":
         audio.music("town" if current_area in ("town", "farm") else "dungeon")
-    elif state == "space":
-        audio.music("boss" if (space_scene.dest == "hole" or space_scene.hole_passed) else "battle")
     # draw
     if state in ("town", "dialogue", "shop", "encounter", "inventory", "craft", "journal", "launch"):
         # camera follow player

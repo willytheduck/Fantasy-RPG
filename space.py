@@ -121,13 +121,18 @@ class SpaceScene:
         self.spread_t = 0.0
         self.magnet_t =0.0
         self.shield = 0
+        self.tank = float(FUEL_MIN)
+        self.dist = 0.0
+        self.hole_prompted = False
+        self.hole_passed = False
+        self.rebirth_now = False
     def fire(self):
         if self.spread_t > 0:
             for vx,vy in ((-68,-250), (0,-260), (68,-250)):
                 self.bullets.append(Bullet(self.pos.x, self.pos.y-12, vx,vy))
         else:
             self.bullets.append(Bullet(self.pos.x, self.pos.y - 12))
-        self.fire_cd = 0.18
+        self.fire_cd = 0.16 if self.spread_t > 0 else 0.18
         audio.play("laser")
     def spawn_rock(self):
         cfg = SPACE_CFG[self.dest]
@@ -185,11 +190,10 @@ class SpaceScene:
         self.spawn_cd -= dt
         if self.spawn_cd <= 0:
             self.spawn_rock()
-            self.spawn_cd = SPACE_CFG[self.dest]["rate"] *random.uniform(0.75,1.2)
-        rate = SPACE_CFG[self.dest]["rate"]
-        if self.dest == "endless":
-            rate = max(0.22, rate-self.dist*0.0012)
-        self.spawn_cd = rate*random.uniform(0.75, 1.2)
+            rate = SPACE_CFG[self.dest]["rate"]
+            if self.dest == "endless":
+                rate = max(0.22, rate-self.dist*0.0012)
+            self.spawn_cd = rate*random.uniform(0.75, 1.2)
         for b in self.bullets:
             b.upd(dt)
         self.bullets = [b for b in self.bullets if -10<b.pos.y<H and -10<b.pos.x<W+10]
@@ -200,10 +204,6 @@ class SpaceScene:
             o.upd(dt,self.pos,self.magnet_t>0)
         self.orbs = [o for o in self.orbs if o.pos.y < H + 20]
         self.check_hits()
-        if self.hull <= 0:
-            self.finish_flight(False)
-        elif self.t >= self.dur:
-            self.finish_flight(True)
         if self.hull <= 0:
             self.finish_flight(False)
         elif self.dest == "endless" and self.tank <= 0:
@@ -231,7 +231,9 @@ class SpaceScene:
                         if random.random() < fuel_drop:
                             fn = (2 if random.random() < DBL_ROCKET else 1) * mult
                             self.bonus_fuel += fn
-                        if random.random() < 0.22:
+                        if self.dest == "endless" and random.random()< 0.35:
+                            self.orbs.append(Powerup(r.pos, "fuel"))
+                        elif random.random() < 0.22:
                             kind = random.choice(("spread", "shield", "magnet"))
                             self.orbs.append(Powerup(r.pos, kind))
                     else:
@@ -253,6 +255,10 @@ class SpaceScene:
                         self.hull += 1
                     else:
                         self.shield = min(2, self.shield +1)
+                elif o.kind == "fuel":
+                    add_f = 1.6 * mult
+                    self.tank = min(10.0, self.tank + add_f)
+                    self.bonus_fuel +=1
             else:
                 kept_orbs.append(o)
         self.orbs = kept_orbs
@@ -286,30 +292,47 @@ class SpaceScene:
                 self.banner = "ARRIVED AT THE MOON!! (YIPPEE)"
             elif self.dest == "mars":
                 self.banner = "ARRIVED AT MARS!! (MARSSS)"
+            elif self.dest == "endless":
+                self.banner = "OUT OF FUEL! DIST: " +str(int(self.dist)) + "m"
             else:
                 self.banner = "OUUU SHIIIT TOO FAR NOOooooo...."
         else:
             audio.play("deny")
             self.banner = "HULL REACHED! RETURNING HOME..."
     def handle_key(self,key):
-        if self.phase == "over" and key in (pygame.K_e, pygame.K_RETURN, pygame.K_SPACE):
+        if self.phase == "choice":
+            if key in (pygame.K_e, pygame.K_RETURN):
+                audio.play("confirm")
+                self.rebirth_now = True
+                self.done = True
+            elif key == pygame.K_c:
+                audio.play("select")
+                self.hole_passed = True
+                self.inv = 1.5
+                self.phase = "fly"
+        elif self.phase == "over" and key in (pygame.K_e, pygame.K_RETURN, pygame.K_SPACE):
             audio.play("confirm")
             self.done = True
-        elif self.phase == "fly" and key == pygame.K_q:
-            #emergency
-            self.outcome = "lose"
-            self.done = True
+        elif self.phase == "fly":
+            if self.hole_passed and key == pygame.K_r:
+                audio.play("confirm")
+                self.rebirth_now = True
+                self.done = True
+            elif key == pygame.K_q:
+                self.outcome = "lose"
+                self.done = True
     def draw(self,surf):
         void = self.dest == "hole" or self.hole_passed
         bg = (16,8,20) if void else (8,10,22)
         surf.fill(bg)
         #stars
         for x,y,spd, sz in self.stars:
-            col = (200,140,255) if self.dest == "hole" else (180,195,230)
-            pygame.draw.rect(surf,col,(int(x), int(y), sz,sz))
+            col = (200,140,255) if void else (180,195,230)
+            h = sz + 4 if void else sz
+            pygame.draw.rect(surf,col,(int(x), int(y), sz,h))
         #dest
         prog = min(1.0, self.t/max(0.1, self.dur))
-        if prog > 0.65:
+        if self.dest != "endless" and prog > 0.65:
             dy = int(-30 + (prog-0.65)*180)
             if self.dest == "moon":
                 pygame.draw.circle(surf, (190,195,210), (W//2,dy),36)
@@ -362,20 +385,29 @@ class SpaceScene:
             col = (80,220,125) if i < self.hull else (60,30,35)
             pygame.draw.rect(surf,col,(42+i*12,8,9,10))
         #fuel (progress bar)
-        bar = pygame.Rect(130,9,210,10)
-        pygame.draw.rect(surf, (30,25,45),bar)
-        pygame.draw.rect(surf,(255,185,65), (bar.x,bar.y,int(bar.w*prog),bar.h))
-        pygame.draw.rect(surf, DIALOGUE_BORDER, bar, 1)
+        if self.dest == "endless":
+            dtxt = "DIST " + str(int(self.dist)) + "m   (Best " + str(self.player.space_best) + "m)"
+            surf.blit(self.ft.render(dtxt, False, DIALOGUE_NC), (125,8))
+            tbar = pygame.Rect(300,9,95,10)
+            pygame.draw.rect(surf,(30,25,45), tbar)
+            pygame.draw.rect(surf,(255,145,55), (tbar.x, tbar.y, int(tbar.w*min(1.0, self.tank/10.0)), tbar.h))
+            pygame.draw.rect(surf, DIALOGUE_BORDER, tbar, 1)
+            surf.blit(self.ft.render("TANK", False, TXT_COLOR), (402,8))
+        else:
+            bar = pygame.Rect(130,9,210,10)
+            pygame.draw.rect(surf, (30,25,45),bar)
+            pygame.draw.rect(surf,(255,185,65), (bar.x,bar.y,int(bar.w*prog),bar.h))
+            pygame.draw.rect(surf, DIALOGUE_BORDER, bar, 1)
         #showin moon checkpoint
-        if self.dest == "mars":
-            mx = bar.x + bar.w//2
-            pygame.draw.line(surf, (200,220,255), (mx, bar.y - 2), (mx, bar.bottom + 2),1)
-            if 0.45 < prog < 0.62:
-                pass_img = self.ft.render("PPassin Moon (5 fuel)!", False, (190,220,255))
-                surf.blit(pass_img, pass_img.get_rect(center=(W//2,42)))
-        fuel_burnt = int(prog *self.fuel_goal)
-        f_txt = "FUEL " + str(fuel_burnt) + "/" + str(self.fuel_goal)
-        surf.blit(self.ft.render(f_txt, False, DIALOGUE_NC), (348,8))
+            if self.dest == "mars":
+                mx = bar.x + bar.w//2
+                pygame.draw.line(surf, (200,220,255), (mx, bar.y - 2), (mx, bar.bottom + 2),1)
+                if 0.45 < prog < 0.62:
+                    pass_img = self.ft.render("PPassin Moon (5 fuel)!", False, (190,220,255))
+                    surf.blit(pass_img, pass_img.get_rect(center=(W//2,42)))
+            fuel_burnt = int(prog *self.fuel_goal)
+            f_txt = "FUEL " + str(fuel_burnt) + "/" + str(self.fuel_goal)
+            surf.blit(self.ft.render(f_txt, False, DIALOGUE_NC), (348,8))
         ptags = []
         if self.spread_t >0:
             ptags.append("SPREAD " + str(int(self.spread_t) + 1)+"s")
@@ -385,9 +417,23 @@ class SpaceScene:
             ptags.append("SHIELD x" + str(self.shield))
         if ptags:
             surf.blit(self.ft.render("   ".join(ptags), False, (120,235, 255)), (8,32))
+        if self.dest == "endless" and 80 <= self.dist < 100 and int(self.t * 6) % 2 ==0:
+            w_img = self.ft.render("APPROACHING BLACK HOLE ALERT (100m)!", False, (220,140,255))
+            surf.blit(w_img, w_img.get_rect(center=(W//2,42)))
         if self.phase == "fly":
-            hint = self.ft.render("WASD Move    SPACE/E Shoot   Q Abort", False, (150,155,180))
+            r_tip = "    [R] Rebirth Now!" if self.hole_passed else ""
+            hint = self.ft.render("WASD Move    SPACE/E Shoot   Q Abort" + r_tip, False, (150,155,180))
             surf.blit(hint, (8,H-14))
+        elif self.phase == "choice":
+            box = pygame.Rect(W//2 - 155, H//2 - 52, 310, 104)
+            pygame.draw.rect(surf, (12,10,24), box)
+            pygame.draw.rect(surf, (185, 110,255), box, 2)
+            t1 = self.big.render("BLACK HOLE REACHED (100m+)", False, DIALOGUE_NC)
+            surf.blit(t1,t1.get_rect(center=(W//2, box.y + 22)))
+            t2 = self.ft.render("You can Rebirth now, or keep flyin forever!", False, TXT_COLOR)
+            surf.blit(t2,t2.get_rect(center=(W//2, box.y+46)))
+            t3 = self.ft.render("[E] Rebirth Now    [C] Keep Flyin!", False, (120,235, 160))
+            surf.blit(t3,t3.get_rect(center=(W//2, box.y + 76)))
         else:
             box = pygame.Rect(W//2-145, H//2 - 48, 290,96)
             pygame.draw.rect(surf, (12,10,24),box)
