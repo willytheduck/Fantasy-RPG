@@ -37,9 +37,11 @@ from journal import JournalScene
 from nodes import ResourceNode, spawn_daily
 from plot import Plot, make_farm_plots, clock_txt, current_day
 from space import SpaceScene
+from padoru import cfg as p_cfg, audio_fx as p_sfx, fx as p_fx, core as p_core
 
 pygame.init()
 audio.init()
+p_sfx.reg_sfx(audio)
 screen = pygame.display.set_mode((W * SCALE, H * SCALE))
 pygame.display.set_caption(GAME_TITLE)
 canvas = pygame.Surface((W, H))
@@ -63,6 +65,7 @@ cook_scene = CookScene(ft)
 counter_scene = CounterScene(ft)
 journal_scene = JournalScene(ft)
 space_scene = SpaceScene(ft)
+snow = p_fx.SnowFX()
 camera = pygame.Vector2(0, 0)
 state = "title"
 talking_to = None
@@ -655,6 +658,9 @@ areas = {
         "plots": [],
     },
 }
+if p_cfg.PADORU_EVENT:
+    p_core.init_flags(flags)
+    p_core.instal(areas, flags, toast)
 BASE_ENEMIES = {
     name: [(int(e.pos.x), int(e.pos.y), e.kind) for e in area["enemies"]]
     for name, area in areas.items()
@@ -797,6 +803,9 @@ while running:
                             area_name, pos, play_time = save.apply_save(
                                 data, player, flags, areas, defeated_enemies
                             )
+                            if area_name not in areas:
+                                area_name = "town"
+                                pos = (3*TILE_SIZE, 5*TILE_SIZE)
                             enter_area(area_name)
                             player.pos = pygame.Vector2(pos[0], pos[1])
                             loaded = True
@@ -944,6 +953,9 @@ while running:
                     for n in ("Lunar Ore", "Martian Ore", "Silver Ore"):
                         player.inventory[n] = player.inventory.get(n, 0) + 10
                     toast("DEBUG: +10 Space Ores (check Forge!!)")
+                elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_F7:
+                    enter_area("padoru")
+                    toast("DEBUG: Padoru Dimension!")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
@@ -1062,6 +1074,8 @@ while running:
     if state == "town":
         solids = [r for r in resources if not r.depleted]
         player.update(keys, dt, world, npcs + chests + solids)
+        if p_cfg.PADORU_EVENT:
+            snow.update(dt, current_area)
         # doors
         for d in doors:
             if player.rect().colliderect(d.rect()):
@@ -1071,7 +1085,7 @@ while running:
                     dialogue.start(d.label, d.lock_lines)
                     state = "dialogue"
                 else:
-                    audio.play("door")
+                    audio.play("padoru" if p_core.is_portal(d) else "door")
                     enter_area(d.target, d.spawn)
                     do_save()
                 break
@@ -1177,7 +1191,7 @@ while running:
             else "battle"
         )
     elif state != "encounter":
-        audio.music("town" if current_area in ("town", "farm") else "dungeon")
+        audio.music(p_core.pick_music(current_area))
     # draw
     if state in (
         "town",
@@ -1225,6 +1239,8 @@ while running:
         items.sort(key=lambda item: item[0])
         for _, draw in items:
             draw()
+        if p_cfg.PADORU_EVENT:
+            snow.draw(canvas, current_area)
         if state == "town":
             near = find_nearby()
             # bobbing "!"

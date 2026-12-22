@@ -1,5 +1,5 @@
-# winter week yippee (disable after approved!)
-WINTER_EVENT = True
+# padoru week yippee (disable after approved!)
+PADORU_EVENT = True
 
 # areas winter part
 SNOW_AREAS = ("padoru", "town", "dungeon")
