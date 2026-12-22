@@ -403,7 +403,7 @@ class SpaceScene:
                 mx = bar.x + bar.w//2
                 pygame.draw.line(surf, (200,220,255), (mx, bar.y - 2), (mx, bar.bottom + 2),1)
                 if 0.45 < prog < 0.62:
-                    pass_img = self.ft.render("PPassin Moon (5 fuel)!", False, (190,220,255))
+                    pass_img = self.ft.render("Passin Moon (5 fuel)!", False, (190,220,255))
                     surf.blit(pass_img, pass_img.get_rect(center=(W//2,42)))
             fuel_burnt = int(prog *self.fuel_goal)
             f_txt = "FUEL " + str(fuel_burnt) + "/" + str(self.fuel_goal)

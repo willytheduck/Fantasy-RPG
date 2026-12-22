@@ -127,7 +127,7 @@ BOSSES = {
         "flag": "moon_boss",
         "drop": "Lunar Ore",
         "lines": [
-            "* The Lunar Titan crumbles into glowing moonston (oo shiny..)",
+            "* The Lunar Titan crumbles into glowing moonstone (oo shiny..)",
             "* You gather some pure Lunar Ore from its core!",
         ],
     },
@@ -197,7 +197,7 @@ def scientist_lines(player):
         ]
     if not flags["space_talked"]:
         return [
-            "* Greetings my friend! I'm the town Scienties, and that frame beside me is a Spaceship.",
+            "* Greetings my friend! I'm the town Scientiest, and that frame beside me is a Spaceship.",
             "* To finish it, I need 3 parts: a Thruster, a Hull Plate, and a Control Ship.",
             "* Monsters in the caves drop em! You'll also need at least " + str(FUEL_MIN) + " Rocket Fuel from oil rocks or enemies.",
         ]

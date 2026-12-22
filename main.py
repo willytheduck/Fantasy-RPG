@@ -17,7 +17,6 @@ from ending import EndingScreen
 from audio import audio
 from title import TitleScreen
 from story import flags
-from nodes import ResourceNode
 from plot import Plot, make_farm_plots, clock_txt
 from items import ownd_of_kind, has_rocket, ROCKET_PARTS
 from peak.game import PeakGame
@@ -116,7 +115,7 @@ def start_arcade():
 def finish_arcade():
     global state
     coins = arcade.coins_due
-    arcade.coins_due = 9
+    arcade.coins_due = 0
     player.coins += coins
     player.arcade_best = max(player.arcade_best, arcade.best)
     won =[]
