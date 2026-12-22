@@ -1,4 +1,5 @@
 from items import ITEMS
+
 RECIPES = {
     "Workbench": [
         ("Wooden Axe", {"Wood": 3}),
@@ -22,20 +23,25 @@ RECIPES = {
         ("Iron Armor", {"Iron Ore": 5, "Wood": 2}),
         ("Silver Sword", {"Silver Ore": 4, "Iron Ore": 2}),
         ("Silver Armor", {"Silver Ore": 5, "Iron Ore": 2}),
-        ("Gatherer's Plate", {"Silver Ore": 6, "Iron Ore":2}),
+        ("Gatherer's Plate", {"Silver Ore": 6, "Iron Ore": 2}),
         ("Lunar Armor", {"Lunar Ore": 5, "Silver Ore": 2}),
         ("Astral Blade", {"Martian Ore": 4, "Lunar Ore": 3}),
         ("Cosmic Aegis", {"Martian Ore": 6, "Lunar Ore": 6, "Silver Ore": 4}),
-    ]
+    ],
 }
 
 RECIPE_LOCK = {"Gatherer's Plate": "collector_done"}
 
-def can_craft(inventory, needs):
-    return all(inventory.get(n,0)>=c for n, c in needs.items())
 
-def craft(player,result,needs):
-    if ITEMS[result].kind in ("tool", "weapon", "armor") and player.inventory.get(result, 0)>0:
+def can_craft(inventory, needs):
+    return all(inventory.get(n, 0) >= c for n, c in needs.items())
+
+
+def craft(player, result, needs):
+    if (
+        ITEMS[result].kind in ("tool", "weapon", "armor")
+        and player.inventory.get(result, 0) > 0
+    ):
         return False, "You already have a " + result + "."
     if not can_craft(player.inventory, needs):
         return False, "Not enough materials."

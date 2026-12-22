@@ -34,12 +34,12 @@ def elder_lines():
             "* Thank you, little one. Come, let's watch it walk.",
         ]
     if flags["furnace_open"]:
-        return[
+        return [
             "* The furnace door is open. The Keep's fire spirit is down there somewhere.",
             "* Be careful, little one. The silence down there is heavy. But is isn't evil.",
         ]
     if flags["boss1"] and flags["boss2"] and flags["boss3"]:
-        return [ 
+        return [
             "* Is that... the Ash Heart? The Moss Heart? The Frost Core?!",
             "* Three warm things from three quiet places. The Keep's furnace has been waiting for exactly this.",
             "* I'll carry then down to the cellar. The furnace door will open for you.",
@@ -50,7 +50,7 @@ def elder_lines():
             "* The Keep is still silent. Three places hold what it lost: the Hollow Cave, the Mossy Grotto and the Frost Mine.",
             "* Each one guards a heart. Bring all three back to me.",
             "* And remember: you can always talk to monsters. Sometimes that's stronger than a sword.",
-            "* Check the Cutting Board, Cooking Pot, and Adventurer Counter in town to brew potions and earn coins."
+            "* Check the Cutting Board, Cooking Pot, and Adventurer Counter in town to brew potions and earn coins.",
         ]
     return [
         "* Ah, a new face! Welcome to Cinderwick, little one.",
@@ -85,15 +85,16 @@ def quest_txt():
         return "Quest: Find the three hearts (" + str(hearts) + "/3)"
     return "Quest: Talk to the Elder"
 
+
 BOSSES = {
     "Warden of Ash": {
         "flag": "boss1",
         "drop": "Ash Heart",
         "lines": [
             "* The Warden of Ash crumbles into warm, quiet ash.",
-            "* It was only keeping something warm. You can almost hear it say sorry.", 
+            "* It was only keeping something warm. You can almost hear it say sorry.",
             "* In the ash lies a glowing lump. (You got the Ash Heart!)",
-            "* Far away, a mossy crack in the town wall creaks open. (Mossy Grotto unlocked (nice!).)"
+            "* Far away, a mossy crack in the town wall creaks open. (Mossy Grotto unlocked (nice!).)",
         ],
     },
     "Mosswood Matron": {
@@ -101,18 +102,18 @@ BOSSES = {
         "drop": "Moss Heart",
         "lines": [
             "* The Mosswood Matron sighs and settles into the soil for a nap.",
-            "* Something soft and green glows where she stood. (You got the Moss Heart!)", 
-            "* A cold wind whistles from the old mine shaft in town. (Frost Mine unlocked. (GG!).)"
+            "* Something soft and green glows where she stood. (You got the Moss Heart!)",
+            "* A cold wind whistles from the old mine shaft in town. (Frost Mine unlocked. (GG!).)",
         ],
     },
     "Frostbound Colossus": {
-        "flag": "boss3", 
+        "flag": "boss3",
         "drop": "Frost Core",
         "lines": [
             "* The frostbound Colossus finally takes its next step, and the ice cracks.",
             "* It melts into a quiet puddle. A cold crystal remains. (You got the Frost Core!)",
             "* Three hearts. The Elder will want to hear about this. ",
-        ]
+        ],
     },
     "The Hush": {
         "flag": "has_ember",
@@ -121,7 +122,7 @@ BOSSES = {
             "* It was never angry. The keep was silent for so long that the silence forgor how to leave.",
             "* In the furnace, a tiny ember glows. The three hearts warm it, and it hums like a kettle.",
             "* You carefully pick it up. (Quest updated.)",
-        ]
+        ],
     },
     "Lunar Titan": {
         "flag": "moon_boss",
@@ -148,21 +149,34 @@ SHOP_STOCK = [
     for n in ("Star-berry Tea", "Iron Spoon", "Patchwork Cloak", "Oil Detector")
 ]
 
+
 def gardener_lines():
     if not flags["got_seeds"]:
-        return["* Oh, a new face on the farm! The soil is gooood, it just needs a hoe...",
-               "* Here, take these radish seeds. (You received 3 Radish Seeds Wooo!)",
-               "* Plant regular seed up top, and special alchemy seeds in the purpble beds below!",
-               "* A day here is 24 real life minutes, so be patient alright!"
-               ]
-    return[
-        "* Crops need time, not talent. Sell me what you grow!", 
+        return [
+            "* Oh, a new face on the farm! The soil is gooood, it just needs a hoe...",
+            "* Here, take these radish seeds. (You received 3 Radish Seeds Wooo!)",
+            "* Plant regular seed up top, and special alchemy seeds in the purpble beds below!",
+            "* A day here is 24 real life minutes, so be patient alright!",
+        ]
+    return [
+        "* Crops need time, not talent. Sell me what you grow!",
         "* Or buy seeds. Everything starts as a seed..",
     ]
 
+
 SEED_STOCK = [
     (ITEMS[n].name, ITEMS[n].price, ITEMS[n].desc)
-    for n in ("Radish Seed", "Carrot Seed", "Corn Seed", "Sunberry Seed", "Lemon Seed", "Pepper Seed", "Nightcap Spore", "Bitter Seed", "Compost",)
+    for n in (
+        "Radish Seed",
+        "Carrot Seed",
+        "Corn Seed",
+        "Sunberry Seed",
+        "Lemon Seed",
+        "Pepper Seed",
+        "Nightcap Spore",
+        "Bitter Seed",
+        "Compost",
+    )
 ]
 
 COLLECTOR_GOALS = [
@@ -181,28 +195,45 @@ ARCADE_PRIZES = [
     (5000, "Corn Pie", 2),
 ]
 
+
 def scientist_lines(player):
     inv = player.inventory
     fuel = inv.get("Rocket Fuel", 0)
     if flags["rocket_built"]:
         return [
             "* The rocket is fueled and huming on the pad!",
-            "* You have " + str(fuel) + " Rocket Fuel. (Need " + str(FUEL_MIN) + " for Moon, " + str(FUEL_MARS) + " for Mars.)", 
+            "* You have "
+            + str(fuel)
+            + " Rocket Fuel. (Need "
+            + str(FUEL_MIN)
+            + " for Moon, "
+            + str(FUEL_MARS)
+            + " for Mars.)",
         ]
     if has_rocket(inv):
         return [
             "* Wait a sec... are those a Thruster, Hull Plate, and Control Ship?!",
             "* I've ever build a spaceship using those parts. And I can finish it right away!",
-            "* Remember: you need at least " + str(FUEL_MIN) + " Rocket Fuel to make it through the asteroids.",
+            "* Remember: you need at least "
+            + str(FUEL_MIN)
+            + " Rocket Fuel to make it through the asteroids.",
         ]
     if not flags["space_talked"]:
         return [
             "* Greetings my friend! I'm the town Scientiest, and that frame beside me is a Spaceship.",
             "* To finish it, I need 3 parts: a Thruster, a Hull Plate, and a Control Ship.",
-            "* Monsters in the caves drop em! You'll also need at least " + str(FUEL_MIN) + " Rocket Fuel from oil rocks or enemies.",
+            "* Monsters in the caves drop em! You'll also need at least "
+            + str(FUEL_MIN)
+            + " Rocket Fuel from oil rocks or enemies.",
         ]
-    parts = [p + " " + str(min(inv.get(p,0), 1)) + "/1" for p in ROCKET_PARTS]
+    parts = [p + " " + str(min(inv.get(p, 0), 1)) + "/1" for p in ROCKET_PARTS]
     return [
         "* Still missing rocket ingredients! Check the caves and fight monsters:",
-        "* " + "   ".join(parts) + "   (Fuel: " +str(fuel) + "/" + str(FUEL_MIN) + " min)",
+        "* "
+        + "   ".join(parts)
+        + "   (Fuel: "
+        + str(fuel)
+        + "/"
+        + str(FUEL_MIN)
+        + " min)",
     ]

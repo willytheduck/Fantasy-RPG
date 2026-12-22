@@ -26,14 +26,17 @@ class Player:
         self.reb = 0
         self.last_day = 1
         self.space_best = 0
+
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
 
     def xp_to_next(self):
         return XP_PER_LVL * self.lvl
+
     def farm_xp_tonext(self):
-        return FARM_XPPLVL*self.farm_lvl
-    def gain_farmxp(self,amount):
+        return FARM_XPPLVL * self.farm_lvl
+
+    def gain_farmxp(self, amount):
         self.farm_xp += amount
         lvls = 0
         while self.farm_xp >= self.farm_xp_tonext():
@@ -41,8 +44,9 @@ class Player:
             self.farm_lvl += 1
             lvls += 1
         return lvls
+
     def dup_chance(self):
-        return min(DUP_MAX, DUP_PLVL*self.farm_lvl)
+        return min(DUP_MAX, DUP_PLVL * self.farm_lvl)
 
     def gain_xp(self, amount):
         gain = {"levels": 0, "hp": 0, "atk": 0, "def": 0}
@@ -102,29 +106,36 @@ class Player:
             surface.blit(self.sprite, r.topleft)
         else:
             pygame.draw.rect(surface, PLAYER_COLOR, r)
+
     def gather(self, name, n=1):
-        self.inventory[name] = self.inventory.get(name, 0) +n
-        self.collected[name] = self.collected.get(name,0) + n
-    def add_potion(self,potion):
+        self.inventory[name] = self.inventory.get(name, 0) + n
+        self.collected[name] = self.collected.get(name, 0) + n
+
+    def add_potion(self, potion):
         for p in self.potions:
             if (
                 p["name"] == potion["name"]
                 and p["tier"] == potion["tier"]
                 and p["heal"] == potion["heal"]
                 and p["atk"] == potion["atk"]
-                and p["def_shred"]==potion["def_shred"]
+                and p["def_shred"] == potion["def_shred"]
             ):
                 p["count"] += potion.get("count", 1)
                 return
         self.potions.append(potion)
+
     def clean_potions(self):
-        self.potions = [p for p in self.potions if p["count"]>0]
+        self.potions = [p for p in self.potions if p["count"] > 0]
+
     def farm_mult(self):
         return 1.0 + REB_FARM * self.reb
+
     def mine_mult(self):
         return 1 + REB_MINE * self.reb
+
     def hand_mine(self):
         return self.reb > 0
+
     def reset_reb(self):
         self.reb += 1
         self.coins = 0
@@ -132,7 +143,7 @@ class Player:
         self.equipment = {"weapon": None, "armor": None}
         self.xp = 0
         self.lvl = 1
-        self.stats = Stats("Hero", 30,6,2)
+        self.stats = Stats("Hero", 30, 6, 2)
         self.farm_xp = 0
         self.farm_lvl = 1
         self.collected = {}

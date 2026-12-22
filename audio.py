@@ -5,10 +5,12 @@ import pygame
 from settings import *
 import sys
 
+
 def get_resource_dir():
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
         return sys._MEIPASS
     return os.path.dirname(os.path.abspath(__file__))
+
 
 SOUND_DIR = os.path.join(get_resource_dir(), "assets", "sounds")
 
@@ -46,15 +48,15 @@ class Audio:
         self.sounds["encounter"] = self._tone(
             [(900, 60), (0, 20), (900, 60), (0, 20), (600, 140)]
         )
-        self.sounds["whoosh"] = self._tone([(420,25), (280,35)], 0.14)
-        self.sounds["squelch"] = self._tone([(240,30), (360,45), (190,40)], 0.22)
-        self.sounds["combo1"] = self._tone([(523, 55), (659,80)],0.22)
-        self.sounds["combo2"] = self._tone([(659,55), (784,80)], 0.24)
-        self.sounds["combo3"] = self._tone([(784,55), (1047,110)], 0.26)
-        self.sounds["hazard"] = self._tone([(130,80),(95,110)],0.28)
-        self.sounds["cork"] = self._tone([(320,35), (720,60)], 0.25)
-        self.sounds["cook"] = self._tone([(440,60), (554,60), (659, 90)], 0.22)
-        self.sounds["laser"] = self._tone([(920,22), (460,40)], 0.16)
+        self.sounds["whoosh"] = self._tone([(420, 25), (280, 35)], 0.14)
+        self.sounds["squelch"] = self._tone([(240, 30), (360, 45), (190, 40)], 0.22)
+        self.sounds["combo1"] = self._tone([(523, 55), (659, 80)], 0.22)
+        self.sounds["combo2"] = self._tone([(659, 55), (784, 80)], 0.24)
+        self.sounds["combo3"] = self._tone([(784, 55), (1047, 110)], 0.26)
+        self.sounds["hazard"] = self._tone([(130, 80), (95, 110)], 0.28)
+        self.sounds["cork"] = self._tone([(320, 35), (720, 60)], 0.25)
+        self.sounds["cook"] = self._tone([(440, 60), (554, 60), (659, 90)], 0.22)
+        self.sounds["laser"] = self._tone([(920, 22), (460, 40)], 0.16)
         # real files
         for name in list(self.sounds.keys()):
             for ext in (".wav", ".ogg"):

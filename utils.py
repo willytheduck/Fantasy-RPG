@@ -1,13 +1,16 @@
 import os
 import sys
 
+
 def get_resource_dir():
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
         return sys._MEIPASS
     return os.path.dirname(os.path.abspath(__file__))
 
+
 IMAGE_DIR = os.path.join(get_resource_dir(), "assets", "images")
 _image_cache = {}
+
 
 def load_image(filename, size=None):
     key = (filename, size)
@@ -21,6 +24,8 @@ def load_image(filename, size=None):
         img = pygame.transform.scale(img, size)
     _image_cache[key] = img
     return img
+
+
 import random
 import pygame
 from settings import *

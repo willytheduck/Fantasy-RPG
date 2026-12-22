@@ -5,6 +5,7 @@ from audio import audio
 from recipes import RECIPES, RECIPE_LOCK, craft, can_craft
 from story import flags
 
+
 class DialogueBox:
     def __init__(self, ft):
         self.ft = ft
@@ -88,42 +89,49 @@ class DialogueBox:
 
 class ShopMenu:
     def __init__(
-            self, ft,stock,title="Smoldering Spoon", sell_kinds=("crop", "material")
+        self, ft, stock, title="Smoldering Spoon", sell_kinds=("crop", "material")
     ):
-        self.ft=ft
-        self.stock=stock
-        self.title=title
-        self.sell_kinds=sell_kinds
-        self.mode="buy"
-        self.cursor=0
-        self.message=""
+        self.ft = ft
+        self.stock = stock
+        self.title = title
+        self.sell_kinds = sell_kinds
+        self.mode = "buy"
+        self.cursor = 0
+        self.message = ""
+
     def reset(self):
         self.mode = "buy"
-        self.cursor =0
-        self.message=""
-    def sell_names(self,player):
-        return[
-            n for n, it in ITEMS.items()
+        self.cursor = 0
+        self.message = ""
+
+    def sell_names(self, player):
+        return [
+            n
+            for n, it in ITEMS.items()
             if it.kind in self.sell_kinds
-            and it.price>0
-            and player.inventory.get(n,0)>0
+            and it.price > 0
+            and player.inventory.get(n, 0) > 0
         ][:8]
-    def count(self,player):
+
+    def count(self, player):
         return len(self.stock) if self.mode == "buy" else len(self.sell_names(player))
+
     def switch_mode(self):
-        self.mode="sell" if self.mode=="buy" else "buy"
+        self.mode = "sell" if self.mode == "buy" else "buy"
         self.cursor = 0
         self.message = ""
         audio.play("select")
-    def move(self,d,player):
+
+    def move(self, d, player):
         n = self.count(player)
         if n:
-            self.cursor = (self.cursor+ d) %n
+            self.cursor = (self.cursor + d) % n
             audio.play("select")
         self.message = ""
-    def act(self,player):
+
+    def act(self, player):
         if self.mode == "buy":
-            name,price,_ = self.stock[self.cursor]
+            name, price, _ = self.stock[self.cursor]
             if player.coins >= price:
                 player.coins -= price
                 player.inventory[name] = player.inventory.get(name, 0) + 1
@@ -138,63 +146,66 @@ class ShopMenu:
                 self.message = "Nothing to sell."
                 audio.play("deny")
                 return
-            self.cursor = min(self.cursor, len(names)-1)
+            self.cursor = min(self.cursor, len(names) - 1)
             name = names[self.cursor]
             price = ITEMS[name].price
             player.coins += price
             player.inventory[name] -= 1
-            self.message = "Sold " +name+ " (+" +str(price) + "c)"
-    def draw(self,surface,player):
+            self.message = "Sold " + name + " (+" + str(price) + "c)"
+
+    def draw(self, surface, player):
         if self.mode == "buy":
             rows = list(self.stock)
         else:
             rows = [(n, ITEMS[n].price, ITEMS[n].desc) for n in self.sell_names(player)]
-        self.cursor = min(self.cursor, max(0,len(rows)-1))
-        h = 82 + 14*max(1,len(rows))
-        box = pygame.Rect(W//2 - 130,30,260,h)
+        self.cursor = min(self.cursor, max(0, len(rows) - 1))
+        h = 82 + 14 * max(1, len(rows))
+        box = pygame.Rect(W // 2 - 130, 30, 260, h)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
-        pygame.draw.rect(surface,DIALOGUE_BORDER, box, 1)
+        pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
         title = self.ft.render(self.title, False, DIALOGUE_NC)
         surface.blit(title, (box.x + 8, box.y + 6))
         coins = self.ft.render("Coins: " + str(player.coins), False, TXT_COLOR)
-        surface.blit(coins, (box.right - coins.get_width() -8,box.y+6))
-        tx =box.x+8
+        surface.blit(coins, (box.right - coins.get_width() - 8, box.y + 6))
+        tx = box.x + 8
         for label, m in (("Buy", "buy"), ("Sell", "sell")):
-            color = DIALOGUE_NC if self.mode == m else (140,140,160)
+            color = DIALOGUE_NC if self.mode == m else (140, 140, 160)
             img = self.ft.render(label, False, color)
             surface.blit(img, (tx, box.y + 20))
             tx += img.get_width() + 14
         y = box.y + 36
         if not rows:
             surface.blit(
-                self.ft.render("Nothing to sell.", False, TXT_COLOR), (box.x + 8,y)
+                self.ft.render("Nothing to sell.", False, TXT_COLOR), (box.x + 8, y)
             )
         for i, (name, price, desc) in enumerate(rows):
             color = DIALOGUE_NC if i == self.cursor else TXT_COLOR
-            prefix = "> " if i==self.cursor else "  "
-            owned = player.inventory.get(name,0)
-            surface.blit(self.ft.render(prefix+name, False, color), (box.x + 8,y))
+            prefix = "> " if i == self.cursor else "  "
+            owned = player.inventory.get(name, 0)
+            surface.blit(self.ft.render(prefix + name, False, color), (box.x + 8, y))
             right = self.ft.render(
-                str(price) + "c  (x" +str(owned) + ")", False, color
+                str(price) + "c  (x" + str(owned) + ")", False, color
             )
-            surface.blit(right,(box.right - right.get_width()-8,y))
-            y+= 14
+            surface.blit(right, (box.right - right.get_width() - 8, y))
+            y += 14
         if rows:
             surface.blit(
                 self.ft.render(rows[self.cursor][2], False, TXT_COLOR),
-                (box.x+8,box.bottom-38),
+                (box.x + 8, box.bottom - 38),
             )
         if self.message:
             surface.blit(
                 self.ft.render(self.message, False, DIALOGUE_NC),
-                (box.x + 8, box.bottom -26),
+                (box.x + 8, box.bottom - 26),
             )
         hint = self.ft.render(
             "W/S move   A/D buy-sell   E ok   Q leave", False, DIALOGUE_BORDER
         )
-        surface.blit(hint, (box.x+8, box.bottom -14))
+        surface.blit(hint, (box.x + 8, box.bottom - 14))
+
+
 TABS = [
     ("All", None),
     ("Food", ("heal",)),
@@ -205,6 +216,7 @@ TABS = [
 ]
 VISIBLE = 7
 
+
 class InventoryMenu:
     def __init__(self, ft):
         self.ft = ft
@@ -212,32 +224,38 @@ class InventoryMenu:
         self.top = 0
         self.tab = 0
         self.message = ""
+
     def reset(self):
         self.cursor = 0
         self.top = 0
         self.tab = 0
         self.message = ""
+
     def switch_tab(self, d):
         self.tab = (self.tab + d) % len(TABS)
         self.cursor = 0
         self.top = 0
         self.message = ""
         audio.play("select")
-    def move(self,d,player):
+
+    def move(self, d, player):
         names = self.names(player)
         if names:
-            self.cursor = (self.cursor + d) %len(names)
+            self.cursor = (self.cursor + d) % len(names)
             audio.play("select")
         self.message = ""
-    def use (self,player, scan_fn = None):
+
+    def use(self, player, scan_fn=None):
         if TABS[self.tab][1] == "potions":
             bs = self.brews(player)
             if not bs:
                 return
-            self.cursor = min(self.cursor, len(bs) -1)
+            self.cursor = min(self.cursor, len(bs) - 1)
             b = bs[self.cursor]
             if b["heal"] <= 0:
-                self.message = "Combat/Order brew! Use it in battler or sell to get moneh!"
+                self.message = (
+                    "Combat/Order brew! Use it in battler or sell to get moneh!"
+                )
                 audio.play("deny")
                 return
             s = player.stats
@@ -245,9 +263,9 @@ class InventoryMenu:
                 self.message = "You're at full HP. (wow)"
                 audio.play("deny")
                 return
-            got = min(b["heal"],s.max_hp - s.hp)
+            got = min(b["heal"], s.max_hp - s.hp)
             s.heal(got)
-            b["count"] -=1
+            b["count"] -= 1
             player.clean_potions()
             self.message = "Drank " + b["name"] + "! +" + str(got) + " HP"
             audio.play("heal")
@@ -255,8 +273,8 @@ class InventoryMenu:
         names = self.names(player)
         if not names:
             return
-        self.cursor = min(self.cursor, len(names) -1)
-        used,msg,amount = use_item(player, names[self.cursor])
+        self.cursor = min(self.cursor, len(names) - 1)
+        used, msg, amount = use_item(player, names[self.cursor])
         if msg == "SCAN_OIL":
             self.message = scan_fn() if scan_fn else "Nothing detected."
             audio.play("confirm")
@@ -267,41 +285,55 @@ class InventoryMenu:
         else:
             audio.play("deny")
         names = self.names(player)
-        self.cursor = min(self.cursor, max(0,len(names) -1))
+        self.cursor = min(self.cursor, max(0, len(names) - 1))
+
     def draw(self, surface, player):
         is_brew = TABS[self.tab][1] == "potions"
         bs = self.brews(player) if is_brew else []
         names = [b["name"] for b in bs] if is_brew else self.names(player)
-        self.cursor = min(self.cursor, max(0,len(names)-1))
-        if self.cursor <self.top:
+        self.cursor = min(self.cursor, max(0, len(names) - 1))
+        if self.cursor < self.top:
             self.top = self.cursor
         if self.cursor >= self.top + VISIBLE:
-            self.top = self.cursor - VISIBLE +1
-        box = pygame.Rect(W//2-150,24,300,210)
+            self.top = self.cursor - VISIBLE + 1
+        box = pygame.Rect(W // 2 - 150, 24, 300, 210)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
         pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
 
-        surface.blit(self.ft.render("Inventory", False, DIALOGUE_NC), (box.x + 8, box.y +6))
+        surface.blit(
+            self.ft.render("Inventory", False, DIALOGUE_NC), (box.x + 8, box.y + 6)
+        )
         coins = self.ft.render("Coins: " + str(player.coins), False, TXT_COLOR)
         surface.blit(coins, (box.right - coins.get_width() - 8, box.y + 6))
 
         s = player.stats
         info = (
-            "LV " + str(player.lvl) + "   HP " + str(s.hp) +"/" + str(s.max_hp) + "   ATK " + str(s.attack) + "   DEF " + str(s.defense)
+            "LV "
+            + str(player.lvl)
+            + "   HP "
+            + str(s.hp)
+            + "/"
+            + str(s.max_hp)
+            + "   ATK "
+            + str(s.attack)
+            + "   DEF "
+            + str(s.defense)
         )
-        surface.blit(self.ft.render(info, False, TXT_COLOR), (box.x +8, box.y +22))
+        surface.blit(self.ft.render(info, False, TXT_COLOR), (box.x + 8, box.y + 22))
 
-        tx = box.x +8
+        tx = box.x + 8
         for i, (label, _) in enumerate(TABS):
-            color = DIALOGUE_NC if i == self.tab else (140,140,160)
+            color = DIALOGUE_NC if i == self.tab else (140, 140, 160)
             img = self.ft.render(label, False, color)
             surface.blit(img, (tx, box.y + 36))
             tx += img.get_width() + 14
         y = box.y + 54
         if not names:
-            surface.blit(self.ft.render("Nothing here.", False, TXT_COLOR), (box.x + 8, y))
+            surface.blit(
+                self.ft.render("Nothing here.", False, TXT_COLOR), (box.x + 8, y)
+            )
         shown = names[self.top : self.top + VISIBLE]
         for j, name in enumerate(shown):
             idx = self.top + j
@@ -311,43 +343,75 @@ class InventoryMenu:
             if is_brew:
                 b = bs[idx]
                 pygame.draw.circle(surface, b["color"], (box.x + 12, y + 5), 3)
-                surface.blit(self.ft.render(prefix + name, False, color), (box.x + 16, y))
+                surface.blit(
+                    self.ft.render(prefix + name, False, color), (box.x + 16, y)
+                )
                 cnt = self.ft.render("x" + str(b["count"]), False, color)
             else:
                 tag = (
-                "   [equipped]"
-                if player.equipment.get(ITEMS[name].kind) == name
-                else ""
-            )
-                surface.blit(self.ft.render(prefix + name + tag, False, color), (box.x + 8, y))
+                    "   [equipped]"
+                    if player.equipment.get(ITEMS[name].kind) == name
+                    else ""
+                )
+                surface.blit(
+                    self.ft.render(prefix + name + tag, False, color), (box.x + 8, y)
+                )
                 cnt = self.ft.render("x" + str(player.inventory[name]), False, color)
             surface.blit(cnt, (box.right - cnt.get_width() - 8, y))
             y += 14
-        #scroll hint
+        # scroll hint
         if self.top > 0:
-            surface.blit(self.ft.render("^", False, DIALOGUE_NC), (box.right - 14, box.y + 54))
+            surface.blit(
+                self.ft.render("^", False, DIALOGUE_NC), (box.right - 14, box.y + 54)
+            )
         if self.top + VISIBLE < len(names):
-            surface.blit(self.ft.render("v", False, DIALOGUE_NC), (box.right - 14, box.y + 54 + 14 * (VISIBLE - 1)))
+            surface.blit(
+                self.ft.render("v", False, DIALOGUE_NC),
+                (box.right - 14, box.y + 54 + 14 * (VISIBLE - 1)),
+            )
         if names:
             if is_brew:
                 b = bs[self.cursor]
-                desc = "HP+" + str(b["heal"]) + "  ATK+" + str(b["atk"]) + "  DEF-" +str(b["def_shred"]) + "  (" + ("*" * b["tier"]) + ")"
+                desc = (
+                    "HP+"
+                    + str(b["heal"])
+                    + "  ATK+"
+                    + str(b["atk"])
+                    + "  DEF-"
+                    + str(b["def_shred"])
+                    + "  ("
+                    + ("*" * b["tier"])
+                    + ")"
+                )
             else:
                 desc = ITEMS[names[self.cursor]].desc
-            surface.blit(self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52))
+            surface.blit(
+                self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52)
+            )
         if self.message:
-            surface.blit(self.ft.render(self.message, False, DIALOGUE_NC), (box.x + 8, box.bottom - 38),)
-        hint = self.ft.render("W/S move  A/D tab  E use  I/Q close", False, DIALOGUE_BORDER)
+            surface.blit(
+                self.ft.render(self.message, False, DIALOGUE_NC),
+                (box.x + 8, box.bottom - 38),
+            )
+        hint = self.ft.render(
+            "W/S move  A/D tab  E use  I/Q close", False, DIALOGUE_BORDER
+        )
         surface.blit(hint, (box.x + 8, box.bottom - 14))
+
     def brews(self, player):
-        return [p for p in player.potions if p["count"]>0]
-    def names(self,player):
+        return [p for p in player.potions if p["count"] > 0]
+
+    def names(self, player):
         kinds = TABS[self.tab][1]
         if kinds == "potions":
             return [p["name"] for p in self.brews(player)]
         return [
-            n for n, it in ITEMS.items() if player.inventory.get(n,0)> 0 and (kinds is None or it.kind in kinds)
+            n
+            for n, it in ITEMS.items()
+            if player.inventory.get(n, 0) > 0 and (kinds is None or it.kind in kinds)
         ]
+
+
 class CraftMenu:
     def __init__(self, ft):
         self.ft = ft
@@ -355,35 +419,42 @@ class CraftMenu:
         self.recipes = []
         self.cursor = 0
         self.message = ""
+
     def open(self, station):
         self.station = station
         self.recipes = [
-            r for r in RECIPES.get(station, [])
+            r
+            for r in RECIPES.get(station, [])
             if RECIPE_LOCK.get(r[0]) is None or flags[RECIPE_LOCK[r[0]]]
         ]
         self.cursor = 0
         self.message = ""
-    def move(self,d):
+
+    def move(self, d):
         if not self.recipes:
             return
         self.cursor = (self.cursor + d) % len(self.recipes)
         self.message = ""
         audio.play("select")
-    def make(self,player):
+
+    def make(self, player):
         if not self.recipes:
             return
         result, needs = self.recipes[self.cursor]
         ok, msg = craft(player, result, needs)
         self.message = msg
         audio.play("confirm" if ok else "deny")
-    def draw(self,surface,player):
+
+    def draw(self, surface, player):
         h = 96 + 14 * max(1, len(self.recipes))
-        box = pygame.Rect(W//2 - 150, 24 ,300, h)
+        box = pygame.Rect(W // 2 - 150, 24, 300, h)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
         pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
-        surface.blit(self.ft.render(self.station, False, DIALOGUE_NC), (box.x + 8, box.y + 6))
+        surface.blit(
+            self.ft.render(self.station, False, DIALOGUE_NC), (box.x + 8, box.y + 6)
+        )
         y = box.y + 26
         for i, (result, needs) in enumerate(self.recipes):
             sel = i == self.cursor
@@ -392,11 +463,13 @@ class CraftMenu:
             elif can_craft(player.inventory, needs):
                 color = TXT_COLOR
             else:
-                color = (150,150,160)
+                color = (150, 150, 160)
             prefix = "> " if sel else " "
             surface.blit(self.ft.render(prefix + result, False, color), (box.x + 8, y))
-            owned = self.ft.render("(x" + str(player.inventory.get(result, 0)) + ")", False, color)
-            surface.blit(owned, (box.right - owned.get_width()-8,y))
+            owned = self.ft.render(
+                "(x" + str(player.inventory.get(result, 0)) + ")", False, color
+            )
+            surface.blit(owned, (box.right - owned.get_width() - 8, y))
             y += 14
         if self.recipes:
             result, needs = self.recipes[self.cursor]
@@ -405,36 +478,62 @@ class CraftMenu:
                 (box.x + 8, box.bottom - 64),
             )
             parts = [
-                n+" "+str(player.inventory.get(n,0))+"/"+str(c)
-                for n,c in needs.items()
+                n + " " + str(player.inventory.get(n, 0)) + "/" + str(c)
+                for n, c in needs.items()
             ]
-            surface.blit(self.ft.render("Needs: "+", ".join(parts[:2]), False, TXT_COLOR), (box.x + 8, box.bottom - 52),)
+            surface.blit(
+                self.ft.render("Needs: " + ", ".join(parts[:2]), False, TXT_COLOR),
+                (box.x + 8, box.bottom - 52),
+            )
             if len(parts) > 2:
-                surface.blit(self.ft.render("       " + ", ".join(parts[2:]), False, TXT_COLOR), (box.x+8, box.bottom - 40),)
+                surface.blit(
+                    self.ft.render("       " + ", ".join(parts[2:]), False, TXT_COLOR),
+                    (box.x + 8, box.bottom - 40),
+                )
         if self.message:
-            surface.blit(self.ft.render(self.message, False, DIALOGUE_NC),(box.x+8, box.bottom-28),)
-        hint = self.ft.render("W/S move    E craft    Q leave" , False, DIALOGUE_BORDER)
-        surface.blit(hint, (box.x+8, box.bottom-14))
-DESTINATION =[
+            surface.blit(
+                self.ft.render(self.message, False, DIALOGUE_NC),
+                (box.x + 8, box.bottom - 28),
+            )
+        hint = self.ft.render("W/S move    E craft    Q leave", False, DIALOGUE_BORDER)
+        surface.blit(hint, (box.x + 8, box.bottom - 14))
+
+
+DESTINATION = [
     ("moon", "Moon", FUEL_MIN, "Low-gravity craters. 50% fuel-rich ore!"),
     ("mars", "Mars", FUEL_MARS, "Red frontier! Top=tier space ore & enemies."),
-    ("endless", "Endless Space", FUEL_MIN, "Fly forever! Pass 100 dist to Rebirth at anytime :D."),
-    ("hole", "Black Hole", FUEL_HOLE, "Point of no return! restarts with rebirth perks."),
+    (
+        "endless",
+        "Endless Space",
+        FUEL_MIN,
+        "Fly forever! Pass 100 dist to Rebirth at anytime :D.",
+    ),
+    (
+        "hole",
+        "Black Hole",
+        FUEL_HOLE,
+        "Point of no return! restarts with rebirth perks.",
+    ),
 ]
+
+
 class LaunchMenu:
-    def __init__(self,ft):
+    def __init__(self, ft):
         self.ft = ft
         self.cursor = 0
         self.msg = ""
+
     def reset(self):
         self.cursor = 0
         self.msg = ""
-    def move(self,d):
+
+    def move(self, d):
         self.cursor = (self.cursor + d) % len(DESTINATION)
         self.msg = ""
         audio.play("select")
-    def launch(self,player):
-        key,name,cost, _ = DESTINATION[self.cursor]
+
+    def launch(self, player):
+        key, name, cost, _ = DESTINATION[self.cursor]
         fuel = player.inventory.get("Rocket Fuel", 0)
         if fuel < cost:
             self.msg = "Need " + str(cost) + " Rocket Fuel! (Have " + str(fuel) + ")"
@@ -443,35 +542,46 @@ class LaunchMenu:
         player.inventory["Rocket Fuel"] -= cost
         audio.play("confirm")
         return key
-    def draw(self,surface, player):
+
+    def draw(self, surface, player):
         fuel = player.inventory.get("Rocket Fuel", 0)
-        box = pygame.Rect(W//2 - 155,28,310,192)
+        box = pygame.Rect(W // 2 - 155, 28, 310, 192)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
         pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
-        surface.blit(self.ft.render("Spaceship Launchpad", False, DIALOGUE_NC), (box.x+8, box.y + 6))
+        surface.blit(
+            self.ft.render("Spaceship Launchpad", False, DIALOGUE_NC),
+            (box.x + 8, box.y + 6),
+        )
         best = "    Best:" + str(player.space_best) + "m" if player.space_best else ""
         reb = "    Rebirth:" + str(player.reb) if player.reb else ""
         ftxt = "Fuel: " + str(fuel) + reb + best
         f_img = self.ft.render(ftxt, False, TXT_COLOR)
         surface.blit(f_img, (box.right - f_img.get_width() - 8, box.y + 6))
         y = box.y + 32
-        for i, (key,name,cost,_) in enumerate(DESTINATION):
+        for i, (key, name, cost, _) in enumerate(DESTINATION):
             sel = i == self.cursor
             can = fuel >= cost
             shown = "???" if (key == "hole" and not can) else name
-            col = DIALOGUE_NC if sel else (TXT_COLOR if can else (130,130,145))
+            col = DIALOGUE_NC if sel else (TXT_COLOR if can else (130, 130, 145))
             prefix = "> " if sel else "  "
-            surface.blit(self.ft.render(prefix + shown, False, col), (box.x + 10,y))
+            surface.blit(self.ft.render(prefix + shown, False, col), (box.x + 10, y))
             c_img = self.ft.render(str(cost) + " Fuel", False, col)
-            surface.blit(c_img, (box.right - c_img.get_width() -10,y))
+            surface.blit(c_img, (box.right - c_img.get_width() - 10, y))
             y += 20
-        key,_,_,desc = DESTINATION[self.cursor]
+        key, _, _, desc = DESTINATION[self.cursor]
         if key == "hole" and fuel < FUEL_HOLE:
             desc = "An impossible gravity anomaly... needs 100 Fuel."
-        surface.blit(self.ft.render(desc, False, TXT_COLOR), (box.x+8,box.bottom-52))
+        surface.blit(
+            self.ft.render(desc, False, TXT_COLOR), (box.x + 8, box.bottom - 52)
+        )
         if self.msg:
-            surface.blit(self.ft.render(self.msg, False, DIALOGUE_NC), (box.x+8, box.bottom - 34))
-        hint = self.ft.render("W/S pick    E launch    Q cancel", False, DIALOGUE_BORDER)
-        surface.blit(hint, (box.x+8,box.bottom - 14))
+            surface.blit(
+                self.ft.render(self.msg, False, DIALOGUE_NC),
+                (box.x + 8, box.bottom - 34),
+            )
+        hint = self.ft.render(
+            "W/S pick    E launch    Q cancel", False, DIALOGUE_BORDER
+        )
+        surface.blit(hint, (box.x + 8, box.bottom - 14))

@@ -68,52 +68,52 @@ GAME_TITLE = "Embers of Cinderwick"
 DEBUG = True
 
 # farming/day clock
-DAY_LEN = 24*60 # 1 in game day = 24 mins
-DAY_SHOUR = 6 #clock shows 06:00 
+DAY_LEN = 24 * 60  # 1 in game day = 24 mins
+DAY_SHOUR = 6  # clock shows 06:00
 FARM_XPPLVL = 8
-DUP_PLVL = 0.05 #+5% dup chance per farmin lvl
+DUP_PLVL = 0.05  # +5% dup chance per farmin lvl
 DUP_MAX = 0.5
 
-#dungeon 2 (grotto) n dungeon 3 (frost mine) colors
+# dungeon 2 (grotto) n dungeon 3 (frost mine) colors
 GROTTO_FLOOR = (35, 60, 50)
-GROTTO_WALL_TOP = (70,110,90)
-GROTTO_WALL_FRONT = (40,70,58)
-FROST_FLOOR = (50,60,85)
-FROST_WALL_TOP = (130, 160,200)
-FROST_WALL_FRONT = (80,105,145)
+GROTTO_WALL_TOP = (70, 110, 90)
+GROTTO_WALL_FRONT = (40, 70, 58)
+FROST_FLOOR = (50, 60, 85)
+FROST_WALL_TOP = (130, 160, 200)
+FROST_WALL_FRONT = (80, 105, 145)
 
 # furnace(final area)
-FURNACE_FLOOR = (60,35,30)
-FURNACE_WALL_TOP = (130,70,50)
-FURNACE_WALL_FRONT = (80,40,32)
+FURNACE_FLOOR = (60, 35, 30)
+FURNACE_WALL_TOP = (130, 70, 50)
+FURNACE_WALL_FRONT = (80, 40, 32)
 
 # space & rocket
 FUEL_MIN = 5
 FUEL_MARS = 10
 FUEL_HOLE = 100
-ING_DROP = 0.4 # 40% to drop rocket part
-OIL_CHANCE = 0.15 # 15% a rock/ore has fuel
-OIL_SPACE = 0.5 # 50% an ore has fuel
-DBL_BASE = 0.001 #0.1% to double (hehe)
-DBL_ROCKET = 0.20 # 20% double chance with rocket
-ENEMY_FUEL = 0.18 #18% enemy chance for rocket fuel
-BOSS_FUEL = 0.50 # 50% boss chance for rocket fuel
+ING_DROP = 0.4  # 40% to drop rocket part
+OIL_CHANCE = 0.15  # 15% a rock/ore has fuel
+OIL_SPACE = 0.5  # 50% an ore has fuel
+DBL_BASE = 0.001  # 0.1% to double (hehe)
+DBL_ROCKET = 0.20  # 20% double chance with rocket
+ENEMY_FUEL = 0.18  # 18% enemy chance for rocket fuel
+BOSS_FUEL = 0.50  # 50% boss chance for rocket fuel
 
-#rebirth perks
-REB_FARM = 0.5 #+50% crop growth speed/rebirth
-REB_MINE = 1 #+1x pick/axe dmg mult/rebirth
+# rebirth perks
+REB_FARM = 0.5  # +50% crop growth speed/rebirth
+REB_MINE = 1  # +1x pick/axe dmg mult/rebirth
 
-#enemy scaling
+# enemy scaling
 SCALE_HP = 2.5
 SCALE_ATK = 0.5
 BOSS_SCALE_HP = 5
 BOSS_SCALE_ARM = 3
 REB_HP = 8
 BOSS_REB_HP = 25
-#moon n mars colors
-MOON_FLOOR = (75,78,92)
-MOON_WALL_TOP = (145,150,170)
-MOON_WALL_FRONT = (95, 100,118)
-MARS_FLOOR = (115,58,45)
-MARS_WALL_TOP = (185,95,65)
-MARS_WALL_FRONT = (130,62,45)
+# moon n mars colors
+MOON_FLOOR = (75, 78, 92)
+MOON_WALL_TOP = (145, 150, 170)
+MOON_WALL_FRONT = (95, 100, 118)
+MARS_FLOOR = (115, 58, 45)
+MARS_WALL_TOP = (185, 95, 65)
+MARS_WALL_FRONT = (130, 62, 45)
