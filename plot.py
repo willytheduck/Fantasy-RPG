@@ -65,7 +65,7 @@ def clock_txt(now):
 
 
 class Plot:
-    def __init__(self, x, y, special=False):
+    def __init__(self, x, y, special=False, winter=False):
         self.pos = pygame.Vector2(x, y)
         self.size = TILE_SIZE
         self.name = "Plot"
@@ -77,6 +77,11 @@ class Plot:
         self.fert = False
         self.fx_at = -1000
         self.fx_col = (90, 175, 255)
+        self.pos = pygame.Vector2(x,y)
+        self.size = TILE_SIZE
+        self.name = "Plot"
+        self.special = special
+        self.winter = winter
 
     def rect(self):
         return pygame.Rect(int(self.pos.x), int(self.pos.y), self.size, self.size)
@@ -109,6 +114,10 @@ class Plot:
                 return False, "You have no seeds. (Go buy 1)"
             if seed not in CROPS:
                 return False, "Uknown seed."
+            is_winter = CROPS[seed].get("winter",False)
+            if is_winter != self.winter:
+                msg = "Use the winter beds in Padoru!" if is_winter else "Winter beds only take winter seeds!"
+                return False, msg
             is_special = CROPS[seed].get("special", False)
             if is_special != self.special:
                 msg = (
@@ -176,7 +185,7 @@ class Plot:
         y = int(self.pos.y) - int(camera.y)
         r = pygame.Rect(x, y, self.size, self.size)
         if self.state == "empty":
-            border = (95, 65, 115) if self.special else (50, 78, 50)
+            border = (95, 65, 115) if self.special else (50, 78, 50) if self.special else (50,78,50)
             pygame.draw.rect(surface, border, r, 1)
             return
         soil_col = (72, 46, 26) if self.watered else (110, 75, 45)

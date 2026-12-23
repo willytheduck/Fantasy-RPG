@@ -37,7 +37,7 @@ from journal import JournalScene
 from nodes import ResourceNode, spawn_daily
 from plot import Plot, make_farm_plots, clock_txt, current_day
 from space import SpaceScene
-from padoru import cfg as p_cfg, audio_fx as p_sfx, fx as p_fx, core as p_core
+from padoru import cfg as p_cfg, audio_fx as p_sfx, fx as p_fx, core as p_core, data as p_data
 
 pygame.init()
 audio.init()
@@ -53,6 +53,13 @@ player = Player(3 * TILE_SIZE, 5 * TILE_SIZE)
 dialogue = DialogueBox(ft)
 shop = ShopMenu(ft, story.SHOP_STOCK)
 seed_shop = ShopMenu(ft, story.SEED_STOCK, "Garden Stall", ("crop",))
+p_core.reg_all()
+padoru_shop = ShopMenu(ft, p_data.SEED_STOCK, "Snow Stall", ("crop",))
+def open_padoru_shop():
+    global active_shop
+    active_shop = padoru_shop
+    padoru_shop.reset()
+    return "shop"
 active_shop = shop
 seed_sel = None
 inv_menu = InventoryMenu(ft)
@@ -660,7 +667,7 @@ areas = {
 }
 if p_cfg.PADORU_EVENT:
     p_core.init_flags(flags)
-    p_core.instal(areas, flags, toast)
+    p_core.install(areas, flags, toast, open_padoru_shop)
 BASE_ENEMIES = {
     name: [(int(e.pos.x), int(e.pos.y), e.kind) for e in area["enemies"]]
     for name, area in areas.items()
@@ -956,6 +963,12 @@ while running:
                 elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_F7:
                     enter_area("padoru")
                     toast("DEBUG: Padoru Dimension!")
+                elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_F8:
+                    for n in ("Cocoa Seed", "Mint Seed", "Frost Berry Seed", "Sugar Cana Seed"):
+                        player.inventory[n] = player.inventory.get(n,0)+3
+                    for n in ("Cocoa Bean", "Mint Leaf", "Frost Berry", "Sugar Cane"):
+                        player.inventory[n] = player.inventory.get(n, 0) + 4
+                    toast("DEBUG: +Winter seeds & ingredient")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
                     dialogue.advance()
