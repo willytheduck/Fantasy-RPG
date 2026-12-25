@@ -175,6 +175,7 @@ class CuttingBoardScene:
         self.done = False
         self.toast_msg = ""
         self.cur = 0
+        self.top = 0
         self.batch = []
         self.pend = []
         self.teles = []
@@ -353,9 +354,11 @@ class CuttingBoardScene:
                 elif ev.key in (pygame.K_w, pygame.K_UP) and names:
                     self.cur = (self.cur - 1) % len(names)
                     audio.play("select")
+                    self._sync_top()
                 elif ev.key in (pygame.K_s, pygame.K_DOWN) and names:
                     self.cur = (self.cur + 1) % len(names)
                     audio.play("select")
+                    self._sync_top()
                 elif ev.key == pygame.K_e and names:
                     self.add(names[self.cur])
                 elif ev.key == pygame.K_BACKSPACE and self.batch:
@@ -371,7 +374,7 @@ class CuttingBoardScene:
                     self.batch.clear()
                     audio.play("select")
                 else:
-                    for i, name in enumerate(names[:8]):
+                    for i, name in enumerate(names[self.top : self.top + 8]):
                         if pygame.Rect(16, 44 + i * 20, 220, 18).collidepoint(p):
                             self.cur = i
                             self.add(name)
@@ -596,13 +599,18 @@ class CuttingBoardScene:
                 self.ft.render("No sliceable crops or items in bag!", False, TXT_COLOR),
                 (18, 52),
             )
-        for i, name in enumerate(names[:8]):
-            sel = i == self.cur
+        for i, name in enumerate(names[self.top:self.top +8]):
+            idx = self.top + i
+            sel = idx == self.cur
             avail = self.player.inventory[name] - self.batch.count(name)
             col = DIALOGUE_NC if sel else (TXT_COLOR if avail > 0 else (120, 120, 130))
             flav = INGREDIENT_META[name]["flavor"].upper()
             txt = ("> " if sel else " ") + name + " [" + flav + "] x" + str(avail)
             surf.blit(self.ft.render(txt, False, col), (18, 46 + i * 20))
+        if self.top > 0:
+            surf.blit(self.ft.render("^", False, DIALOGUE_NC), (238,46))
+        if self.top + 8 <len(names):
+            surf.blit(self.ft.render("v", False, DIALOGUE_NC), (238,186))
         tray = pygame.Rect(256, 44, 206, 150)
         pygame.draw.rect(surf, (25, 20, 35), tray)
         pygame.draw.rect(surf, DIALOGUE_BORDER, tray, 1)
@@ -832,3 +840,8 @@ class CuttingBoardScene:
         pygame.draw.rect(surf, col, self.ok_btn, 1)
         img = self.ft.render(lbl, False, col)
         surf.blit(img, img.get_rect(center=self.ok_btn.center))
+    def _sync_top(self):
+        if self.cur < self.top:
+            self.top = self.cur
+        if self.cur >= self.top + 8:
+            self.top = self.cur - 7

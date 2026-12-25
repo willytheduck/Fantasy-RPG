@@ -124,7 +124,7 @@ class CookScene:
                 self.start_heat()
             else:
                 for i in range(len(recs)):
-                    if pygame.Rect(18, 46 + i * 20, 220, 18).collidepoint(p):
+                    if pygame.Rect(18, 44 + i * 16, 220, 15).collidepoint(p):
                         self.cur = i
                         self.msg = ""
                         audio.play("select")
@@ -175,7 +175,7 @@ class CookScene:
             gold = self.player.inventory.get("Golden " + res, 0)
             gtxt = " +" + str(gold) + "G" if gold > 0 else ""
             txt = ("> " if sel else " ") + res + " (x" + str(owned) + gtxt + ")"
-            surf.blit(self.ft.render(txt, False, col), (18, 48 + i * 20))
+            surf.blit(self.ft.render(txt, False, col), (18, 44 + i * 16))
         # Cooking pot on the right
         px, py = 355, 130
         if self.pot_t > 0 or self.phase == "heat":
