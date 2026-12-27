@@ -131,6 +131,7 @@ class SpaceScene:
         self.hole_prompted = False
         self.hole_passed = False
         self.rebirth_now = False
+        self.alert_t = 0.0
 
     def open(self, dest, player):
         self.player = player
@@ -173,6 +174,7 @@ class SpaceScene:
         self.hole_prompted = False
         self.hole_passed = False
         self.rebirth_now = False
+        self.alert_t = 0.0
 
     def fire(self):
         if self.spread_t > 0:
@@ -210,6 +212,8 @@ class SpaceScene:
             self.spread_t = max(0.0, self.spread_t - dt)
         if self.magnet_t > 0:
             self.magnet_t = max(0.0, self.magnet_t - dt)
+        if self.alert_t > 0:
+            self.alert_t = max(0.0, self.alert_t - dt)
         if self.dest == "endless":
             self.tank = max(0.0, self.tank - 0.42 * dt)
             self.dist += (6.5 + min(6.0, self.dist * 0.015)) * dt
@@ -217,7 +221,10 @@ class SpaceScene:
                 self.player.space_best = int(self.dist)
             if self.dist >= 100 and not self.hole_prompted:
                 self.hole_prompted = True
-                self.phase = "choice"
+                self.hole_passed = True
+                self.bonus_coins += 100
+                self.bonus_fuel += 5
+                self.alert_t = 3.5
                 audio.play("levelup")
                 return
         mv = pygame.Vector2(0, 0)
@@ -374,11 +381,7 @@ class SpaceScene:
             audio.play("confirm")
             self.done = True
         elif self.phase == "fly":
-            if self.hole_passed and key == pygame.K_r:
-                audio.play("confirm")
-                self.rebirth_now = True
-                self.done = True
-            elif key == pygame.K_q:
+            if key == pygame.K_q:
                 self.outcome = "lose"
                 self.done = True
 
@@ -525,8 +528,11 @@ class SpaceScene:
                 "APPROACHING BLACK HOLE ALERT (100m)!", False, (220, 140, 255)
             )
             surf.blit(w_img, w_img.get_rect(center=(W // 2, 42)))
+        if self.alert_t > 0:
+            a_img = self.ft.render("100m BLACK HOLE PASSED! +100c +5 Fuel (Rebirt needs 100 Fuel!)", False, DIALOGUE_NC)
+            surf.blit(a_img, a_img.get_rect(center=(W//2, 42)))
         if self.phase == "fly":
-            r_tip = "    [R] Rebirth Now!" if self.hole_passed else ""
+            r_tip = "    [100m BONUS CLAIMED]" if self.hole_passed else ""
             hint = self.ft.render(
                 "WASD Move    SPACE/E Shoot   Q Abort" + r_tip, False, (150, 155, 180)
             )

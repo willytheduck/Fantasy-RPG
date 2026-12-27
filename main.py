@@ -1159,9 +1159,7 @@ while running:
         space_scene.update(dt, keys)
         if space_scene.done:
             state = "town"
-            if space_scene.rebirth_now or (
-                space_scene.outcome == "win" and space_scene.dest == "hole"
-            ):
+            if space_scene.outcome == "win" and space_scene.dest == "hole":
                 trigger_rebirth()
             else:
                 if space_scene.outcome == "win":

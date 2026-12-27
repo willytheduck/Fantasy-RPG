@@ -506,7 +506,7 @@ DESTINATION = [
         "endless",
         "Endless Space",
         FUEL_MIN,
-        "Fly forever! Pass 100 dist to Rebirth at anytime :D.",
+        "Fly forever! Pass 100m for bonus coins & fuel :D.",
     ),
     (
         "hole",
