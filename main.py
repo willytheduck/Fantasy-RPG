@@ -964,7 +964,7 @@ while running:
                     enter_area("padoru")
                     toast("DEBUG: Padoru Dimension!")
                 elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_F8:
-                    for n in ("Cocoa Seed", "Mint Seed", "Frost Berry Seed", "Sugar Cana Seed"):
+                    for n in ("Cocoa Seed", "Mint Seed", "Frost Berry Seed", "Sugar Cane Seed"):
                         player.inventory[n] = player.inventory.get(n,0)+3
                     for n in ("Cocoa Bean", "Mint Leaf", "Frost Berry", "Sugar Cane"):
                         player.inventory[n] = player.inventory.get(n, 0) + 4
@@ -1041,6 +1041,11 @@ while running:
                     state = "town"
             elif state == "combat":
                 battle.handle_key(event.key)
+                if DEBUG and event.key == pygame.K_F9:
+                    battle.chill = 3
+                    battle.earworm = 3
+                    battle.od = 100
+                    toast("DEBUG: CHILL+EARWORM+100 OD")
             elif state == "arcade":
                 arcade.handle_key(event.key)
             elif state == "ending":
@@ -1098,7 +1103,7 @@ while running:
                     dialogue.start(d.label, d.lock_lines)
                     state = "dialogue"
                 else:
-                    audio.play("padoru" if p_core.is_portal(d) else "door")
+                    audio.play("portal" if p_core.is_portal(d) else "door")
                     enter_area(d.target, d.spawn)
                     do_save()
                 break

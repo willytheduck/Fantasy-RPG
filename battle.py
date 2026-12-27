@@ -213,12 +213,33 @@ class Battle:
         audio.play("select")
 
     def use_picked(self):
-        entry = self.item_list[self.item_cursor]
+        entry = self.item_list[self.item_cursor]   
         if entry["kind"] == "food":
-            used, msg, amount = use_item(self.player, entry["name"])
+            name = entry["name"]
+            eff = p_skil.meal_eff(name)
+            full_hp = self.hero.hp >= self.hero.max_hp
+            can_buff = bool(
+                eff and (
+                    (eff.get("clears") == "chill" and self.chill > 0)
+                    or (eff.get("clears") == "earworm" and self.earworm >0)
+                    or (eff.get("od", 0)> 0 and self.od < p_cfg.OD_MAX)
+                    or eff.get("atk_up", 0) > 0
+                )
+            )
+            if full_hp and can_buff:
+                self.player.inventory[name] -= 1
+                notes = p_skil.apply_buf(self,name)
+                self.message = "* You enjoy " + name + "! (" + ", ".join(notes) +  ")"
+                audio.play("buff")
+                self.phase = "player_msg"
+                return
+            used,msg,amount = use_item(self.player, name)
             self.message = "* " + msg
             if used:
-                self.popups.append(Popup("+" + str(amount), 88, 196, (120, 230, 140)))
+                self.popups.append(Popup("+"+str(amount), 88,196,(120,230,140)))
+                notes = p_skil.apply_buf(self,name)
+                if notes:
+                    self.message += " (" + ", ".join(notes) + ")"
                 audio.play("heal")
                 self.phase = "player_msg"
             else:
@@ -266,6 +287,16 @@ class Battle:
             audio.play("crit")
         else:
             audio.play("heal")
+        got_od = p_skil.add_od(self, 8*b["tier"])
+        if got_od > 0:
+            effs.append("+" + str(got_od) + " OD")
+        if b["tier"] >= 3 and (self.chill > 0 or self.earworm >0):
+            if self.chill > 0:
+                self.chill = 0
+                effs.append("Chill cured!")
+            elif self.earworm >0:
+                self.earworm = 0
+                effs.append("Earworm cured!")
         self.message = "* You drink " + b["name"] + "! (" + ", ".join(effs) + ")"
         self.phase = "player_msg"
 
