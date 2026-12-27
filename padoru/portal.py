@@ -28,6 +28,7 @@ class Portal(Door):
         pygame.draw.circle(glow, (*self.col_outer, 200), (g_c, g_c), rad1,2)
         pygame.draw.circle(glow, (*self.col_core, 210), (g_c, g_c), rad2)
         pygame.draw.circle(glow, (*cfg.PORTAL_RIM, 170), (g_c, g_c), rad2, 1)
+        surface.blit(glow, (cx - g_c, cy - g_c))
         for i in range(4):
             ang = t*2.6+i*(math.pi/2)
             px = int(cx + math.cos(ang) * (r.w*0.52+3))

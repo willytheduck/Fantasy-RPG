@@ -6,7 +6,7 @@ from items import ITEMS, ownd_of_kind, count_kind, use_item, ROCKET_PARTS
 from audio import audio
 from story import flags
 from utils import shake
-
+from padoru import cfg as p_cfg, skil as p_skil
 
 def wrap_txt(ft, txt, max_w):
     words = txt.split(" ")
@@ -73,7 +73,7 @@ class Battle:
         )
         self.enemy_turns = 0
         self.charging = False
-        self.options = ["Attack", "Item", "Run"]
+        self.options = ["Attack", "Skill", "Item", "Run"]
         self.cursor = 0
         self.item_names = []
         self.item_cursor = 0
@@ -90,10 +90,25 @@ class Battle:
         self.item_list = []
         self.atk_up = 0
         self.def_shred = 0
+        self.od = 0
+        self.combo = 0
+        self.chill = 0
+        self.earworm = 0
+        self.skil_cursor = 0
+        self.hit_q = []
+        self.hit_t = 0.0
+        self.hit_lbl = ""
+        self.hit_ttl = 0
+        self.hit_cnt = 0
+        self.round_nt = ""
 
     def damage(self, attacker, defender):
         # returns
         atk = attacker.attack + (self.atk_up if attacker is self.hero else 0)
+        if attacker is self.hero:
+            atk += min(4,self.combo//3)
+            if self.chill > 0:
+                atk = max(1, atk-2)
         dfn = defender.defense - (self.def_shred if defender is self.enemy else 0)
         base = max(1, atk - max(0, dfn))
         dmg = max(1, base + random.randint(-DMG_VARIANCE, DMG_VARIANCE))
@@ -126,6 +141,19 @@ class Battle:
                 self.use_picked()
             elif key in (pygame.K_q, pygame.K_ESCAPE):
                 self.to_menu()
+        elif self.phase == "skills":
+            if key in (pygame.K_w, pygame.K_UP):
+                self.skil_cursor = (self.skil_cursor - 1) % len(p_skil.SKIL)
+                audio.play("select")
+            elif key in (pygame.K_s, pygame.K_DOWN):
+                self.skil_cursor = (self.skil_cursor + 1) % len(p_skil.SKIL)
+                audio.play("select")
+            elif confirm:
+                self.use_skill()
+            elif key in (pygame.K_q, pygame.K_ESCAPE):
+                self.to_menu()
+        elif self.phase == "hitting":
+            return
         elif confirm:
             self.advance()
 
@@ -146,7 +174,15 @@ class Battle:
             audio.play("crit" if crit else "hit")
             if crit:
                 shake.start(3, 0.15)
+            self.combo += 1
+            got_od = p_skil.add_od(self, p_cfg.OD_ATK_GAIN + (4 if crit else 0))
+            if got_od > 0:
+                self.message += " (+" + str(got_od) + " OD)"
             self.phase = "player_msg"
+        elif option == "Skill":
+            self.skil_cursor = 0
+            audio.play("select")
+            self.phase = "skills"
         elif option == "Item":
             usable = self.get_items()
             if not usable:
@@ -388,7 +424,10 @@ class Battle:
                 self.message = "* You collapsed... The villagers carry you home."
                 self.phase = "lose_msg"
             else:
+                notes = p_skil.tick_round(self)
                 self.to_menu()
+                if notes:
+                    self.message = "* " + " ".join(notes)
         elif self.phase == "win_msg":
             self.result = "win"
         elif self.phase == "lose_msg":
@@ -401,9 +440,13 @@ class Battle:
             self.shake -= dt
         self.enemy_hp_shown = approach(self.enemy_hp_shown, self.enemy.hp, 30 * dt)
         self.hero_hp_shown = approach(self.hero_hp_shown, self.hero.hp, 30 * dt)
+        self.popups = [p for p in self.popups if p.life > 0]
+        if self.phase == "hitting":
+            self.hit_t -= dt
+            if self.hit_t <= 0 and self.hit_q:
+                self._fire_next_hit()
         for p in self.popups:
             p.update(dt)
-        self.popups = [p for p in self.popups if p.life > 0]
 
     def draw(self, surface):
         surface.fill((12, 10, 24))
@@ -453,12 +496,14 @@ class Battle:
         y = box.y + 8
         if self.phase == "items":
             self.draw_items(surface, box)
+        elif self.phase == "skills":
+            self.draw_skills(surface,box)
         else:
             y = box.y + 8
             for line in wrap_txt(self.ft, self.message, box.width - 12)[:4]:
                 surface.blit(self.ft.render(line, False, TXT_COLOR), (box.x + 6, y))
                 y += 12
-        if self.phase not in ("menu", "items"):
+        if self.phase not in ("menu", "items", "skills", "hitting"):
             hint = self.ft.render("[E]", False, DIALOGUE_NC)
             surface.blit(hint, (box.right - hint.get_width() - 6, box.bottom - 12))
         # hero panel
@@ -492,17 +537,32 @@ class Battle:
             self.hero.max_hp,
             (80, 200, 120),
         )
-        if self.atk_up > 0 or self.def_shred > 0:
-            btxt = []
-            if self.atk_up > 0:
-                btxt.append("ATK+" + str(self.atk_up))
-            if self.def_shred > 0:
-                btxt.append("SHRED-" + str(self.def_shred))
-            bimg = self.ft.render(" ".join(btxt), False, (255, 190, 90))
-            surface.blit(bimg, (panel.x + 8, panel.y + 51))
+        # if self.atk_up > 0 or self.def_shred > 0:
+        btxt = []
+        if self.atk_up > 0:
+            btxt.append("ATK+" + str(self.atk_up))
+        if self.def_shred > 0:
+            btxt.append("SH-" + str(self.def_shred))
+        if self.chill > 0:
+            btxt.append("CHL: " +str(self.chill))
+        if self.earworm > 0:
+            btxt.append("EAR: " + str(self.earworm))
+        if btxt:
+            bcol = (140,220,255) if (self.chill > 0 or self.earworm > 0) else (255,190,90)
+            bimg = self.ft.render(" ".join(btxt), False, bcol)
+            surface.blit(bimg, (panel.x + 8, panel.y+ 51))
+        #od meter
+        od_r = pygame.Rect(176,199,292,11)
+        od_col = (255,215,90) if self.od >= p_cfg.OD_MAX else (95,215,255)
+        draw_bar(surface,od_r.x,od_r.y,od_r.w,od_r.h,self.od,p_cfg.OD_MAX,od_col)
+        otxt = "OD " + str(self.od) + "/" +str(p_cfg.OD_MAX)
+        if self.combo > 0:
+            otxt += "   x" + str(self.combo)
+        oimg = self.ft.render(otxt,False, TXT_COLOR)
+        surface.blit(oimg, (od_r.x + 4, od_r.y))
         # action btns
         for i, opt in enumerate(self.options):
-            r = pygame.Rect(180 + i * 98, 214, 90, 28)
+            r = pygame.Rect(176 + i * 74, 214, 70, 28)
             active = self.phase == "menu"
             selected = active and i == self.cursor
             if selected:
@@ -524,7 +584,7 @@ class Battle:
         if self.phase == "menu":
             hint = self.ft.render("A/D move    E confirm", False, (140, 140, 160))
             surface.blit(hint, (180, 248))
-        elif self.phase == "items":
+        elif self.phase in ("items", "skills"):
             hint = self.ft.render("W/S pick  E use  Q back", False, (140, 140, 160))
             surface.blit(hint, (180, 248))
         # popups
@@ -542,3 +602,69 @@ class Battle:
                     {"kind": "brew", "brew": b, "name": b["name"], "cnt": b["count"]}
                 )
         return out
+    def use_skill(self):
+        sk = p_skil.SKIL[self.skil_cursor]
+        if self.od < sk["cost"]:
+            self.message = "* Need " + str(sk["cost"]) + " OD! (Have " + str(self.od) + ")"
+            audio.play("deny")
+            self.phase = "notice"
+            return
+        self.od -= sk["cost"]
+        self.combo += 1
+        hits = sk["hits"]
+        if self.chill> 0:
+            hits = max(1,hits-1)
+        if sk.get("shred", 0) > 0:
+            self.def_shred += sk["shred"]
+            self.popups.append(Popup("-" + str(sk["shred"]) + " DEF", W//2, 56,(240,230,90)))
+        if sk.get("clear_all"):
+            self.chill = 0
+            self.earworm = 0
+            audio.play("overdrive")
+            shake.start(6,0.3)
+        else:
+            audio.play("buff")
+        self.hit_q = [{"mult": sk["mult"]} for _ in range(hits)]
+        self.hit_t = 0.0
+        self.hit_lbl = sk["name"]
+        self.hit_ttl = 0
+        self.hit_cnt = 0
+        self.message = "* " + sk["name"] + "!!"
+        self.phase = "hitting"
+    def _fire_next_hit(self):
+        step = self.hit_q.pop(0)
+        raw,crit = self.damage(self.hero, self.enemy)
+        dmg = max(1, int(raw*step["mult"]))
+        self.enemy.take_dmg(dmg)
+        self.hit_ttl += dmg
+        self.hit_cnt += 1
+        self.shake = 0.18
+        ox = random.randint(-18,18)
+        oy = random.randint(-8,6)
+        col = (255,215,100) if crit else (255,255,255)
+        self.popups.append(Popup("-" + str(dmg) + ("!" if crit else ""), W//2 +ox, 40+oy,col))
+        sfx = "crit" if crit else ("combo3" if self.hit_cnt >= 4 else ("combo2" if self.hit_cnt >= 2 else "combo1"))
+        audio.play(sfx)
+        shake.start(3 if crit else 1, 0.08)
+        self.hit_t = 0.13
+        if not self.enemy.is_alive() or not self.hit_q:
+            self.hit_q.clear()
+            self.message = (
+                "* " + self.hit_lbl + " struck "
+                + str(self.hit_cnt) + "x for " + str(self.hit_ttl) + " total DMG!"
+            )
+            self.phase = "player_msg"
+    def draw_skills(self,surface,box):
+        y = box.y + 6
+        for i,sk in enumerate(p_skil.SKIL):
+            sel = i == self.skil_cursor
+            can = self.od >= sk["cost"]
+            col = DIALOGUE_NC if sel else (TXT_COLOR if can else (130,130,150))
+            left = ("> " if sel else " ") + sk["name"]
+            right = str(sk["cost"]) + " OD"
+            surface.blit(self.ft.render(left, False, col), (box.x+6,y))
+            r_img = self.ft.render(right, False, col)
+            surface.blit(r_img, (box.right - r_img.get_width() - 8,y))
+            y += 12
+        cur = p_skil.SKIL[self.skil_cursor]
+        surface.blit(self.ft.render(cur["desc"], False, DIALOGUE_NC), (box.x + 6, box.bottom - 14))
