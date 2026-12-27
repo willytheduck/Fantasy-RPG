@@ -16,12 +16,18 @@ def build_padoru():
 PADORU_MAP = build_padoru()
 
 
-def guide_lines(flags):
+def guide_lines(flags,player=None):
     if flags.get("padoru_boss"):
-        return [
+        lines = [
             "* The padoruin finally calmed down... mostly.",
             "* Enjoy the snow while this dimension stays open!",
         ]
+        if player is not None:
+            j = player.journal
+            lines.append(
+                "* Stats - Nero wins: " + str(j.get("padoru_kills", 0)) + " | Best combo: x" + str(j.get("best_combo", 0))
+            )
+        return lines
     if flags.get("padoru_talked"):
         return [
             "* Check north for the kitchen stations and winter garden.",

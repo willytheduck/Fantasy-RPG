@@ -136,3 +136,8 @@ def mob_debuff(battle):
     return ""
 def is_winter(enemy):
     return enemy.name in PADORU_ENEMIES
+def record_stats(battle):
+    j = battle.player.journal
+    j["best_combo"] = max(j.get("best_combo", 0), battle.combo)
+    if is_padoru(battle.enemy):
+        j["padoru_kills"] = j.get("padoru_kills", 0) + 1

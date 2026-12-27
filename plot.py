@@ -181,7 +181,7 @@ class Plot:
         y = int(self.pos.y) - int(camera.y)
         r = pygame.Rect(x, y, self.size, self.size)
         if self.state == "empty":
-            border = (95, 65, 115) if self.winter else (50, 78, 50) if self.special else (50,78,50)
+            border = (95, 165, 115) if self.winter else (95,65,115) if self.special else (50,78,50)
             pygame.draw.rect(surface, border, r, 1)
             return
         soil_col = (72, 46, 26) if self.watered else (110, 75, 45)

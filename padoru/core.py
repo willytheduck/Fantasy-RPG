@@ -122,7 +122,7 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             7 * TILE_SIZE,
             11 * TILE_SIZE,
             "Jingle",
-            lambda: map_data.guide_lines(flags),
+            lambda: map_data.guide_lines(flags, player),
             (220, 65, 75),
             on_done=guide_done,
             marker=lambda: not flags.get("padoru_talked"),

@@ -1259,6 +1259,8 @@ while running:
             draw()
         if p_cfg.PADORU_EVENT:
             snow.draw(canvas, current_area)
+        if p_cfg.PADORU_EVENT:
+            p_fx.draw_lights(canvas, current_area)
         if state == "town":
             near = find_nearby()
             # bobbing "!"

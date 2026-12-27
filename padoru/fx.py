@@ -43,3 +43,12 @@ class SnowFX:
         surf.blit(self.tints[area], (0,0))
         for x, y, _, _, sz in self.flakes[:count]:
             pygame.draw.rect(surf, (240,248,255), (int(x), int(y), sz,sz))
+LIGHT_COLS = ((255,85,85), (255,220, 90), (95, 225,255), (110,235,130))
+def draw_lights(surf,area):
+    if area not in ("town", "padoru"):
+        return
+    tick = pygame.time.get_ticks() // 300
+    pygame.draw.line(surf, (42,24,34), (318,3), (W,3),1)
+    for i, x in enumerate(range(324,W-4,18)):
+        col = LIGHT_COLS[(i+tick) % len(LIGHT_COLS)]
+        pygame.draw.rect(surf, col,(x-1,3,3,3))
