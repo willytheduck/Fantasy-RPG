@@ -7,8 +7,11 @@ from plot import Plot, CROPS
 from items import ITEMS, INGREDIENT_META, HEAL_VERB
 from recipes import RECIPES
 from audio import audio
-from padoru import cfg, map_data, data
+from padoru import cfg, map_data, data, boss
 from padoru.portal import Portal
+from stats import ENEMY_TYPE
+from story import BOSSES
+from enemy import OverworldEnemy
 
 
 def init_flags(flags):
@@ -26,6 +29,7 @@ def reg_all():
         RECIPES,
         include_recipes=cfg.PADORU_EVENT,
     )
+    boss.reg_all(ENEMY_TYPE, BOSSES, ITEMS)
 
 
 def is_portal(door):
@@ -146,9 +150,16 @@ def install(areas, flags, toast, open_shop=None):
             },
         ),
         "npcs": npcs,
-        "enemies": [],
+        "enemies": [
+            OverworldEnemy(14*TILE_SIZE, 19*TILE_SIZE, "Snow Goblin"),
+            OverworldEnemy(17*TILE_SIZE, 15*TILE_SIZE, "Gift Slime"),
+            OverworldEnemy(21*TILE_SIZE, 16*TILE_SIZE, "Jingle Mimic"),
+            OverworldEnemy(21*TILE_SIZE, 21*TILE_SIZE, "Snow Goblin"),
+            OverworldEnemy(31*TILE_SIZE, 12*TILE_SIZE, "NERO PADORU"),
+        ],
         "chests": [
-            Chest(17 * TILE_SIZE, 4 * TILE_SIZE, coins=35, item="Star-berry Tea"),
+            Chest(17 * TILE_SIZE, 4 * TILE_SIZE, coins=35, item="Cocoa Seed"),
+            Chest(14*TILE_SIZE, 21*TILE_SIZE, coins=50, item="Hot Cocoa"),
         ],
         "doors": [
             Portal(

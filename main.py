@@ -890,8 +890,9 @@ while running:
                         if player.inventory.get("Oil Detector", 0) > 0
                         else "deny"
                     )
-                elif DEBUG and event.key == pygame.K_4:
-                    flags["has_ember"] = True  # for testing
+                elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_4:
+                      enter_area("padoru", (27,12)) # for testing
+                      toast("DEBUG: Boss Arena!")
                 elif DEBUG and event.key == pygame.K_5:
                     player.stats.heal(999)
                 elif DEBUG and event.key == pygame.K_6:

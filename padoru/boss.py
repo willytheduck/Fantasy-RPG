@@ -90,7 +90,7 @@ def check_phase(battle):
     if battle.enemy.hp <= battle.enemy.max_hp//2:
         battle.phase_num = 2
         battle.enemy.attack += 3
-        battle.charginig = False
+        battle.charging = False
         audio.play("overdrive")
         audio.play("spin")
         shake.start(7,0.4)
