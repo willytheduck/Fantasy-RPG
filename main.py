@@ -38,6 +38,7 @@ from nodes import ResourceNode, spawn_daily
 from plot import Plot, make_farm_plots, clock_txt, current_day
 from space import SpaceScene
 from padoru import cfg as p_cfg, audio_fx as p_sfx, fx as p_fx, core as p_core, data as p_data
+from quests import QuestBoard, ensure as q_ensure, ready_count as q_ready
 
 pygame.init()
 audio.init()
@@ -72,6 +73,7 @@ cook_scene = CookScene(ft)
 counter_scene = CounterScene(ft)
 journal_scene = JournalScene(ft)
 space_scene = SpaceScene(ft)
+quest_board = QuestBoard(ft)
 snow = p_fx.SnowFX()
 camera = pygame.Vector2(0, 0)
 state = "title"
@@ -778,6 +780,7 @@ while running:
             player.last_day = day
             spawn_daily(areas, current_area, player.rect())
             respawn_mobs()
+            q_ensure(player, day, p_cfg.PADORU_EVENT)
             toast("Day " + str(day) + ": New trees & rocks sprouted!")
         for a_name, a in areas.items():
             pr = player.rect() if a_name == current_area else None
@@ -879,6 +882,9 @@ while running:
                 elif event.key == pygame.K_j:
                     journal_scene.open(player)
                     state = "journal"
+                elif event.key == pygame.K_q:
+                    quest_board.open(player, current_day(play_time), p_cfg.PADORU_EVENT)
+                    state = "quests"
                 elif event.key == pygame.K_F5:
                     do_save(True)
                 elif event.key == pygame.K_r:
@@ -1041,6 +1047,10 @@ while running:
             elif state == "journal":
                 if journal_scene.handle_key(event.key):
                     state = "town"
+            elif state == "quests":
+                if quest_board.handle_key(event.key, player, current_day(play_time), p_cfg.PADORU_EVENT):
+                    state = "town"
+                    do_save()
             elif state == "combat":
                 battle.handle_key(event.key)
                 if DEBUG and event.key == pygame.K_F9:
@@ -1220,6 +1230,7 @@ while running:
         "craft",
         "journal",
         "launch",
+        "quests"
     ):
         # camera follow player
         camera.x = player.pos.x + player.size / 2 - W / 2
@@ -1309,11 +1320,13 @@ while running:
             )
             hud_bg = pygame.Surface((310, 48), pygame.SRCALPHA)
             hud_bg.fill((10, 10, 22, 170))
+            q_cnt = q_ready(player)
+            q_tag = "[Q] Quests(" + str(q_cnt) + ")" if q_cnt > 0 else "[Q] Quests"
             canvas.blit(hud_bg, (2, 2))
             canvas.blit(ft.render(hud, False, TXT_COLOR), (6, 5))
             canvas.blit(ft.render(story.quest_txt(), False, DIALOGUE_NC), (6, 16))
             canvas.blit(
-                ft.render("[I] Bag  [J] Journal  [F5] Save", False, (140, 140, 160)),
+                ft.render("[I] Bag  [J] Journal  "+q_tag+"   [F5] Save", False, DIALOGUE_NC if q_cnt > 0 else (140, 140, 160)),
                 (6, 27),
             )
             seed = current_seed()
@@ -1348,6 +1361,8 @@ while running:
             launch_menu.draw(canvas, player)
         if state == "journal":
             journal_scene.draw(canvas, player)
+        if state == "quests":
+            quest_board.draw(canvas, player)
         if state == "encounter" and int(encounter_timer * 10) % 2 == 0:
             canvas.blit(flash, (0, 0))
 

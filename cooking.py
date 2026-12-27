@@ -5,6 +5,7 @@ from items import ITEMS
 from recipes import RECIPES, can_craft
 from audio import audio
 from utils import load_image, shake
+from quests import track as q_track
 
 
 class CookScene:
@@ -77,6 +78,9 @@ class CookScene:
             audio.play("hazard")
             scol = (150, 120, 120)
         self.player.inventory[out] = self.player.inventory.get(out, 0) + 1
+        qd = q_track(self.player, "cook", self.target, 1)
+        if qd:
+            self.msg += " [Quest ready!]"
         self.pot_t = 0.45
         for _ in range(14):
             self.steams.append(

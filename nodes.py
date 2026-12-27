@@ -4,6 +4,7 @@ from settings import *
 from items import tool_power, ROCKET_PARTS
 from story import flags
 from utils import load_image
+from quests import track as q_track
 
 NODE_TYPE = {
     "Tree": {
@@ -132,7 +133,11 @@ class ResourceNode:
         lo, hi = d["amount"]
         n = random.randint(lo, hi)
         player.gather(d["drop"], n)
+        q_kind = "chop" if d["drop"] == "Wood" else "mine"
+        qd = q_track(player, q_kind, d["drop"], n)
         msg = "+" + str(n) + " " + d["drop"]
+        if qd:
+            msg += " [Quest ready!]"
         if d["tool"] == "pickaxe":
             if self.kind in ("Lunar Ore", "Martian Ore"):
                 luck = OIL_SPACE

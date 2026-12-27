@@ -2,7 +2,7 @@ import random
 import pygame
 from settings import *
 from items import tool_power
-
+from quests import track as q_track
 CROPS = {
     "Radish Seed": {"crop": "Radish", "days": 1, "xp": 3, "color": (220, 80, 110)},
     "Carrot Seed": {"crop": "Carrot", "days": 2, "xp": 6, "color": (240, 140, 40)},
@@ -164,6 +164,7 @@ class Plot:
             n = 2
         crop = d["crop"]
         player.gather(crop, n)
+        qd = q_track(player, "harvest", crop,n )
         lvls = player.gain_farmxp(d["xp"])
         self.state = "tilled"
         self.seed = None
@@ -174,6 +175,8 @@ class Plot:
             msg += " (double! Lucky..)"
         if lvls > 0:
             msg += "  Farming LV " + str(player.farm_lvl) + "!"
+        if qd:
+            msg+= " [Quest ready!]"
         return msg
 
     def draw(self, surface, camera, now, mult=1.0):

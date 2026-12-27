@@ -5,6 +5,7 @@ from settings import *
 from items import INGREDIENT_META
 from audio import audio
 from utils import load_image, shake
+from quests import track as q_track
 
 HAZARDS = {
     "Bitter Rind": (95, 70, 50),
@@ -745,6 +746,9 @@ class CuttingBoardScene:
     def cork_it(self):
         if self.corked:
             self.player.add_potion(self.brew)
+            qd = q_track(self.player, "brew", None, 1)
+            if qd:
+                self.toast_msg += " [Quest ready!]"
             j = self.player.journal
             j["best_score"] = max(j.get("best_score", 0), self.qscore)
             key = "+".join(sorted(self.brew["flavors"]))
