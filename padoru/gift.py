@@ -45,5 +45,12 @@ def advent_reward(player):
         ("item", "Gift Wrap", "2 Gift Wrap", 2),
         ("item", "Hot Cocoa", "1 Hot Cocoa", 1),
         ("item", "Peppermint Tea", "1 Peppermint Tea", 1),
-        ("item")
+        ("item", "Cocoa Seed", "2 Cocoa Seed",2),
+        ("item", "Frost Berry Seed", "2 Frost Berry Seeds", 2),
     ]
+    pick = random.choice(pool)
+    if pick[0] == "coins":
+        player.coins += pick[1]
+        return pick[2]
+    player.inventory[pick[1]] = player.inventory.get(pick[1],0) + pick[3]
+    return pick[2]

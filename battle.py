@@ -6,7 +6,7 @@ from items import ITEMS, ownd_of_kind, count_kind, use_item, ROCKET_PARTS
 from audio import audio
 from story import flags
 from utils import shake
-from padoru import cfg as p_cfg, skil as p_skil, boss as p_boss
+from padoru import cfg as p_cfg, skil as p_skil, boss as p_boss, gift as p_gift
 
 def wrap_txt(ft, txt, max_w):
     words = txt.split(" ")
@@ -226,6 +226,7 @@ class Battle:
                     or (eff.get("clears") == "earworm" and self.earworm >0)
                     or (eff.get("od", 0)> 0 and self.od < p_cfg.OD_MAX)
                     or eff.get("atk_up", 0) > 0
+                    or (eff.get("clear_all") and (self.chill > 0 or self.earworm > 0))
                 )
             )
             if full_hp and can_buff:
@@ -398,6 +399,9 @@ class Battle:
                     self.message += (
                         " +" + str(fn) + " Rocket Fuel" + (" (2x!)" if fn == 2 else "!")
                     )
+                g_note = p_gift.roll_drop(self.enemy, self.player)
+                if g_note:
+                    self.message += g_note
                 if self.enemy.boss:
                     shake.start(6, 0.5)
                 self.phase = "win_msg"
@@ -418,7 +422,7 @@ class Battle:
                     )
                     self.popups.append(Popup("-" + str(dmg) + "!", 88, 196,(255,90,90)))
                     audio.play("hurt")
-                    shake.start(0,0.4)
+                    shake.start(8,0.4)
                 elif sp and self.enemy_turns % sp["every"] == 0:
                     self.charging = True
                     self.message = sp["charge"]
@@ -481,8 +485,12 @@ class Battle:
             p.update(dt)
 
     def draw(self, surface):
-        surface.fill((12, 10, 24))
-        pygame.draw.rect(surface, (24, 20, 44), (0, 120, W, H - 120))  # floor
+        if p_boss.is_winter(self.enemy):
+            surface.fill((18,28,48))
+            pygame.draw.rect(surface,(46,64,96), (0,120,W,H-120))
+        else:
+            surface.fill((12,10,24))
+            pygame.draw.rect(surface, (24,20,44), (0,120,W,H-120))
         # enemy name + HP bar
         name = self.ft.render(self.enemy.name, False, DIALOGUE_NC)
         surface.blit(name, (W // 2 - name.get_width() // 2, 12))

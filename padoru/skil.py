@@ -50,6 +50,16 @@ def apply_buf(battle,name):
     elif clr == "earworm" and battle.earworm > 0:
         battle.earworm = 0
         notes.append("Earworm cured!(wow)")
+    if eff.get("clear_all"):
+        cleared = False
+        if battle.chill > 0:
+            battle.chill = 0
+            cleared = True
+        if battle.earworm > 0:
+            battle.earworm = 0
+            cleared = True
+        if cleared:
+            notes.append("All debuffs cured!")
     if eff.get("atk_up", 0)> 0:
         battle.atk_up += eff["atk_up"]
         notes.append("+" + str(eff["atk_up"])+" ATK")

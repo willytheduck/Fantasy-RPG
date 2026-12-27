@@ -119,11 +119,15 @@ def apply_save(data, player, flags, areas, defeated):
     defeated.clear()
     defeated.extend(data["defeated"])
     for area_name, x, y in data["defeated"]:
+        if area_name not in areas:
+            continue
         enemies = areas[area_name]["enemies"]
         for e in list(enemies):
             if int(e.pos.x) == x and int(e.pos.y) == y:
                 enemies.remove(e)
     for area_name, x, y in data["opened_chests"]:
+        if area_name not in areas:
+            continue
         for ch in areas[area_name]["chests"]:
             if int(ch.pos.x) == x and int(ch.pos.y) == y:
                 ch.opened = True

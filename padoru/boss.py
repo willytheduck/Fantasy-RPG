@@ -134,3 +134,5 @@ def mob_debuff(battle):
         audio.play("debuff")
         return "That tune is stuck! Earworm (2t)!"
     return ""
+def is_winter(enemy):
+    return enemy.name in PADORU_ENEMIES

@@ -77,10 +77,6 @@ class Plot:
         self.fert = False
         self.fx_at = -1000
         self.fx_col = (90, 175, 255)
-        self.pos = pygame.Vector2(x,y)
-        self.size = TILE_SIZE
-        self.name = "Plot"
-        self.special = special
         self.winter = winter
 
     def rect(self):
@@ -185,7 +181,7 @@ class Plot:
         y = int(self.pos.y) - int(camera.y)
         r = pygame.Rect(x, y, self.size, self.size)
         if self.state == "empty":
-            border = (95, 65, 115) if self.special else (50, 78, 50) if self.special else (50,78,50)
+            border = (95, 65, 115) if self.winter else (50, 78, 50) if self.special else (50,78,50)
             pygame.draw.rect(surface, border, r, 1)
             return
         soil_col = (72, 46, 26) if self.watered else (110, 75, 45)

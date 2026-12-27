@@ -7,16 +7,18 @@ from plot import Plot, CROPS
 from items import ITEMS, INGREDIENT_META, HEAL_VERB
 from recipes import RECIPES
 from audio import audio
-from padoru import cfg, map_data, data, boss
+from padoru import cfg, map_data, data, boss, gift
 from padoru.portal import Portal
 from stats import ENEMY_TYPE
 from story import BOSSES
 from enemy import OverworldEnemy
+from orders import ADVENTURES
 
 
 def init_flags(flags):
     flags.setdefault("padoru_talked", False)
     flags.setdefault("padoru_boss", False)
+    flags.setdefault("advent_day", 0)
 
 
 def reg_all():
@@ -30,6 +32,7 @@ def reg_all():
         include_recipes=cfg.PADORU_EVENT,
     )
     boss.reg_all(ENEMY_TYPE, BOSSES, ITEMS)
+    gift.reg_gift(ITEMS, RECIPES, ADVENTURES)
 
 
 def is_portal(door):
@@ -54,7 +57,7 @@ def make_padoru_plots():
     return [Plot(c * TILE_SIZE, r * TILE_SIZE, winter=True) for c, r in spots]
 
 
-def install(areas, flags, toast, open_shop=None):
+def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
     if not cfg.PADORU_EVENT:
         return
 
@@ -63,6 +66,37 @@ def install(areas, flags, toast, open_shop=None):
             flags["padoru_talked"] = True
             audio.play("chime")
             toast("North: kitchen, stall & garden. East: frost hall!")
+        return None
+    def advent_lines():
+        day = get_day() if get_day else 1
+        last = int(flags.get("advent_day", 0))
+        if day <= last:
+            return ["* You already opened today's Advent!", "* Come back tomorrow (Day "+str(last+1)+")!"]
+        return ["* A shiny daily Advent Box sits in the snow!", "* Go open it for a festive suprise!"]
+    def advent_done():
+        day = get_day() if get_day else 1
+        last = int(flags.get("advent_day", 0))
+        if player is not None and day > last:
+            flags["advent_day"] = day
+            got = gift.advent_reward(player)
+            audio.play("chime")
+            toast("Advent Gift: +" + got + "!")
+        return None
+    def rematch_lines():
+        if not flags.get("padoru_boss"):
+            return ["* A dusty spin dial. Maybe defeat Nero Padoru first?"]
+        alive = any(e.kind == "NERO PADORU" for e in areas["padoru"]["enemies"])
+        if alive:
+            return [ "* Nero Padoru is already spinnin right there!"]
+        return ["* Crank the dial back up to 110%?", "* Nero Padoru will respawn for a rematch!"]
+    def rematch_done():
+        if not flags.get("padoru_boss"):
+            return None
+        cur = areas["padoru"]["enemies"]
+        if not any(e.kind == "NERO PADORU" for e in cur):
+            cur.append(OverworldEnemy(31*TILE_SIZE, 12*TILE_SIZE, "NERO PADORU"))
+            audio.play("spin")
+            toast("NERO PADORU REMATCH IS READY!")
         return None
 
     # town port (locked til boss1)
@@ -113,6 +147,24 @@ def install(areas, flags, toast, open_shop=None):
             station="Cooking",
             action="Cook",
             sprite="Cooking.png",
+        ),
+        NPC(
+            8*TILE_SIZE, 15*TILE_SIZE,
+            "Gift Table", None, (220,75,95),
+            station="Gift Table", action="Wrap",
+        ),
+        NPC(
+            5*TILE_SIZE, 15*TILE_SIZE,
+            "Advent Box", advent_lines, (245,200,75),
+            on_done=advent_done,
+            action="Open",
+            marker=lambda: (get_day() if get_day else 1)>int(flags.get("advent_day",0)),
+        ),
+        NPC(
+            31 * TILE_SIZE, 9*TILE_SIZE,
+            "Spin Dial", rematch_lines, (145,195,245),
+            on_done=rematch_done,
+            action="Spin",
         ),
     ]
     if open_shop is not None:

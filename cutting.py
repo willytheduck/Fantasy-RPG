@@ -214,6 +214,7 @@ class CuttingBoardScene:
         self.done = False
         self.toast_msg = ""
         self.cur = 0
+        self.top = 0
         self.batch = []
         self.pend = []
         self.teles = []
@@ -376,7 +377,7 @@ class CuttingBoardScene:
                 else:
                     for i, name in enumerate(names[self.top : self.top + 8]):
                         if pygame.Rect(16, 44 + i * 20, 220, 18).collidepoint(p):
-                            self.cur = i
+                            self.cur = self.top + i
                             self.add(name)
                             break
         elif self.phase == "cut":

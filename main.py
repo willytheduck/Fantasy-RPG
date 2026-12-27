@@ -667,7 +667,7 @@ areas = {
 }
 if p_cfg.PADORU_EVENT:
     p_core.init_flags(flags)
-    p_core.install(areas, flags, toast, open_padoru_shop)
+    p_core.install(areas, flags, toast, open_padoru_shop, player, lambda: current_day(play_time))
 BASE_ENEMIES = {
     name: [(int(e.pos.x), int(e.pos.y), e.kind) for e in area["enemies"]]
     for name, area in areas.items()
@@ -969,6 +969,7 @@ while running:
                         player.inventory[n] = player.inventory.get(n,0)+3
                     for n in ("Cocoa Bean", "Mint Leaf", "Frost Berry", "Sugar Cane"):
                         player.inventory[n] = player.inventory.get(n, 0) + 4
+                    player.inventory["Gift Wrap"] = player.inventory.get("Gift Wrap", 0) + 10
                     toast("DEBUG: +Winter seeds & ingredient")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
