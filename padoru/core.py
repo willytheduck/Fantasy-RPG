@@ -67,12 +67,20 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             audio.play("chime")
             toast("North: kitchen, stall & garden. East: frost hall!")
         return None
+
     def advent_lines():
         day = get_day() if get_day else 1
         last = int(flags.get("advent_day", 0))
         if day <= last:
-            return ["* You already opened today's Advent!", "* Come back tomorrow (Day "+str(last+1)+")!"]
-        return ["* A shiny daily Advent Box sits in the snow!", "* Go open it for a festive suprise!"]
+            return [
+                "* You already opened today's Advent!",
+                "* Come back tomorrow (Day " + str(last + 1) + ")!",
+            ]
+        return [
+            "* A shiny daily Advent Box sits in the snow!",
+            "* Go open it for a festive suprise!",
+        ]
+
     def advent_done():
         day = get_day() if get_day else 1
         last = int(flags.get("advent_day", 0))
@@ -82,19 +90,24 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             audio.play("chime")
             toast("Advent Gift: +" + got + "!")
         return None
+
     def rematch_lines():
         if not flags.get("padoru_boss"):
             return ["* A dusty spin dial. Maybe defeat Nero Padoru first?"]
         alive = any(e.kind == "NERO PADORU" for e in areas["padoru"]["enemies"])
         if alive:
-            return [ "* Nero Padoru is already spinnin right there!"]
-        return ["* Crank the dial back up to 110%?", "* Nero Padoru will respawn for a rematch!"]
+            return ["* Nero Padoru is already spinnin right there!"]
+        return [
+            "* Crank the dial back up to 110%?",
+            "* Nero Padoru will respawn for a rematch!",
+        ]
+
     def rematch_done():
         if not flags.get("padoru_boss"):
             return None
         cur = areas["padoru"]["enemies"]
         if not any(e.kind == "NERO PADORU" for e in cur):
-            cur.append(OverworldEnemy(31*TILE_SIZE, 12*TILE_SIZE, "NERO PADORU"))
+            cur.append(OverworldEnemy(31 * TILE_SIZE, 12 * TILE_SIZE, "NERO PADORU"))
             audio.play("spin")
             toast("NERO PADORU REMATCH IS READY!")
         return None
@@ -149,21 +162,32 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             sprite="Cooking.png",
         ),
         NPC(
-            8*TILE_SIZE, 15*TILE_SIZE,
-            "Gift Table", None, (220,75,95),
-            station="Gift Table", action="Wrap",
+            8 * TILE_SIZE,
+            15 * TILE_SIZE,
+            "Gift Table",
+            None,
+            (220, 75, 95),
+            station="Gift Table",
+            action="Wrap",
         ),
         NPC(
-            5*TILE_SIZE, 15*TILE_SIZE,
-            "Advent Box", advent_lines, (245,200,75),
+            5 * TILE_SIZE,
+            15 * TILE_SIZE,
+            "Advent Box",
+            advent_lines,
+            (245, 200, 75),
             on_done=advent_done,
             action="Open",
             sprite="Gift.png",
-            marker=lambda: (get_day() if get_day else 1)>int(flags.get("advent_day",0)),
+            marker=lambda: (get_day() if get_day else 1)
+            > int(flags.get("advent_day", 0)),
         ),
         NPC(
-            31 * TILE_SIZE, 9*TILE_SIZE,
-            "Spin Dial", rematch_lines, (145,195,245),
+            31 * TILE_SIZE,
+            9 * TILE_SIZE,
+            "Spin Dial",
+            rematch_lines,
+            (145, 195, 245),
             on_done=rematch_done,
             action="Spin",
         ),
@@ -171,10 +195,14 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
     if open_shop is not None:
         npcs.append(
             NPC(
-                21*TILE_SIZE, 4*TILE_SIZE,
+                21 * TILE_SIZE,
+                4 * TILE_SIZE,
                 "Snow Stall",
-                lambda: ["* Fresh winter seeds & warm greetings!", "* Take a peek at the stall."],
-                (120,210,240),
+                lambda: [
+                    "* Fresh winter seeds & warm greetings!",
+                    "* Take a peek at the stall.",
+                ],
+                (120, 210, 240),
                 on_done=open_shop,
                 action="Shop",
             )
@@ -187,9 +215,8 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             cfg.PADORU_FLOOR,
             cfg.PADORU_WALL_TOP,
             cfg.PADORU_WALL_FRONT,
-            floor_tiles=(
-                "STile.png",
-            ) *10 + ("STile1.png", "STile2.png"),  # currently art
+            floor_tiles=("STile.png",) * 10
+            + ("STile1.png", "STile2.png"),  # currently art
             wall_tile="FrostW3.png",
             wall_tiles={
                 "tl": "FrostW1.png",
@@ -201,15 +228,15 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
         ),
         "npcs": npcs,
         "enemies": [
-            OverworldEnemy(14*TILE_SIZE, 19*TILE_SIZE, "Snow Goblin"),
-            OverworldEnemy(17*TILE_SIZE, 15*TILE_SIZE, "Gift Slime"),
-            OverworldEnemy(21*TILE_SIZE, 16*TILE_SIZE, "Jingle Mimic"),
-            OverworldEnemy(21*TILE_SIZE, 21*TILE_SIZE, "Snow Goblin"),
-            OverworldEnemy(31*TILE_SIZE, 12*TILE_SIZE, "NERO PADORU"),
+            OverworldEnemy(14 * TILE_SIZE, 19 * TILE_SIZE, "Snow Goblin"),
+            OverworldEnemy(17 * TILE_SIZE, 15 * TILE_SIZE, "Gift Slime"),
+            OverworldEnemy(21 * TILE_SIZE, 16 * TILE_SIZE, "Jingle Mimic"),
+            OverworldEnemy(21 * TILE_SIZE, 21 * TILE_SIZE, "Snow Goblin"),
+            OverworldEnemy(31 * TILE_SIZE, 12 * TILE_SIZE, "NERO PADORU"),
         ],
         "chests": [
             Chest(17 * TILE_SIZE, 4 * TILE_SIZE, coins=35, item="Cocoa Seed"),
-            Chest(14*TILE_SIZE, 21*TILE_SIZE, coins=50, item="Hot Cocoa"),
+            Chest(14 * TILE_SIZE, 21 * TILE_SIZE, coins=50, item="Hot Cocoa"),
         ],
         "doors": [
             Portal(

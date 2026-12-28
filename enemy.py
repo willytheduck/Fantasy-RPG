@@ -2,11 +2,12 @@ import pygame
 from settings import *
 from stats import ENEMY_TYPE
 from utils import load_image
+
 SPRITE_MAP = {
     "Jingle Mimic": "Mimic.png",
     "Gift Slime": "Slime.png",
     "NERO PADORU": "Nero_Padoru.png",
-    "Snow Goblin": "Snow_Goblin.png"
+    "Snow Goblin": "Snow_Goblin.png",
 }
 
 

@@ -37,7 +37,13 @@ from journal import JournalScene
 from nodes import ResourceNode, spawn_daily
 from plot import Plot, make_farm_plots, clock_txt, current_day
 from space import SpaceScene
-from padoru import cfg as p_cfg, audio_fx as p_sfx, fx as p_fx, core as p_core, data as p_data
+from padoru import (
+    cfg as p_cfg,
+    audio_fx as p_sfx,
+    fx as p_fx,
+    core as p_core,
+    data as p_data,
+)
 from quests import QuestBoard, ensure as q_ensure, ready_count as q_ready
 
 pygame.init()
@@ -56,11 +62,15 @@ shop = ShopMenu(ft, story.SHOP_STOCK)
 seed_shop = ShopMenu(ft, story.SEED_STOCK, "Garden Stall", ("crop",))
 p_core.reg_all()
 padoru_shop = ShopMenu(ft, p_data.SEED_STOCK, "Snow Stall", ("crop",))
+
+
 def open_padoru_shop():
     global active_shop
     active_shop = padoru_shop
     padoru_shop.reset()
     return "shop"
+
+
 active_shop = shop
 seed_sel = None
 inv_menu = InventoryMenu(ft)
@@ -669,7 +679,9 @@ areas = {
 }
 if p_cfg.PADORU_EVENT:
     p_core.init_flags(flags)
-    p_core.install(areas, flags, toast, open_padoru_shop, player, lambda: current_day(play_time))
+    p_core.install(
+        areas, flags, toast, open_padoru_shop, player, lambda: current_day(play_time)
+    )
 BASE_ENEMIES = {
     name: [(int(e.pos.x), int(e.pos.y), e.kind) for e in area["enemies"]]
     for name, area in areas.items()
@@ -816,7 +828,7 @@ while running:
                             )
                             if area_name not in areas:
                                 area_name = "town"
-                                pos = (3*TILE_SIZE, 5*TILE_SIZE)
+                                pos = (3 * TILE_SIZE, 5 * TILE_SIZE)
                             enter_area(area_name)
                             q_ensure(player, current_day(play_time), p_cfg.PADORU_EVENT)
                             player.pos = pygame.Vector2(pos[0], pos[1])
@@ -899,8 +911,8 @@ while running:
                         else "deny"
                     )
                 elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_4:
-                      enter_area("padoru", (27,12)) # for testing
-                      toast("DEBUG: Boss Arena!")
+                    enter_area("padoru", (27, 12))  # for testing
+                    toast("DEBUG: Boss Arena!")
                 elif DEBUG and event.key == pygame.K_5:
                     player.stats.heal(999)
                 elif DEBUG and event.key == pygame.K_6:
@@ -973,11 +985,18 @@ while running:
                     enter_area("padoru")
                     toast("DEBUG: Padoru Dimension!")
                 elif DEBUG and p_cfg.PADORU_EVENT and event.key == pygame.K_F8:
-                    for n in ("Cocoa Seed", "Mint Seed", "Frost Berry Seed", "Sugar Cane Seed"):
-                        player.inventory[n] = player.inventory.get(n,0)+3
+                    for n in (
+                        "Cocoa Seed",
+                        "Mint Seed",
+                        "Frost Berry Seed",
+                        "Sugar Cane Seed",
+                    ):
+                        player.inventory[n] = player.inventory.get(n, 0) + 3
                     for n in ("Cocoa Bean", "Mint Leaf", "Frost Berry", "Sugar Cane"):
                         player.inventory[n] = player.inventory.get(n, 0) + 4
-                    player.inventory["Gift Wrap"] = player.inventory.get("Gift Wrap", 0) + 10
+                    player.inventory["Gift Wrap"] = (
+                        player.inventory.get("Gift Wrap", 0) + 10
+                    )
                     toast("DEBUG: +Winter seeds & ingredient")
             elif state == "dialogue":
                 if event.key == pygame.K_e:
@@ -1050,7 +1069,9 @@ while running:
                 if journal_scene.handle_key(event.key):
                     state = "town"
             elif state == "quests":
-                if quest_board.handle_key(event.key, player, current_day(play_time), p_cfg.PADORU_EVENT):
+                if quest_board.handle_key(
+                    event.key, player, current_day(play_time), p_cfg.PADORU_EVENT
+                ):
                     state = "town"
                     do_save()
             elif state == "combat":
@@ -1232,7 +1253,7 @@ while running:
         "craft",
         "journal",
         "launch",
-        "quests"
+        "quests",
     ):
         # camera follow player
         camera.x = player.pos.x + player.size / 2 - W / 2
@@ -1328,7 +1349,11 @@ while running:
             canvas.blit(ft.render(hud, False, TXT_COLOR), (6, 5))
             canvas.blit(ft.render(story.quest_txt(), False, DIALOGUE_NC), (6, 16))
             canvas.blit(
-                ft.render("[I] Bag  [J] Journal  "+q_tag+"   [F5] Save", False, DIALOGUE_NC if q_cnt > 0 else (140, 140, 160)),
+                ft.render(
+                    "[I] Bag  [J] Journal  " + q_tag + "   [F5] Save",
+                    False,
+                    DIALOGUE_NC if q_cnt > 0 else (140, 140, 160),
+                ),
                 (6, 27),
             )
             seed = current_seed()

@@ -528,8 +528,12 @@ class SpaceScene:
             )
             surf.blit(w_img, w_img.get_rect(center=(W // 2, 42)))
         if self.alert_t > 0:
-            a_img = self.ft.render("100m BLACK HOLE PASSED! +100c +5 Fuel (Rebirth needs 100 Fuel!)", False, DIALOGUE_NC)
-            surf.blit(a_img, a_img.get_rect(center=(W//2, 42)))
+            a_img = self.ft.render(
+                "100m BLACK HOLE PASSED! +100c +5 Fuel (Rebirth needs 100 Fuel!)",
+                False,
+                DIALOGUE_NC,
+            )
+            surf.blit(a_img, a_img.get_rect(center=(W // 2, 42)))
         if self.phase == "fly":
             r_tip = "    [100m BONUS CLAIMED]" if self.hole_passed else ""
             hint = self.ft.render(

@@ -114,7 +114,13 @@ class FlyItem:
         self.spin = random.uniform(-200, 200)
         self.r = 12
         self.cut = False
-        self.spr = load_image(name + ".png", (24, 24)) or (load_image("Candy_Cane.png", (24,24)) if name == "Sugar Cane" else None) or fb_sprite(name, haz)
+        self.spr = (
+            load_image(name + ".png", (24, 24))
+            or (
+                load_image("Candy_Cane.png", (24, 24)) if name == "Sugar Cane" else None
+            )
+            or fb_sprite(name, haz)
+        )
 
     def upd(self, dt):
         self.vel.y += GRAV * dt
@@ -601,7 +607,7 @@ class CuttingBoardScene:
                 self.ft.render("No sliceable crops or items in bag!", False, TXT_COLOR),
                 (18, 52),
             )
-        for i, name in enumerate(names[self.top:self.top +8]):
+        for i, name in enumerate(names[self.top : self.top + 8]):
             idx = self.top + i
             sel = idx == self.cur
             avail = self.player.inventory[name] - self.batch.count(name)
@@ -610,9 +616,9 @@ class CuttingBoardScene:
             txt = ("> " if sel else " ") + name + " [" + flav + "] x" + str(avail)
             surf.blit(self.ft.render(txt, False, col), (18, 46 + i * 20))
         if self.top > 0:
-            surf.blit(self.ft.render("^", False, DIALOGUE_NC), (238,46))
-        if self.top + 8 <len(names):
-            surf.blit(self.ft.render("v", False, DIALOGUE_NC), (238,186))
+            surf.blit(self.ft.render("^", False, DIALOGUE_NC), (238, 46))
+        if self.top + 8 < len(names):
+            surf.blit(self.ft.render("v", False, DIALOGUE_NC), (238, 186))
         tray = pygame.Rect(256, 44, 206, 150)
         pygame.draw.rect(surf, (25, 20, 35), tray)
         pygame.draw.rect(surf, DIALOGUE_BORDER, tray, 1)
@@ -845,6 +851,7 @@ class CuttingBoardScene:
         pygame.draw.rect(surf, col, self.ok_btn, 1)
         img = self.ft.render(lbl, False, col)
         surf.blit(img, img.get_rect(center=self.ok_btn.center))
+
     def _sync_top(self):
         if self.cur < self.top:
             self.top = self.cur

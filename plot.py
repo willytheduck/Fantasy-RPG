@@ -3,6 +3,7 @@ import pygame
 from settings import *
 from items import tool_power
 from quests import track as q_track
+
 CROPS = {
     "Radish Seed": {"crop": "Radish", "days": 1, "xp": 3, "color": (220, 80, 110)},
     "Carrot Seed": {"crop": "Carrot", "days": 2, "xp": 6, "color": (240, 140, 40)},
@@ -110,9 +111,13 @@ class Plot:
                 return False, "You have no seeds. (Go buy 1)"
             if seed not in CROPS:
                 return False, "Uknown seed."
-            is_winter = CROPS[seed].get("winter",False)
+            is_winter = CROPS[seed].get("winter", False)
             if is_winter != self.winter:
-                msg = "Use the winter beds in Padoru!" if is_winter else "Winter beds only take winter seeds!"
+                msg = (
+                    "Use the winter beds in Padoru!"
+                    if is_winter
+                    else "Winter beds only take winter seeds!"
+                )
                 return False, msg
             is_special = CROPS[seed].get("special", False)
             if is_special != self.special:
@@ -164,7 +169,7 @@ class Plot:
             n = 2
         crop = d["crop"]
         player.gather(crop, n)
-        qd = q_track(player, "harvest", crop,n )
+        qd = q_track(player, "harvest", crop, n)
         lvls = player.gain_farmxp(d["xp"])
         self.state = "tilled"
         self.seed = None
@@ -176,7 +181,7 @@ class Plot:
         if lvls > 0:
             msg += "  Farming LV " + str(player.farm_lvl) + "!"
         if qd:
-            msg+= " [Quest ready!]"
+            msg += " [Quest ready!]"
         return msg
 
     def draw(self, surface, camera, now, mult=1.0):
@@ -184,7 +189,11 @@ class Plot:
         y = int(self.pos.y) - int(camera.y)
         r = pygame.Rect(x, y, self.size, self.size)
         if self.state == "empty":
-            border = (95, 165, 220) if self.winter else (95,65,115) if self.special else (50,78,50)
+            border = (
+                (95, 165, 220)
+                if self.winter
+                else (95, 65, 115) if self.special else (50, 78, 50)
+            )
             pygame.draw.rect(surface, border, r, 1)
             return
         soil_col = (72, 46, 26) if self.watered else (110, 75, 45)

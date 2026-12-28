@@ -15,6 +15,7 @@ from padoru import (
 )
 from quests import track as q_track
 
+
 def wrap_txt(ft, txt, max_w):
     words = txt.split(" ")
     lines = []
@@ -414,7 +415,7 @@ class Battle:
                         " +" + str(fn) + " Rocket Fuel" + (" (2x!)" if fn == 2 else "!")
                     )
                 g_note = p_gift.roll_drop(self.enemy, self.player)
-                qd = q_track(self.player, "kill", name,1)
+                qd = q_track(self.player, "kill", name, 1)
                 if qd:
                     self.message += " Quest ready: " + qd + "!"
                 p_boss.record_stats(self)

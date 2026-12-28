@@ -1,4 +1,5 @@
 from padoru import cfg, data
+
 SKIL = [
     {
         "id": "flurry",
@@ -28,17 +29,22 @@ SKIL = [
     },
 ]
 
+
 def add_od(battle, amount):
     if amount <= 0:
         return 0
     if battle.earworm > 0:
-        amount = max(1, amount//2)
+        amount = max(1, amount // 2)
     before = battle.od
     battle.od = min(cfg.OD_MAX, battle.od + amount)
     return battle.od - before
+
+
 def meal_eff(name):
     return data.PADORU_BUFFS.get(name)
-def apply_buf(battle,name):
+
+
+def apply_buf(battle, name):
     eff = meal_eff(name)
     if not eff:
         return []
@@ -60,14 +66,15 @@ def apply_buf(battle,name):
             cleared = True
         if cleared:
             notes.append("All debuffs cured!")
-    if eff.get("atk_up", 0)> 0:
+    if eff.get("atk_up", 0) > 0:
         battle.atk_up += eff["atk_up"]
-        notes.append("+" + str(eff["atk_up"])+" ATK")
+        notes.append("+" + str(eff["atk_up"]) + " ATK")
     if eff.get("od", 0) > 0:
         got = add_od(battle, eff["od"])
         if got > 0:
             notes.append("+" + str(got) + " OD")
     return notes
+
 
 def tick_round(battle):
     notes = []

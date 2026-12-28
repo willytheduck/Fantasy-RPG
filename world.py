@@ -263,10 +263,13 @@ class World:
             surface.blit(img, (x, top_y))
         else:
             pygame.draw.rect(surface, self.wall_top, (x, top_y, TILE_SIZE, TILE_SIZE))
-            if not self.is_wall(c,r-1):
-                pygame.draw.rect(surface, (235,245,255), (x, top_y, TILE_SIZE, 2))
+            if not self.is_wall(c, r - 1):
+                pygame.draw.rect(surface, (235, 245, 255), (x, top_y, TILE_SIZE, 2))
                 if not below_is_wall:
-                    pygame.draw.rect(surface, (50,62,88), (x, top_y + TILE_SIZE -1, TILE_SIZE, 1))
+                    pygame.draw.rect(
+                        surface, (50, 62, 88), (x, top_y + TILE_SIZE - 1, TILE_SIZE, 1)
+                    )
+
     def wall_items(self, surface, camera):
         cam_x, cam_y = int(camera.x), int(camera.y)
         start_col = max(0, cam_x // TILE_SIZE)

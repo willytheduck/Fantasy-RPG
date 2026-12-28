@@ -21,7 +21,7 @@ def load_image(filename, size=None):
         return None
     img = pygame.image.load(path).convert_alpha()
     if size is not None:
-        if img.get_width() > size[0] or img.get_height()> size[1]:
+        if img.get_width() > size[0] or img.get_height() > size[1]:
             img = pygame.transform.smoothscale(img, size)
         else:
             img = pygame.transform.scale(img, size)
