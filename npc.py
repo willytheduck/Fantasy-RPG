@@ -40,6 +40,13 @@ class NPC:
                     self.sprite, (220, 75, 55), [(16, 1), (9, 9), (23, 9)]
                 )
                 pygame.draw.rect(self.sprite, (90, 200, 250), (14, 13, 4, 4))
+            elif name == "Spin Dial":
+                c = self.size // 2
+                pygame.draw.circle(self.sprite, (42,24,34), (c,c), c-1)
+                pygame.draw.circle(self.sprite, (145, 195,245), (c,c),c-2)
+                pygame.draw.circle(self.sprite, (235,245,255), (c,c), c-4,1)
+                pygame.draw.line(self.sprite, (255,85,105), (c,c),(c+3,c-4),2)
+                pygame.draw.rect(self.sprite, (42,24,34), (c-1,c-1,2,2))
             else:
                 self.sprite.fill(color)
 

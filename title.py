@@ -79,14 +79,14 @@ class TitleScreen:
                 "W A S D    move",
                 "E    talk / open / confirm",
                 "I    open your bag",
-                "J    open alchemy journal",
+                "J    open Journal & Bestiary",
                 "Q    close menus / leave the shop",
-                "F5    save your game (also autosaves)",
+                "F5   save your game (also autosaves)",
                 "In battle:  A / D choose,  E confirm",
                 "",
                 "Press any key",
             ]
-            y = 135
+            y = 128
             for line in lines:
                 img = self.ft.render(line, False, TXT_COLOR)
                 surface.blit(img, img.get_rect(center=(W // 2, y)))

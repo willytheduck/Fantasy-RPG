@@ -112,6 +112,7 @@ class Battle:
         self.spin_ang = 0.0
         self.phase_num = 1
         self.sprite_p2 = None
+        self.hit_flash = 0.0
         self.snow = p_fx.SnowFX(26) if p_boss.is_winter(enemy) else None
         if p_boss.is_padoru(enemy):
             self.sprite_p2 = load_image(
@@ -178,6 +179,7 @@ class Battle:
             dmg, crit = self.damage(self.hero, self.enemy)
             self.enemy.take_dmg(dmg)
             self.shake = 0.3
+            self.hit_flash = 0.08
             self.message = (
                 "* You strike " + self.enemy.name + " for " + str(dmg) + " damage!"
             )
@@ -524,6 +526,8 @@ class Battle:
                 self._fire_next_hit()
         for p in self.popups:
             p.update(dt)
+        if self.hit_flash > 0:
+            self.hit_flash = max(0.0, self.hit_flash - dt)
 
     def draw(self, surface):
         if p_boss.is_winter(self.enemy):
@@ -537,6 +541,7 @@ class Battle:
         # enemy
         name = self.ft.render(self.enemy.name, False, DIALOGUE_NC)
         surface.blit(name, (W // 2 - name.get_width() // 2, 12))
+        hp_col = (240,75,145) if self.phase_num >= 2 else (200, 60,60)
         draw_bar(
             surface,
             W // 2 - 40,
@@ -545,7 +550,7 @@ class Battle:
             6,
             self.enemy_hp_shown,
             self.enemy.max_hp,
-            (200, 60, 60),
+            hp_col,
         )
         tag = " [SCALED]" if getattr(self.enemy, "scaled", False) else ""
         st_txt = (
@@ -569,10 +574,13 @@ class Battle:
                     if (self.phase_num >= 2 and self.sprite_p2)
                     else self.sprite
                 )
+                if self.hit_flash > 0:
+                    spr = spr.copy()
+                    spr.fill((180,180,180,0), special_flags=pygame.BLEND_RGB_ADD)
                 if self.phase_num >= 2 or self.charging:
                     ghost = pygame.transform.rotate(spr, self.spin_ang - 20)
                     ghost.set_alpha(75)
-                    surface.blit(ghost, ghost.get_rect(center=(W / 2 + ox, cy)))
+                    surface.blit(ghost, ghost.get_rect(center=(W // 2 + ox, cy)))
                 if self.phase_num >= 2:
                     pygame.draw.circle(
                         surface, (255, 110, 140), (W // 2 + ox, cy), size // 2 + 6, 2
@@ -580,6 +588,10 @@ class Battle:
                 rot = pygame.transform.rotate(spr, self.spin_ang)
                 surface.blit(rot, rot.get_rect(center=(W // 2 + ox, cy)))
             else:
+                spr = self.sprite
+                if self.hit_flash > 0:
+                    spr = spr.copy()
+                    spr.fill((180,180,180,0), special_flags=pygame.BLEND_RGB_ADD)
                 surface.blit(self.sprite, (W // 2 - size // 2 + ox, base_y - size))
             if self.charging:
                 pygame.draw.rect(
@@ -593,7 +605,7 @@ class Battle:
         bg = pygame.Surface(box.size, pygame.SRCALPHA)
         bg.fill(DIALOGUE_BG)
         surface.blit(bg, box.topleft)
-        pygame.draw.rect(surface, DIALOGUE_BORDER, box, 1)
+        pygame.draw.rect(surface, DIALOGUE_NC if self.phase == "win_msg" else DIALOGUE_BORDER, box, 2 if self.phase == "win_msg" else 1,)
         y = box.y + 8
         if self.phase == "items":
             self.draw_items(surface, box)
@@ -658,7 +670,10 @@ class Battle:
             surface.blit(bimg, (panel.x + 8, panel.y + 51))
         # od meter
         od_r = pygame.Rect(176, 199, 292, 11)
-        od_col = (255, 215, 90) if self.od >= p_cfg.OD_MAX else (95, 215, 255)
+        if self.od >= p_cfg.OD_MAX:
+            od_col = (255, 215, 90) if (pygame.time.get_ticks()//160) % 2 == 0 else (255,215,90)
+        else:
+            od_col = (95,215,255)
         draw_bar(surface, od_r.x, od_r.y, od_r.w, od_r.h, self.od, p_cfg.OD_MAX, od_col)
         otxt = "OD " + str(self.od) + "/" + str(p_cfg.OD_MAX)
         if self.combo > 0:
@@ -747,6 +762,7 @@ class Battle:
         raw, crit = self.damage(self.hero, self.enemy)
         dmg = max(1, int(raw * step["mult"]))
         self.enemy.take_dmg(dmg)
+        self.hit_flash = 0.08
         self.hit_ttl += dmg
         self.hit_cnt += 1
         self.shake = 0.18

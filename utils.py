@@ -1,5 +1,8 @@
 import os
 import sys
+import random
+import pygame
+from settings import *
 
 
 def get_resource_dir():
@@ -29,9 +32,6 @@ def load_image(filename, size=None):
     return img
 
 
-import random
-import pygame
-from settings import *
 
 _shadow_cache = {}
 
