@@ -418,6 +418,8 @@ class Battle:
                 if qd:
                     self.message += " Quest ready: " + qd + "!"
                 p_boss.record_stats(self)
+                kills = self.player.journal.setdefault("kills", {})
+                kills[name] = kills.get(name, 0) + 1
                 if g_note:
                     self.message += g_note
                 if self.enemy.boss:

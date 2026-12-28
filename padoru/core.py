@@ -158,6 +158,7 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             "Advent Box", advent_lines, (245,200,75),
             on_done=advent_done,
             action="Open",
+            sprite="Gift.png",
             marker=lambda: (get_day() if get_day else 1)>int(flags.get("advent_day",0)),
         ),
         NPC(
@@ -187,11 +188,8 @@ def install(areas, flags, toast, open_shop=None, player=None, get_day=None):
             cfg.PADORU_WALL_TOP,
             cfg.PADORU_WALL_FRONT,
             floor_tiles=(
-                "Snow.png",
-                "Snow.png",
-                "Snow1.png",
-                "Snow.png",
-            ),  # currently no art
+                "STile.png",
+            ) *10 + ("STile1.png", "STile2.png"),  # currently art
             wall_tile="FrostW3.png",
             wall_tiles={
                 "tl": "FrostW1.png",

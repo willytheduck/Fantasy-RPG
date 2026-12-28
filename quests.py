@@ -171,7 +171,7 @@ class QuestBoard:
         st["rerolls"] = st.get("rerolls", 0) + 1
         self.cur = 0
         audio.play("confirm")
-        self.msg = "Frash quests posted! (-" + str(REROLL_COST) + "c)"
+        self.msg = "Fresh quests posted! (-" + str(REROLL_COST) + "c)"
     def handle_key(self,key,player,day,winter=False):
         st = ensure(player,day,winter)
         if key in (pygame.K_w, pygame.K_UP):
@@ -191,7 +191,7 @@ class QuestBoard:
         return False
     def draw(self,surf,player):
         st = player.journal.get("quests")
-        if not self:
+        if not st:
             return
         box = pygame.Rect(W//2-190,20,380,228)
         bg = pygame.Surface(box.size, pygame.SRCALPHA)

@@ -805,6 +805,7 @@ while running:
                 result = title.handle_key(event.key)
                 if result == "start":
                     state = "town"
+                    q_ensure(player, current_day(play_time), p_cfg.PADORU_EVENT)
                 elif result == "continue":
                     data = save.read_save()
                     loaded = False
@@ -817,6 +818,7 @@ while running:
                                 area_name = "town"
                                 pos = (3*TILE_SIZE, 5*TILE_SIZE)
                             enter_area(area_name)
+                            q_ensure(player, current_day(play_time), p_cfg.PADORU_EVENT)
                             player.pos = pygame.Vector2(pos[0], pos[1])
                             loaded = True
                         except (KeyError, TypeError, ValueError):

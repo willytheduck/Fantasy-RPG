@@ -114,7 +114,7 @@ class FlyItem:
         self.spin = random.uniform(-200, 200)
         self.r = 12
         self.cut = False
-        self.spr = load_image(name + ".png", (24, 24)) or fb_sprite(name, haz)
+        self.spr = load_image(name + ".png", (24, 24)) or (load_image("Candy_Cane.png", (24,24)) if name == "Sugar Cane" else None) or fb_sprite(name, haz)
 
     def upd(self, dt):
         self.vel.y += GRAV * dt

@@ -2,6 +2,12 @@ import pygame
 from settings import *
 from stats import ENEMY_TYPE
 from utils import load_image
+SPRITE_MAP = {
+    "Jingle Mimic": "Mimic.png",
+    "Gift Slime": "Slime.png",
+    "NERO PADORU": "Nero_Padoru.png",
+    "Snow Goblin": "Snow_Goblin.png"
+}
 
 
 class OverworldEnemy:
@@ -10,8 +16,10 @@ class OverworldEnemy:
         self.kind = kind
         self.size = ENEMY_TYPE[kind].get("size", ENEMY_SIZE)
         self.cooldown = 0.0  # cd for enemy
+        mapped = SPRITE_MAP.get(kind)
         self.sprite = (
-            load_image(kind + ".png", (self.size, self.size))
+            (load_image(mapped, (self.size, self.size)) if mapped else None)
+            or load_image(kind + ".png", (self.size, self.size))
             or load_image(kind.replace(" ", "_") + ".png", (self.size, self.size))
             or load_image(kind.replace("The ", "") + ".png", (self.size, self.size))
         )
