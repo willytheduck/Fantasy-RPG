@@ -10,12 +10,16 @@ V3: In this update, I added more of cooking (with minigame) and slicing (inspire
 
 V4: In this update, I added space. YUH space.. I added Moon, Mars, and Black Hole. Needed a Spaceship ingredients to build a spaceship. Defend your spaceship from asteroids bby shooting it with E/Space. And there is also an Endless mode to prove your skills. Also i added enemies and bosses in Moon and Mars defeat them to get better armor and weapons (enemy still scales so its not easy to beat them). Black hole serves as rebirth which reset all you progress and in return you'll get buffs.
 
+V5: Meri Kurisumasu. This update I added a brand new dimension which is Padoru dimension. In this dimension there is a farmland exclusive for Winter Seed only. I also added OD (Overdrive) this acts like a mana bar for us to use Skills. I also reworked the portal to look like the padoru dimension (It looks cool innit?). New Weapons, New meals (1 of em is OP), New Seeds, Advent gift, stats on how many times you've killed nero and I also added Quests and Bestiary in the Journal. I think that's all hehe
+
+V6 plan: Boss Rush
+
 How to play:
 WASD | move around
 E    | talk/open/confirm
 I    | inventory
-Q    | close
-J    | Journal
+Q    | Quest/ close
+J    | Journal & Bestiary
 F5   | save (also has autosave)
 A/D,E| choose n confirm in battle
 
@@ -41,9 +45,10 @@ This is how it'd look like when runned:
 ![Runned](UPD3.png)
 ![Runned](UPD4(1).png)
 ![Runned](UPD4(2).png)
+![Runned](UPD5.png)
 
 Credit:
-Arts: Kenney
+Arts: Kenney, Pinterest Artists
 Story: Howl's Moving Castle (Diana Wynne Jones), n Undertale (Toby Fox)
 Mechanics: Deltarune (Toby Fox), Fruit Ninja (Halfbrick Studios), Stardew Valley (ConcernedApe), Spaceship minigames
 (Currently some arts (yes))
