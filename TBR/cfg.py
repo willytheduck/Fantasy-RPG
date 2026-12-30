@@ -1,0 +1,21 @@
+W,H = 480, 270
+SCALE = 3
+FPS = 60
+
+#inner terminal
+BOX = (18,16,444,238)
+
+#color
+BG= (10,12,16)
+BEZEL = (28,24,38)
+BORDER= (110,220,150)
+FG = (225,240,225)
+DIM = (120,150,130)
+ACCENT = (255,215,100)
+BAD = (255,95,95)
+BLUE_ATK = (95, 195, 255)
+ORG_ATK = (255,165,65)
+
+#Typewriter effect
+CHAR_D = 0.014
+MAX_HIST = 120
