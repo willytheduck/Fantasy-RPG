@@ -1,7 +1,9 @@
+import sys
 import pygame
 from TBR import cfg
 from TBR.term import Term, hp_bar
 from TBR.crt import CRTFrame
+from TBR.game import TBRGame
 
 pygame.init()
 screen = pygame.display.set_mode((cfg.W*cfg.SCALE, cfg.H*cfg.SCALE))
@@ -10,35 +12,26 @@ canvas = pygame.Surface((cfg.W, cfg.H))
 clock = pygame.time.Clock()
 term = Term()
 crt = CRTFrame()
+game = TBRGame(fast="--fast" in sys.argv, debug="--debug" in sys.argv)
+game.open()
 
-def on_name(ans):
-    name = ans.title() if ans else "Frisk"
-    term.say(f"{name} HP {hp_bar(30,30)}", col=cfg.BORDER)
-    term.menu(
-        "Choose difficulty:",
-        ["Easy", "Normal", "TRUE"],
-        lambda idx: term.say(f"Selected mode #{idx+1}!", col=cfg.ACCENT)
-    )
-term.say("Bla bla bla bla bla bla.", slow=True)
-term.ask("Name you fallen human (Enter for 'Frisk'): ", on_done=on_name)
-running = True
-while running:
+while not game.done:
     dt = clock.tick(cfg.FPS)/1000.0
     for ev in pygame.event.get():
         if ev.type == pygame.QUIT:
-            running = False
+            game.done = True
         elif ev.type == pygame.KEYDOWN:
             if ev.key == pygame.K_ESCAPE:
-                running = False
+                game.done = True
             else:
-                term.handle_key(ev.key, ev.unicode)
-    term.update(dt)
-    crt.update(dt)
-    canvas.fill(cfg.BEZEL)
-    term.draw(canvas)
-    crt.draw(canvas)
-    scaled = pygame.transform.scale(canvas, screen.get_size())
+                game.handle_key(ev.key, ev.unicode)
+    keys = pygame.key.get_pressed()
+    game.update(keys,dt)
+    game.draw()
+
+    sx,sy = game.shake_off
+    scaled = pygame.transform.scale(game.canvas, screen.get_size())
     screen.fill((0,0,0))
-    screen.blit(scaled, (crt.off[0]*cfg.SCALE,crt.off[1]*cfg.SCALE))
+    screen.blit(scaled, (sx*cfg.SCALE, sy*cfg.SCALE))
     pygame.display.flip()
 pygame.quit()

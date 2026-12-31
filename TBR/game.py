@@ -1,0 +1,85 @@
+import pygame
+from . import cfg
+from .term import Term, hp_bar
+from .crt import CRTFrame
+from .items import WEAPON, ARMOR, FOOD
+
+DIFF = {
+    "Easy": (4,4),
+    "Normal": (2,3),
+    "TRUE": (2,2),
+}
+
+class TBRGame:
+    def __init__(self, fast=False, debug=False):
+        self.canvas = pygame.Surface((cfg.W, cfg.H))
+        self.term = Term()
+        self.term.fast = fast
+        self.crt = CRTFrame()
+        self.debug = debug
+        self.done = False
+        self.coins_due = 0
+        self.best = 0
+        self.last_ms = 0
+        self.p_name = "Frisk"
+        self.diff_name = "Normal"
+        self.hit_d = 2
+        self.dmg_mult = 3
+    @property
+    def shake_off(self):
+        return self.crt.off
+    def open(self,best=0):
+        self.best = best
+        self.done = False
+        self.coins_due = 0
+        self.last_ms = pygame.time.get_ticks()
+        self.start_title()
+    def start_title(self):
+        self.term.clear()
+        self.term.rule("=", col=cfg.ACCENT)
+        self.term.say("   U N D E R T A L E - I N S P I R E D  R P G   ", col=cfg.ACCENT)
+        self.term.rule("=", col=cfg.ACCENT)
+        self.term.say("A fan-made terminal game inside Cinderwich Arcade! :P")
+        self.term.say(
+            "Tip: REST once per route in a quiet room. Gym raise STRENGTH.",
+            col=cfg.DIM,
+        )
+        self.term.say("")
+        self.term.ask("Name your fallen human (Enter for 'Frisk'): ", on_done=self._got_name,)
+    def _got_name(self, ans):
+        self.p_name = ans[:12].title() if ans else "Frisk"
+        names = list(DIFF.keys())
+        self.term.menu("\nChoose difficulty:", names, self._got_diff)
+    def _got_diff(self,idx):
+        self.diff_name = list(DIFF.keys())[idx]
+        self.hit_d, self.dmg_mult = DIFF[self.diff_name]
+        self.term.say(f"Items loaded: {len(WEAPON)} wpns, {len(ARMOR)} armor, {len(FOOD)} food.", col=cfg.DIM)
+        self.term.say("")
+        self.term.say(
+            f"Ready, {self.p_name}! Mode: {self.diff_name} HP {hp_bar(0,30)}",
+            slow=True,
+            col=cfg.BORDER,
+        )
+        self.term.pause("(press Enter to continue, or F10 to exit)", self._after_intro)
+    def _after_intro(self):
+        self.term.menu(
+            "\nWhat would you like to do?",
+            ["Start New Run (Later on)", "Quit Arcade"],
+            lambda i: self.start_title() if i == 0 else setattr(self, "done", True),
+        )
+    def handle_key(self,key,uni=""):
+        if key == pygame.K_F10:
+            self.done = True
+            return
+        self.term.handle_key(key, uni)
+    def update(self,keys=None,dt=None):
+        now = pygame.time.get_ticks()
+        if dt is None:
+            dt = min(0.05, max(0.0, (now-self.last_ms)/1000.0))
+        self.last_ms = now
+        self.term.update(dt)
+        self.crt.update(dt)
+    def draw(self):
+        self.canvas.fill(cfg.BEZEL)
+        self.term.draw(self.canvas)
+        self.crt.draw(self.canvas)
