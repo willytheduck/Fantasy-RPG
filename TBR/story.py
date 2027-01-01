@@ -100,8 +100,82 @@ ROUTES = [
             ),
             G(
                 "Snowding - Papyrus's Cool Dude Gym",
-                "Papyrus has set up weights in the snow. 'THIS IS FOR SPECIAL TRAINING!' says his hand-painted sign. 'FOR BECOMING A GREAT GUARDSMAN!'"
-            )
+                "Papyrus has set up weights in the snow. 'THIS IS FOR SPECIAL TRAINING!' says his hand-painted sign. 'FOR BECOMING A GREAT GUARDSMAN!'",
+            ),
+            F("icecap", "A pointed hat glints in the white."),
+            L(
+                "armor",
+                "bandanna",
+                "A sweat-wicking bandanna is draped over a snowman.",
+            ),
+            L(
+                "food",
+                "nice_cream",
+                "A friendly vendor offers you a frozen treat. It's enormously kind.",
+            ),
+            S(
+                "A small town of lights and snow. A library holds a worn book: after a long "
+                "time in Home, the monsters crossed cold, swamp and fire to build a new capital,"
+                "New Home. They stopped fearing the humans, and stopped hoping, too."
+            ),
+            F("doggo", "Something squints in the snow. It can oly see what moves."),
+            L(
+                "hpup",
+                4,
+                "A snowball glows in a drift. You decide to take it with you.",
+            ),
+            B(
+                "greater_dog",
+                "The ground shakes. A suit of armor the size of a house gallpos toward you, tail wagging so hard it knocks trees over.",
+            ),
+        ],
+        outro=(
+            "Behind you, Papyrus waves goodbye. Somewhere far above, a skeleton in a blue "
+            "jacket is watching, as if he already knows how this ends. Water drips ahead."
+        ),
+    ),
+    Route(
+        title="WATERFALL",
+        intro=(
+            "Blue crystals glow on the cave walls like a night sky. Echo flowers whisper "
+            "back whatever was said near them. Old glyphs cover the stone, carved by "
+            "someone long ago."
+        ),
+        rooms=[
+            S(
+                "The glyphs tell what monsters remember about the war: a monster who held a "
+                "human SOUL would be a horrible, powerful thing, so the humans struck first, "
+                "without mercy. Every monster's SOUL combined barely matches on human's"
+            ),
+            L(
+                "food",
+                "spider_donut",
+                "A cobweb stand sits in the corner. A coin goes in the jar and a donut comes out.",
+            ),
+            F(
+                "woshua",
+                "A tiny monster scrubs its way toward you, determined to clean this whole cave.",
+            ),
+            G(
+                "Waterfall - Dripping Weights",
+                "Weights tied to ropes hand in a shallow pool. Someone trains here in secret, away from the Royal Guard's eyes.",
+            ),
+            F("aaron", "A heavily flexed shape blocks the path. It winks. It flexes."),
+            L(
+                "weapon",
+                "ballet_shoes",
+                "A pair of pink ballet shoes dangle from a bush. They're worn through at the toes.",
+            ),
+            L(
+                "armor",
+                "tutu",
+                "A torn tutu lies in the tall grass nearby. You get the feeling the monsters tried to hunt a human here.",
+            ),
+            S(
+                "An old turtle polishes a counter. He fought in the war and survived. He doesn't "
+                "say much about it. He only looks at the stars on the ceiling and says they "
+                "were a lot brighter once."
+            ),
         ]
     )
 ]
