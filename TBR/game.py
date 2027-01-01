@@ -3,7 +3,8 @@ from . import cfg
 from .term import Term, hp_bar
 from .crt import CRTFrame
 from .items import WEAPON, ARMOR, FOOD
-
+from .player import Player
+from .inv import inv_menu
 DIFF = {
     "Easy": (4,4),
     "Normal": (2,3),
@@ -25,6 +26,7 @@ class TBRGame:
         self.diff_name = "Normal"
         self.hit_d = 2
         self.dmg_mult = 3
+        self.player = None
     @property
     def shake_off(self):
         return self.crt.off
@@ -53,7 +55,8 @@ class TBRGame:
     def _got_diff(self,idx):
         self.diff_name = list(DIFF.keys())[idx]
         self.hit_d, self.dmg_mult = DIFF[self.diff_name]
-        self.term.say(f"Items loaded: {len(WEAPON)} wpns, {len(ARMOR)} armor, {len(FOOD)} food.", col=cfg.DIM)
+        self.player = Player(self.p_name)
+        self.player.status(self.term)
         self.term.say("")
         self.term.say(
             f"Ready, {self.p_name}! Mode: {self.diff_name} HP {hp_bar(0,30)}",
@@ -64,9 +67,16 @@ class TBRGame:
     def _after_intro(self):
         self.term.menu(
             "\nWhat would you like to do?",
-            ["Start New Run (Later on)", "Quit Arcade"],
-            lambda i: self.start_title() if i == 0 else setattr(self, "done", True),
+                ["Test Inventory", "Restart Title", "Quit Arcade"],
+                self._menu_pick
         )
+    def _menu_pick(self, i):
+        if i == 0:
+            inv_menu(self.term, self.player, lambda _: self._after_intro())
+        elif i == 1:
+            self.start_title()
+        else:
+            self.done = True
     def handle_key(self,key,uni=""):
         if key == pygame.K_F10:
             self.done = True
