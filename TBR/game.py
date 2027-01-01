@@ -5,6 +5,7 @@ from .crt import CRTFrame
 from .items import WEAPON, ARMOR, FOOD
 from .player import Player
 from .inv import inv_menu
+from .enemy import make_enemy
 DIFF = {
     "Easy": (4,4),
     "Normal": (2,3),
@@ -73,6 +74,8 @@ class TBRGame:
     def _menu_pick(self, i):
         if i == 0:
             inv_menu(self.term, self.player, lambda _: self._after_intro())
+            p = make_enemy("papyrus", self.player)
+            self.term.say(f"Boss loaded: {p.name} ({p.hp} HP)", col=cfg.DIM)
         elif i == 1:
             self.start_title()
         else:
