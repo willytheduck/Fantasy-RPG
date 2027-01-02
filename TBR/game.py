@@ -7,6 +7,7 @@ from .player import Player
 from .inv import inv_menu
 from .enemy import make_enemy
 from .story import ROUTES
+from .explore import run_route
 DIFF = {
     "Easy": (4,4),
     "Normal": (2,3),
@@ -70,18 +71,28 @@ class TBRGame:
     def _after_intro(self):
         self.term.menu(
             "\nWhat would you like to do?",
-                ["Test Inventory", "Restart Title", "Quit Arcade"],
+                ["Start New Run", "Test Inventory", "Quit Arcade"],
                 self._menu_pick
         )
     def _menu_pick(self, i):
         if i == 0:
-            inv_menu(self.term, self.player, lambda _: self._after_intro())
-            p = make_enemy("papyrus", self.player)
-            self.term.say(f"Boss loaded: {p.name} ({p.hp} HP)", col=cfg.DIM)
+            self.player = Player(self.p_name)
+            self._run_route(0)
         elif i == 1:
-            self.start_title()
+            inv_menu(self.term, self.player, lambda _: self._after_intro())
         else:
             self.done = True
+    def _run_route(self, idx):
+        if idx >= len(ROUTES):
+            self.term.say("\nAll 5 routes cleared!", col=cfg.ACCENT) #ending later
+            self.term.pause("(press Enter)", self._after_intro)
+            return
+        def after_route(res):
+            if res == "cleared":
+                self._run_route(idx+1)
+            else:
+                self.start_title()
+        run_route(self.term, self.player,ROUTES[idx],idx,after_route)
     def handle_key(self,key,uni=""):
         if key == pygame.K_F10:
             self.done = True
