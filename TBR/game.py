@@ -12,7 +12,7 @@ from .explore import run_route
 from .gym import gym
 from .battle import Battle
 from .atk import enemy_turn
-
+from .end import ending
 DIFF = {
     "Easy": (4, 4),
     "Normal": (2, 3),
@@ -101,7 +101,14 @@ class TBRGame:
     def _menu_pick(self, i):
         if i == 0:
             self.player = Player(self.p_name)
-            self._run_route(0)
+            if self.debug:
+                self.term.menu(
+                    "Start route? (debug)",
+                    [r.title for r in ROUTES],
+                    self._debug_pick_route,
+                )
+            else:
+                self._run_route(0)
         elif i == 1:
             e = make_enemy("undyne", self.player)
             Battle(
@@ -122,8 +129,7 @@ class TBRGame:
 
     def _run_route(self, idx, snapshot=None):
         if idx >= len(ROUTES):
-            self.term.say("\nAll 5 routes cleared!", col=cfg.ACCENT)  # ending later
-            self.term.pause("(press Enter)", self._after_intro)
+            ending(self.term, self.player, self._on_ending_done)
             return
         if snapshot is None:
             snapshot = copy.deepcopy(self.player)
@@ -143,6 +149,7 @@ class TBRGame:
 
         def after_route(res):
             if res == "cleared":
+                self._add_score(150)
                 self._run_route(idx + 1)
                 return
             self.term.rule("#", col=cfg.BAD)
@@ -189,3 +196,29 @@ class TBRGame:
         self.canvas.fill(cfg.BEZEL)
         self.term.draw(self.canvas)
         self.crt.draw(self.canvas)
+    def _debug_pick_route(self, start):
+        def after_boost(boost):
+            if boost == 1:
+                self.player.strength = 8 + 4 *start
+                self.player.max_hp = self.player.hp = 30 + 6 * start
+                self.player.weapon = "toy_knife" if start == 0 else "burnt_pan"
+                if self.player.weapon not in self.player.wpns_owned:
+                    self.player.wpns_owned.append(self.player.weapon)
+            self._run_route(start)
+        self.term.menu("Boost?", ["No", "Yes"], after_boost)
+    def _on_ending_done(self, end_key):
+        bonus = 800 if end_key == "pacifist" else 500
+        self._add_score(bonus)
+        self.term.say(
+            f"Arcade Score: {self.score}  (Best: {self.best})  +{self.coins_due} coins for Cinderwick!",
+            col=cfg.ACCENT,
+        )
+        self.term.menu(
+            "\nPlay again?",
+            ["Yes", "No (Quit Arcade)"],
+            lambda i: self.start_title() if i == 0 else setattr(self, "done", True)
+        )
+    def _add_score(self, pts):
+        self.score += pts
+        self.best = max(self.best, self.score)
+        self.coins_due += pts // 10
