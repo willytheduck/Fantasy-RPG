@@ -46,7 +46,7 @@ def dodge_atk(term,player,enemy,kind,on_done,hit_d=HIT_D,crt=None):
             if timed_out or elapsed > limit:
                 miss += 1
                 term.say(
-                    f"  Bruh.. You're too slow! Welp. ({elapsed:.1f}s/{limit:.1f}s)"
+                    f"  Bruh.. You're too slow! Welp. ({elapsed:.1f}s/{limit:.1f}s)", col=cfg.BAD,
                 )
             finish(min(miss,n))
         def preview(buf):

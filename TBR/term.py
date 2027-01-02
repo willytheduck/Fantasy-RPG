@@ -32,10 +32,12 @@ class Term:
         self.t_elapsed = 0.0
         self.t_col = cfg.ACCENT
         self.t_preview = None
+        self.scroll = 0
     @property
     def busy(self):
         return self.cur is not None or bool(self.q)
     def _push(self, txt, col):
+        self.scroll = 0
         self.lines.append((txt, col))
         if len(self.lines) > cfg.MAX_HIST:
             self.lines = self.lines[-cfg.MAX_HIST :]
@@ -122,12 +124,19 @@ class Term:
                     bar = "[" + "#" *fill + "-" *(16-fill) + f"] {rem:.1f}s"
                     bcol = cfg.BAD if ratio <= 0.35 else self.t_col
                     all_vis.append(("   " + bar, bcol))
-        vis = all_vis[-rows:]
+        max_sc = max(0,len(all_vis)-rows)
+        self.scroll = min(self.scroll, max_sc)
+        end = len(all_vis) - self.scroll
+        start = max(0, end - rows)
+        vis = all_vis[start:end]
         y = self.box.y + self.pad
         for txt, col in vis:
             if txt:
                 surf.blit(self.ft.render(txt,False, col), (self.box.x+self.pad,y))
             y+= self.line_h
+        if self.scroll > 0:
+            sc = self.ft.render(f"[^ +{self.scroll}]", False, cfg.ACCENT)
+            surf.blit(sc, (self.box.right - sc.get_width() - 6, self.box.bottom - 16))
     def clear(self):
         self.lines.clear()
         self.q.clear()
@@ -135,6 +144,8 @@ class Term:
         self.mode = None
         self.buf = ""
         self.on_done = None
+        self.t_preview = None
+        self.scroll = 0
     def pause(self,msg="(press Enter)", on_done=None):
         self.mode = "pause"
         self.prompt = msg
@@ -156,6 +167,11 @@ class Term:
             return " "
         return ""
     def handle_key(self, key, uni=""):
+        if key in (pygame.K_PAGEUP, pygame.K_LEFTBRACKET):
+            self.scroll += 3
+            return
+        if key in (pygame.K_PAGEDOWN, pygame.K_RIGHTBRACKET):
+            self.scroll = max(0,self.scroll-3)
         if self.busy:
             if key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
                 self.skip_type()

@@ -21,11 +21,16 @@ class CRTFrame:
         self.dur = 0.1
         self.power = 0
         self.off = (0,0)
+        self.boot_t = 0.0
+    def boot(self):
+        self.boot_t = 0.25
     def shake(self,power=4,dur=0.18):
         self.power = power
         self.t = dur
         self.dur = max(0.01, dur)
     def update(self,dt):
+        if self.boot_t > 0:
+            self.boot_t = max(0.0, self.boot_t - dt)
         if self.t > 0:
             self.t = max(0.0, self.t - dt)
             p = self.power*(self.t/self.dur)
@@ -34,6 +39,19 @@ class CRTFrame:
             self.off = (0,0)
     def draw(self, surf):
         surf.blit(self.scan,(0,0))
+        if self.boot_t > 0:
+            p = 1.0 - (self.boot_t/0.25)
+            b = pygame.Rect(cfg.BOX)
+            open_h = max(2, int(b.h*p))
+            cy = b.centery
+            top_h = max(0, (cy - open_h //2) - b.y)
+            bot_y = cy + open_h//2
+            bot_h = max(0,b.bottom-bot_y)
+            if top_h > 0:
+                pygame.draw.rect(surf, (0,0,0), (b.x,b.y,b.w,top_h))
+            if bot_h > 0:
+                pygame.draw.rect(surf, (0,0,0), (b.x, bot_y,b.w,bot_h))
+            pygame.draw.line(surf, cfg.BORDER, (b.x, cy-open_h//2), (b.right,cy-open_h//2))
         if self.bezel:
             surf.blit(self.bezel, (0,0))
             return

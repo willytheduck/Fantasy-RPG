@@ -47,6 +47,7 @@ class TBRGame:
         self.coins_due = 0
         self.last_ms = pygame.time.get_ticks()
         self.start_title()
+        self.crt.boot()
 
     def start_title(self):
         self.term.clear()
@@ -74,15 +75,40 @@ class TBRGame:
         if low in ("gaster", "debug"):
             self.p_name = "Gaster" if low == "gaster" else "Tester"
             self.debug_run = True
-            self.term.say
-        self.p_name = ans[:12].title() if ans else "Frisk"
+            self.term.say(
+                "* ...A faint hum echoes in the code. (Route Jump unlocked!)",
+                col=cfg.ACCENT
+            )
+        elif low == "sans":
+            self.p_name = "Sans"
+            self.term.fast = True
+            self.term.say(
+                "* hey. i'm too lazy to wait for slow text. (Fast text ON!)",
+                col=cfg.BLUE_ATK,
+            )
+        elif low == "chara":
+            self.p_name = "Chara"
+            self.ee_boost = True
+            self.term.say(
+                "* The true name... (+4 STR & Toy Knife at start!)",
+                col=cfg.BAD,
+            )
+        elif low == "papyrus":
+            self.p_name = "Papyrus"
+            self.ee_hp = 4
+            self.term.say(
+                "* I'LL ALLOW IT!! NYEH HEH HEH! (+4 Max HP!)",
+                col=cfg.ACCENT,
+            )
+        else:
+            self.p_name = ans[:12].title() if ans else "Frisk"
         names = list(DIFF.keys())
         self.term.menu("\nChoose difficulty:", names, self._got_diff)
 
     def _got_diff(self, idx):
         self.diff_name = list(DIFF.keys())[idx]
         self.hit_d, self.dmg_mult = DIFF[self.diff_name]
-        self.player = Player(self.p_name)
+        self.player = self._make_player()
         self.player.status(self.term)
         self.term.say("")
         self.term.say(
@@ -110,8 +136,8 @@ class TBRGame:
     def _menu_pick(self, i):
         if i == 0:
             self.score = 0
-            self.player = Player(self.p_name)
-            if self.debug:
+            self.player = self._make_player()
+            if self.debug_run:
                 self.term.menu(
                     "Start route? (debug)",
                     [r.title for r in ROUTES],
@@ -180,6 +206,9 @@ class TBRGame:
         if key == pygame.K_F10:
             self.done = True
             return
+        if key == pygame.K_F2:
+            self.term.fast = not self.term.fast
+            return
         self.term.handle_key(key, uni)
 
     def update(self, keys=None, dt=None):
@@ -220,3 +249,14 @@ class TBRGame:
         self.score += pts
         self.best = max(self.best, self.score)
         self.coins_due += pts // 10
+    def _make_player(self):
+        p = Player(self.p_name)
+        if getattr(self, "ee_boost", False):
+            p.strength += 4
+            p.weapon = "toy_knife"
+            if "toy_knife" not in p.wpns_owned:
+                p.wpns_owned.append("toy_knife")
+        if getattr(self, "ee_hp", 0):
+            p.max_hp += self.ee_hp
+            p.hp += self.ee_hp
+        return p
