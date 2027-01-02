@@ -31,6 +31,7 @@ class Term:
         self.t_limit = 0.0
         self.t_elapsed = 0.0
         self.t_col = cfg.ACCENT
+        self.t_preview = None
     @property
     def busy(self):
         return self.cur is not None or bool(self.q)
@@ -105,7 +106,11 @@ class Term:
                 elif self.mode == "ask":
                     all_vis.append((f"{self.prompt}{self.buf}{cur_ch}", cfg.ACCENT))
                 else:
-                    all_vis.append((f"{self.prompt}{self.buf}{cur_ch}", self.t_col))
+                    pv = self.t_preview(self.buf) if self.t_preview else ""
+                    line = f"{self.prompt}{self.buf}{cur_ch}"
+                    if pv:
+                        line += f"   [{pv}]"
+                    all_vis.append((line, self.t_col))
                     rem = max(0.0, self.t_limit - self.t_elapsed)
                     ratio = rem/self.t_limit if self.t_limit > 0 else 0.0
                     fill = int(16*ratio)
@@ -213,13 +218,14 @@ class Term:
         self.on_done = None
         if cb:
             cb(idx)
-    def timed_ask(self,prompt,limit,on_done,col=cfg.ACCENT):
+    def timed_ask(self,prompt,limit,on_done,col=cfg.ACCENT, preview_fn=None):
         self.mode = "timed_ask"
         self.prompt = prompt
         self.buf = ""
         self.t_limit = limit
         self.t_elapsed = 0.0
         self.t_col = col
+        self.t_preview = preview_fn
         self.on_done = on_done
     def _finish_timed(self, timed_out):
         ans = self.buf.strip().lower()
@@ -228,5 +234,6 @@ class Term:
         self.mode = None
         self.buf = ""
         self.on_done = None
+        self.t_preview = None
         if cb:
             cb(ans, self.t_elapsed, timed_out)

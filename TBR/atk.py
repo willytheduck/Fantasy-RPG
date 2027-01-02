@@ -46,7 +46,10 @@ def dodge_atk(term,player,enemy,kind,on_done,hit_d=HIT_D,crt=None):
                     f"  Bruh.. You're too slow! Welp. ({elapsed:.1f}s/{limit:.1f}s)"
                 )
             finish(min(miss,n))
-        term.timed_ask("    dodge> ",limit,on_ans, col=cfg.ACCENT)
+        def preview(buf):
+            return " ".join(ARROW.get(c, "?") for c in buf.lower() if not c.isspace())
+        
+        term.timed_ask("    dodge> ",limit,on_ans, col=cfg.ACCENT, preview_fn=preview)
     elif kind == "blue":
         term.say(
             "\n>> BLUE ATK! DON'T MOVE! type  stop  to hold still.", col=cfg.BLUE_ATK

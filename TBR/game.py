@@ -1,4 +1,5 @@
 import pygame
+import copy
 from . import cfg
 from .term import Term, hp_bar
 from .crt import CRTFrame
@@ -119,11 +120,13 @@ class TBRGame:
         else:
             self.done = True
 
-    def _run_route(self, idx):
+    def _run_route(self, idx, snapshot=None):
         if idx >= len(ROUTES):
             self.term.say("\nAll 5 routes cleared!", col=cfg.ACCENT)  # ending later
             self.term.pause("(press Enter)", self._after_intro)
             return
+        if snapshot is None:
+            snapshot = copy.deepcopy(self.player)
 
         def start_battle(enemy, kind, done_cb):
             Battle(
@@ -141,14 +144,22 @@ class TBRGame:
         def after_route(res):
             if res == "cleared":
                 self._run_route(idx + 1)
-            else:
-                self.term.rule("#", col=cfg.BAD)
-                self.term.say(
-                    "You fell down... but you are filled with D E T E R M I N A T I O N .",
-                    slow=True,
-                    col=cfg.ACCENT,
-                )
-                self.term.pause("(press Enter to return to title)", self.start_title)
+                return
+            self.term.rule("#", col=cfg.BAD)
+            self.term.say(
+                "You fell down... but you are filled with D E T E R M I N A T I O N .",
+                slow=True,
+                col=cfg.ACCENT,
+            )
+            self.term.rule("#", col=cfg.BAD)
+            def on_dead_choice(pick):
+                if pick == 0:
+                    self.player = copy.deepcopy(snapshot)
+                    self._run_route(idx, snapshot)
+                else:
+                    self.term.say("Game over. Thanks for playing. :D", col=cfg.DIM)
+                    self.term.pause("(press Enter)", self.start_title)
+            self.term.menu("Continue?", ["Retry this route", "Give up"], on_dead_choice)
 
         run_route(
             self.term,
