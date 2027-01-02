@@ -6,6 +6,7 @@ from .items import WEAPON, ARMOR, FOOD
 from .player import Player
 from .inv import inv_menu
 from .enemy import make_enemy
+from .story import ROUTES
 DIFF = {
     "Easy": (4,4),
     "Normal": (2,3),
@@ -65,6 +66,7 @@ class TBRGame:
             col=cfg.BORDER,
         )
         self.term.pause("(press Enter to continue, or F10 to exit)", self._after_intro)
+        self.term.say(f"Routes loaded: {len(ROUTES)} ({ROUTES[0].title} -> {ROUTES[-1].title})", col=cfg.DIM)
     def _after_intro(self):
         self.term.menu(
             "\nWhat would you like to do?",

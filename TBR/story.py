@@ -176,6 +176,134 @@ ROUTES = [
                 "say much about it. He only looks at the stars on the ceiling and says they "
                 "were a lot brighter once."
             ),
-        ]
-    )
+            L("hpup", 5, "A star-shaped rock hums in your hand."),
+            B(
+                "undyne",
+                "A spear slams into the ground. Heavy armor, glowing eyes: the captain of the Royal Guard has found you.",
+            ),
+        ],
+        outro=(
+            "The caverns warm. Heat rises from somewhere deep. Hotland is near, and with it, "
+            "the Core."
+        ),
+    ),
+    Route(
+        title="HOTLAND",
+        intro=(
+            "Rivers of lava glow in the dark. A strange pink spotlight sweeps across the "
+            "stone. Machines of every size hum in the distance."
+        ),
+        rooms=[
+            S(
+                "A lab full of dusty monitors. The royal scientist Alphys studied SOULs here, "
+                "searching for a gentler way to break the barrier, and discovered "
+                "DETERMINATION, the thing that lets a human SOUL linger after death. "
+                "She also build a robot body for a ghost who wanter to be a star."
+            ),
+            L(
+                "food",
+                "hot_dog",
+                "A hot dog cart rolls by with nobody pushing it. You grab one. ",
+            ),
+            F("vullkin", "A little volcano toddles toward you, beaming."),
+            G(
+                "Hotland - Lab treadmill",
+                "A convenyor belt in the lab runs endlessly. It makes a great treadmill.",
+            ),
+            F("pyrope", "A burning rope bounces into view, grinning."),
+            L(
+                "weapon",
+                "burnt_pan",
+                "A scorched frying pan hangs on a hook. Whoever cooked here had more heart than skill."
+            ),
+            L(
+                "weapon",
+                "empty_gun",
+                "A toy gun sits in a case. There's no ammo, but it looks intimidating.",
+            ),
+            L(
+                "armor",
+                "glasses",
+                "A pair of cloudy glasses sits on a torn notebook. ('Urmm... AKSUALLY' -a wise man)",
+            ),
+            S(
+                "A glittering hotel lobby, The elevator hums, taking vissitors to the Core "
+                "and to New Home. The staff keep their eyes down. A trophy on the wall has "
+                "the name of a ghost-turned-robot star."
+            ),
+            F(
+                "tsunderplane",
+                "A little plane buzzes by, trying hard not to look at you.",
+            ),
+            L("hpup", 5, "A warm light pulses from a vent. You feel it in your SOUL."),
+            B(
+                "mattaton",
+                "The lights flare. A robotic voice shouts your name into the dark, and the cameras all turn to you.",
+            ),
+        ],
+        outro=(
+            "The show is over. The elevator opens. Beyond it lies New Home, the last city "
+            "the monsters ever built."
+        ),
+    ),
+    Route(
+        title="NEW HOME & THE LAST CORRIDOR",
+        intro=(
+            "New Home is quiet. The houses all look the same and nobody is outside. At the "
+            "end of the city stands the king's castle. Six human SOULs wait inside it, "
+            "and with a seventh, the barrier would break."
+        ),
+        rooms=[
+            S(
+                "A house like Toriel's, but with two small bedrooms side by side. The king's "
+                "children lived her: Asriel, and the first human to fall, who he called "
+                "his sibling. When they died, everything came after began: the "
+                "decree that every fallen human must die, and Toriel leaving."
+            ),
+            L(
+                "weapon",
+                "worn_dagger",
+                "A rusty gardening tool lies in the golden flowers. It belongs to someone who has stopped tending the garden.",
+            ),
+            L(
+                "food",
+                "legendary_hero",
+                "A hero-shaped sandwich is left on a bench. You take it, feeling a bit guilty.",
+            ),
+            G(
+                "New Home - Empty Courtyard",
+                "A courtyard with old training dummies. Nobody has swung at them in years.",
+            ),
+            S(
+                "The king's throne room. A garden of golden flowers, a pair of empty chairs, "
+                "and a king who clearly doesn't want to be what he's become. He admits he "
+                "doesn't have the heart to fight a child."
+            ),
+            L(
+                "hpup",
+                5,
+                "A glowing flower grows beside the throne. You feel stronger.",
+            ),
+            S(
+                "A long golden corridor lit by tall windows. Stories of the war and the old "
+                "kingdom are painted in the glass. At its end, a skeleton in a blue jacket "
+                "leans against a pillar and says it's a nice day for judging."
+            ),
+            L(
+                "weapon",
+                "real_knife",
+                "A real knife lies on the floor. It's old and well kept, as if someone kept hoping to use it.",
+            ),
+            S(
+                "The last quiet hall before the barrier. Someone is waiting just ahead, "
+                "wearing homemade armor and the biggest smile you've ever seen. He's been "
+                "preparing for this moment his entire life."
+            ),
+            B(
+                "papyrus",
+                "THE GREAT PAPYRUS, newly promoted Royal Guard, blocks the last door. 'HUMAN! I HAVE COME TO CAPTURE YOU! NYEH HEH HEH!'",
+            ),
+        ],
+        outro="",
+    ),
 ]
