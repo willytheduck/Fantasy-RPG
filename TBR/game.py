@@ -8,6 +8,8 @@ from .inv import inv_menu
 from .enemy import make_enemy
 from .story import ROUTES
 from .explore import run_route
+from .gym import gym
+from .battle import Battle
 DIFF = {
     "Easy": (4,4),
     "Normal": (2,3),
@@ -71,7 +73,7 @@ class TBRGame:
     def _after_intro(self):
         self.term.menu(
             "\nWhat would you like to do?",
-                ["Start New Run", "Test Inventory", "Quit Arcade"],
+                ["Start New Run","Test Fight (Froggit)", "Test Inventory", "Quit Arcade"],
                 self._menu_pick
         )
     def _menu_pick(self, i):
@@ -79,6 +81,9 @@ class TBRGame:
             self.player = Player(self.p_name)
             self._run_route(0)
         elif i == 1:
+            e = make_enemy("froggit", self.player)
+            Battle(self.term,self.player,e,lambda res:self._after_intro(), dmg_mult=self.dmg_mult,crt=self.crt).start()
+        elif i == 2:
             inv_menu(self.term, self.player, lambda _: self._after_intro())
         else:
             self.done = True
@@ -92,7 +97,7 @@ class TBRGame:
                 self._run_route(idx+1)
             else:
                 self.start_title()
-        run_route(self.term, self.player,ROUTES[idx],idx,after_route)
+        run_route(self.term, self.player,ROUTES[idx],idx,after_route,on_gym=lambda name,st,done:gym(self.term,self.player,name,st,done),)
     def handle_key(self,key,uni=""):
         if key == pygame.K_F10:
             self.done = True
