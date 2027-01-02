@@ -205,7 +205,7 @@ ROUTES = [
                 "hot_dog",
                 "A hot dog cart rolls by with nobody pushing it. You grab one. ",
             ),
-            F("vullkin", "A little volcano toddles toward you, beaming."),
+            F("vulkin", "A little volcano toddles toward you, beaming."),
             G(
                 "Hotland - Lab treadmill",
                 "A convenyor belt in the lab runs endlessly. It makes a great treadmill.",
@@ -237,7 +237,7 @@ ROUTES = [
             ),
             L("hpup", 5, "A warm light pulses from a vent. You feel it in your SOUL."),
             B(
-                "mattaton",
+                "mettaton",
                 "The lights flare. A robotic voice shouts your name into the dark, and the cameras all turn to you.",
             ),
         ],

@@ -28,6 +28,9 @@ class Term:
         self.m_title = ""
         self.m_opts = []
         self.m_cur = 0
+        self.t_limit = 0.0
+        self.t_elapsed = 0.0
+        self.t_col = cfg.ACCENT
     @property
     def busy(self):
         return self.cur is not None or bool(self.q)
@@ -77,6 +80,10 @@ class Term:
             if int(self.shown) >= len (self.cur[0]):
                 self._push(self.cur[0], self.cur[1])
                 self.cur = None
+        if not self.busy and self.mode == "timed_ask":
+            self.t_elapsed += dt
+            if self.t_elapsed >= self.t_limit:
+                self._finish_timed(True)
     def draw(self,surf):
         pygame.draw.rect(surf, cfg.BG, self.box)
         pygame.draw.rect(surf, cfg.BORDER, self.box, 1)
@@ -91,12 +98,20 @@ class Term:
                     prefix = "  > " if sel else "   "
                     col = cfg.ACCENT if sel else cfg.FG
                     all_vis.append((f"{prefix}{i+1}) {opt}", col))
-            elif self.mode in ("pause", "ask"):
+            elif self.mode in ("pause", "ask", "timed_ask"):
                 cur_ch = "_" if int(self.blink* 2) % 2 == 0 else ""
                 if self.mode == "pause":
                     all_vis.append((f" {self.prompt} {cur_ch}", cfg.ACCENT))
-                else:
+                elif self.mode == "ask":
                     all_vis.append((f"{self.prompt}{self.buf}{cur_ch}", cfg.ACCENT))
+                else:
+                    all_vis.append((f"{self.prompt}{self.buf}{cur_ch}", self.t_col))
+                    rem = max(0.0, self.t_limit - self.t_elapsed)
+                    ratio = rem/self.t_limit if self.t_limit > 0 else 0.0
+                    fill = int(16*ratio)
+                    bar = "[" + "#" *fill + "-" *(16-fill) + f"] {rem:.1f}s"
+                    bcol = cfg.BAD if ratio <= 0.35 else self.t_col
+                    all_vis.append(("   " + bar, bcol))
         vis = all_vis[-rows:]
         y = self.box.y + self.pad
         for txt, col in vis:
@@ -174,6 +189,15 @@ class Term:
                 if idx < len(self.m_opts):
                     self._pick_menu(idx)
             return
+        elif self.mode == "timed_ask":
+            if key == pygame.K_BACKSPACE:
+                self.buf = self.buf[:-1]
+            elif key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self._finish_timed(False)
+            else:
+                ch = self._key_char(key, uni)
+                if ch and len(self.buf) < 24:
+                    self.buf += ch
     def menu(self,title, options, on_done):
         self.say(title)
         self.mode = "menu"
@@ -189,3 +213,20 @@ class Term:
         self.on_done = None
         if cb:
             cb(idx)
+    def timed_ask(self,prompt,limit,on_done,col=cfg.ACCENT):
+        self.mode = "timed_ask"
+        self.prompt = prompt
+        self.buf = ""
+        self.t_limit = limit
+        self.t_elapsed = 0.0
+        self.t_col = col
+        self.on_done = on_done
+    def _finish_timed(self, timed_out):
+        ans = self.buf.strip().lower()
+        self._push(self.prompt + self.buf, cfg.DIM)
+        cb = self.on_done
+        self.mode = None
+        self.buf = ""
+        self.on_done = None
+        if cb:
+            cb(ans, self.t_elapsed, timed_out)

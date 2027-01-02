@@ -10,11 +10,14 @@ from .story import ROUTES
 from .explore import run_route
 from .gym import gym
 from .battle import Battle
+from .atk import enemy_turn
+
 DIFF = {
-    "Easy": (4,4),
-    "Normal": (2,3),
-    "TRUE": (2,2),
+    "Easy": (4, 4),
+    "Normal": (2, 3),
+    "TRUE": (2, 2),
 }
+
 
 class TBRGame:
     def __init__(self, fast=False, debug=False):
@@ -32,19 +35,24 @@ class TBRGame:
         self.hit_d = 2
         self.dmg_mult = 3
         self.player = None
+
     @property
     def shake_off(self):
         return self.crt.off
-    def open(self,best=0):
+
+    def open(self, best=0):
         self.best = best
         self.done = False
         self.coins_due = 0
         self.last_ms = pygame.time.get_ticks()
         self.start_title()
+
     def start_title(self):
         self.term.clear()
         self.term.rule("=", col=cfg.ACCENT)
-        self.term.say("   U N D E R T A L E - I N S P I R E D  R P G   ", col=cfg.ACCENT)
+        self.term.say(
+            "   U N D E R T A L E - I N S P I R E D  R P G   ", col=cfg.ACCENT
+        )
         self.term.rule("=", col=cfg.ACCENT)
         self.term.say("A fan-made terminal game inside Cinderwich Arcade! :P")
         self.term.say(
@@ -52,46 +60,71 @@ class TBRGame:
             col=cfg.DIM,
         )
         self.term.say("")
-        self.term.ask("Name your fallen human (Enter for 'Frisk'): ", on_done=self._got_name,)
+        self.term.ask(
+            "Name your fallen human (Enter for 'Frisk'): ",
+            on_done=self._got_name,
+        )
+
     def _got_name(self, ans):
         self.p_name = ans[:12].title() if ans else "Frisk"
         names = list(DIFF.keys())
         self.term.menu("\nChoose difficulty:", names, self._got_diff)
-    def _got_diff(self,idx):
+
+    def _got_diff(self, idx):
         self.diff_name = list(DIFF.keys())[idx]
         self.hit_d, self.dmg_mult = DIFF[self.diff_name]
         self.player = Player(self.p_name)
         self.player.status(self.term)
         self.term.say("")
         self.term.say(
-            f"Ready, {self.p_name}! Mode: {self.diff_name} HP {hp_bar(0,30)}",
+            f"Ready, {self.p_name}! Mode: {self.diff_name} HP {hp_bar(30,30)}",
             slow=True,
             col=cfg.BORDER,
         )
         self.term.pause("(press Enter to continue, or F10 to exit)", self._after_intro)
-        self.term.say(f"Routes loaded: {len(ROUTES)} ({ROUTES[0].title} -> {ROUTES[-1].title})", col=cfg.DIM)
+        # self.term.timed_ask(
+        #     "     test> ", 4.0, lambda a,t,to:self.term.say(f"Got '{a}' in {t:.1f}s (timeout={to})"),
+        # )
+        self.term.say(
+            f"Routes loaded: {len(ROUTES)} ({ROUTES[0].title} -> {ROUTES[-1].title})",
+            col=cfg.DIM,
+        )
+
     def _after_intro(self):
         self.term.menu(
             "\nWhat would you like to do?",
-                ["Start New Run","Test Fight (Froggit)", "Test Inventory", "Quit Arcade"],
-                self._menu_pick
+            ["Start New Run", "Test Fight (Undyne)", "Test Inventory", "Quit Arcade"],
+            self._menu_pick,
         )
+
     def _menu_pick(self, i):
         if i == 0:
             self.player = Player(self.p_name)
             self._run_route(0)
         elif i == 1:
-            e = make_enemy("froggit", self.player)
-            Battle(self.term,self.player,e,lambda res:self._after_intro(), dmg_mult=self.dmg_mult,crt=self.crt).start()
+            e = make_enemy("undyne", self.player)
+            Battle(
+                self.term,
+                self.player,
+                e,
+                lambda res: self._after_intro(),
+                dmg_mult=self.dmg_mult,
+                crt=self.crt,
+                on_enemy_turn=lambda p, en, cb: enemy_turn(
+                    self.term, p, en, cb, hit_d=self.hit_d, crt=self.crt
+                ),
+            ).start()
         elif i == 2:
             inv_menu(self.term, self.player, lambda _: self._after_intro())
         else:
             self.done = True
+
     def _run_route(self, idx):
         if idx >= len(ROUTES):
-            self.term.say("\nAll 5 routes cleared!", col=cfg.ACCENT) #ending later
+            self.term.say("\nAll 5 routes cleared!", col=cfg.ACCENT)  # ending later
             self.term.pause("(press Enter)", self._after_intro)
             return
+
         def start_battle(enemy, kind, done_cb):
             Battle(
                 self.term,
@@ -100,10 +133,14 @@ class TBRGame:
                 done_cb,
                 dmg_mult=self.dmg_mult,
                 crt=self.crt,
+                on_enemy_turn=lambda p, en, cb: enemy_turn(
+                    self.term, p, en, cb, hit_d=self.hit_d, crt=self.crt
+                ),
             ).start()
+
         def after_route(res):
             if res == "cleared":
-                self._run_route(idx+1)
+                self._run_route(idx + 1)
             else:
                 self.term.rule("#", col=cfg.BAD)
                 self.term.say(
@@ -112,19 +149,31 @@ class TBRGame:
                     col=cfg.ACCENT,
                 )
                 self.term.pause("(press Enter to return to title)", self.start_title)
-        run_route(self.term, self.player,ROUTES[idx],idx,after_route,on_battle=start_battle, on_gym=lambda name, st,done: gym(self.term,self.player,name,st,done),)
-    def handle_key(self,key,uni=""):
+
+        run_route(
+            self.term,
+            self.player,
+            ROUTES[idx],
+            idx,
+            after_route,
+            on_battle=start_battle,
+            on_gym=lambda name, st, done: gym(self.term, self.player, name, st, done),
+        )
+
+    def handle_key(self, key, uni=""):
         if key == pygame.K_F10:
             self.done = True
             return
         self.term.handle_key(key, uni)
-    def update(self,keys=None,dt=None):
+
+    def update(self, keys=None, dt=None):
         now = pygame.time.get_ticks()
         if dt is None:
-            dt = min(0.05, max(0.0, (now-self.last_ms)/1000.0))
+            dt = min(0.05, max(0.0, (now - self.last_ms) / 1000.0))
         self.last_ms = now
         self.term.update(dt)
         self.crt.update(dt)
+
     def draw(self):
         self.canvas.fill(cfg.BEZEL)
         self.term.draw(self.canvas)
