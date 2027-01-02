@@ -92,12 +92,27 @@ class TBRGame:
             self.term.say("\nAll 5 routes cleared!", col=cfg.ACCENT) #ending later
             self.term.pause("(press Enter)", self._after_intro)
             return
+        def start_battle(enemy, kind, done_cb):
+            Battle(
+                self.term,
+                self.player,
+                enemy,
+                done_cb,
+                dmg_mult=self.dmg_mult,
+                crt=self.crt,
+            ).start()
         def after_route(res):
             if res == "cleared":
                 self._run_route(idx+1)
             else:
-                self.start_title()
-        run_route(self.term, self.player,ROUTES[idx],idx,after_route,on_gym=lambda name,st,done:gym(self.term,self.player,name,st,done),)
+                self.term.rule("#", col=cfg.BAD)
+                self.term.say(
+                    "You fell down... but you are filled with D E T E R M I N A T I O N .",
+                    slow=True,
+                    col=cfg.ACCENT,
+                )
+                self.term.pause("(press Enter to return to title)", self.start_title)
+        run_route(self.term, self.player,ROUTES[idx],idx,after_route,on_battle=start_battle, on_gym=lambda name, st,done: gym(self.term,self.player,name,st,done),)
     def handle_key(self,key,uni=""):
         if key == pygame.K_F10:
             self.done = True
