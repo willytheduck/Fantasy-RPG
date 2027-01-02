@@ -3,6 +3,7 @@ from . import cfg
 from .term import hp_bar
 from .items import WEAPON
 from .inv import inv_menu
+from . import sfx
 PLAYER_DMG_MULT = 3
 MISS_CHANCE = 0.10
 CRIT_CHANCE = 0.12
@@ -22,6 +23,7 @@ class Battle:
         self.term.say(self.enemy.intro, slow=True, col=cfg.ACCENT)
         self.term.rule("*", col=cfg.ACCENT)
         self.turn_menu()
+        sfx.play("encounter")
     def turn_menu(self):
         e, p = self.enemy, self.player
         self.term.say(
@@ -73,17 +75,20 @@ class Battle:
         e, p = self.enemy, self.player
         self.term.say(f"\nYou atk {e.name} with {WEAPON[p.weapon].name}!")
         if random.random() < MISS_CHANCE:
+            sfx.play("deny")
             self.term.say("...and you miss. RIP", col=cfg.DIM)
             self.end_turn()
             return
         dmg = self.calc_dmg()
-        if random.random() < CRIT_CHANCE:
+        crt = random.random() < CRIT_CHANCE
+        if crt:
             dmg = int(dmg*1.5)+1
             self.term.say("CRITICAL HIT! lucky...", col=cfg.ACCENT)
             if self.crt:
                 self.crt.shake(5,0.18)
         elif self.crt:
             self.crt.shake(2,0.10)
+        sfx.play("crit" if crt else "hit")
         e.hp -= dmg
         self.term.say(
             f"{e.name} takes {dmg} damage!  {hp_bar(e.hp,e.max_hp)}",

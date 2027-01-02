@@ -1,7 +1,7 @@
 from . import cfg
 from .items import WEAPON, ARMOR, FOOD
 from .term import hp_bar
-
+from . import sfx
 XP_P_STRENGTH = 8
 
 class Player:
@@ -33,6 +33,7 @@ class Player:
         food = FOOD[self.items.pop(idx)]
         heald = self.heal(food.heal)
         term.say(f"Yum! You ate {food.name}.", col=cfg.BORDER)
+        sfx.play("heal")
         if heald == 0:
             term.say("HP is already full... why? but it was tasty though. YUM!")
         elif self.hp == self.max_hp:

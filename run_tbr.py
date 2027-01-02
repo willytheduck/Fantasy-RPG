@@ -6,6 +6,11 @@ from TBR.crt import CRTFrame
 from TBR.game import TBRGame
 
 pygame.init()
+try:
+    from audio import audio
+    audio.init()
+except Exception:
+    pass
 screen = pygame.display.set_mode((cfg.W*cfg.SCALE, cfg.H*cfg.SCALE))
 pygame.display.set_caption("TBR Arcade - Test")
 canvas = pygame.Surface((cfg.W, cfg.H))

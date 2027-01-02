@@ -1,6 +1,6 @@
 import pygame
 from . import cfg
-
+from . import sfx
 def load_font(size=13):
     return pygame.font.SysFont("consolas,dejavusansmono,couriernew,monospace", size)
 def hp_bar(hp, max_hp, size=20):
@@ -77,6 +77,11 @@ class Term:
                 self.cur = (ln, col)
                 self.shown = 0.0
         if self.cur is not None:
+            before = int(self.shown)
+            self.shown += dt/cfg.CHAR_D
+            after = int(self.fast)
+            if after > before and after % 3 ==0:
+                sfx.play("blip")
             self.shown += dt/cfg.CHAR_D
             if int(self.shown) >= len (self.cur[0]):
                 self._push(self.cur[0], self.cur[1])
@@ -178,6 +183,7 @@ class Term:
                 else:
                     self.buf = ""
                     self._push("...option? I dont think so bro.", cfg.BAD)
+                    sfx.play("deny")
             else:
                 ch = self._key_char(key, uni)
                 if ch and len(self.buf) < 32:
@@ -185,8 +191,10 @@ class Term:
         elif self.mode == "menu":
             if key in (pygame.K_w, pygame.K_UP):
                 self.m_cur = (self.m_cur - 1)%len(self.m_opts)
+                sfx.play("select")
             elif key in (pygame.K_s, pygame.K_DOWN):
                 self.m_cur = (self.m_cur + 1) % len(self.m_opts)
+                sfx.play("select")
             elif key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_e):
                 self._pick_menu(self.m_cur)
             elif pygame.K_1 <= key <= pygame.K_9:
@@ -218,6 +226,7 @@ class Term:
         self.on_done = None
         if cb:
             cb(idx)
+        sfx.play("confirm")
     def timed_ask(self,prompt,limit,on_done,col=cfg.ACCENT, preview_fn=None):
         self.mode = "timed_ask"
         self.prompt = prompt

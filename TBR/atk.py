@@ -1,6 +1,7 @@
 import random
 from . import cfg
 from .term import hp_bar
+from . import sfx
 ARROW = {"w": "^", "a": "<", "s": "v", "d": ">"}
 HIT_D = 4
 BASE_T = 2.5
@@ -15,10 +16,12 @@ def dodge_atk(term,player,enemy,kind,on_done,hit_d=HIT_D,crt=None):
     def finish(hits):
         if hits == 0:
             term.say("   Dam you're good. You managed to dodge it all! HOLY", col=cfg.BORDER)
+            sfx.play("confirm")
             on_done()
             return
         dmg = hits * per_hit
         player.hp -= dmg
+        sfx.play("hurt")
         if crt:
             crt.shake(min(6,2+hits),0.18)
         term.say(

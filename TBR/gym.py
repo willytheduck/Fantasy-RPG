@@ -1,6 +1,7 @@
 import random
 from . import cfg
 from .player import XP_P_STRENGTH
+from . import sfx
 
 SETS = 3
 REPS = 5
@@ -71,11 +72,13 @@ def gym(term, player, name, state, on_done):
                 f"STRENGTH UP! You've gotten stronger.. ({player.strength})",
                 col=cfg.ACCENT,
             )
+            sfx.play("levelup")
         if fails >= 3:
             strain = min(STRAIN_DMG, player.hp - 1)
             if strain > 0:
                 player.hp -= strain
                 term.say(f"You strained something. -{strain} HP welp.", col=cfg.BAD)
+                sfx.play("hurt")
         term.say(f"(sets left: {left})", col=cfg.DIM)
         ask_weight()
 

@@ -67,6 +67,14 @@ class TBRGame:
         )
 
     def _got_name(self, ans):
+        low = ans.strip().lower()
+        self.debug_run = self.debug
+        self.ee_boost = False
+        self.ee_hp = 0
+        if low in ("gaster", "debug"):
+            self.p_name = "Gaster" if low == "gaster" else "Tester"
+            self.debug_run = True
+            self.term.say
         self.p_name = ans[:12].title() if ans else "Frisk"
         names = list(DIFF.keys())
         self.term.menu("\nChoose difficulty:", names, self._got_diff)
@@ -92,14 +100,16 @@ class TBRGame:
         )
 
     def _after_intro(self):
+        spd = "Fast" if self.term.fast else "Normal"
         self.term.menu(
             "\nWhat would you like to do?",
-            ["Start New Run", "Test Fight (Undyne)", "Test Inventory", "Quit Arcade"],
+            ["Start New Run", f"Text Speed: {spd}", "Quit Arcade"],
             self._menu_pick,
         )
 
     def _menu_pick(self, i):
         if i == 0:
+            self.score = 0
             self.player = Player(self.p_name)
             if self.debug:
                 self.term.menu(
@@ -110,20 +120,8 @@ class TBRGame:
             else:
                 self._run_route(0)
         elif i == 1:
-            e = make_enemy("undyne", self.player)
-            Battle(
-                self.term,
-                self.player,
-                e,
-                lambda res: self._after_intro(),
-                dmg_mult=self.dmg_mult,
-                crt=self.crt,
-                on_enemy_turn=lambda p, en, cb: enemy_turn(
-                    self.term, p, en, cb, hit_d=self.hit_d, crt=self.crt
-                ),
-            ).start()
-        elif i == 2:
-            inv_menu(self.term, self.player, lambda _: self._after_intro())
+            self.term.fast = not self.term.fast
+            self._after_intro()
         else:
             self.done = True
 
@@ -131,9 +129,9 @@ class TBRGame:
         if idx >= len(ROUTES):
             ending(self.term, self.player, self._on_ending_done)
             return
+        
         if snapshot is None:
             snapshot = copy.deepcopy(self.player)
-
         def start_battle(enemy, kind, done_cb):
             Battle(
                 self.term,
